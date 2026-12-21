@@ -1,0 +1,605 @@
+{
+  "id": "platform-hub-01",
+  "title": "Platform hub: core platform with capability cards",
+  "category": "platform",
+  "type": "platform-hub",
+  "source": "Figma · Design-MCP-ritvik · 449:21586",
+  "whenToUse": "Show one platform at the centre and the capability groups it powers, with what each capability moves (topline, bottom line, sustainability).",
+  "notFor": "Architectures with data flows (use an architecture diagram).",
+  "keywords": [
+    "platform",
+    "capabilities",
+    "modules",
+    "hub",
+    "suite",
+    "use cases",
+    "FIP",
+    "intelligence platform",
+    "solutions"
+  ],
+  "dataShape": {
+    "core": "{ title (\\n ok), chip? }",
+    "groups": "six, left column top→bottom then right column: { title, chip?, icon, items: [{ label, impacts: ['topline' | 'bottomline' | 'sustainability'] }] (≤4) }"
+  },
+  "sample": {
+    "core": {
+      "title": "FIP - Faclon\nIntelligence\nPlatform",
+      "chip": "One Data Spine"
+    },
+    "groups": [
+      {
+        "title": "Asset Health",
+        "chip": "Vibration CBM",
+        "icon": "wrench",
+        "items": [
+          {
+            "label": "Predictive Asset Health",
+            "impacts": [
+              "bottomline",
+              "sustainability"
+            ]
+          },
+          {
+            "label": "Motor & Pump Health",
+            "impacts": [
+              "bottomline"
+            ]
+          },
+          {
+            "label": "Transformer / Relay Health",
+            "impacts": [
+              "bottomline",
+              "sustainability"
+            ]
+          },
+          {
+            "label": "Asset Digital Twins",
+            "impacts": [
+              "topline",
+              "sustainability"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Production",
+        "chip": "OEE Suite",
+        "icon": "package",
+        "items": [
+          {
+            "label": "Downtime Analytics",
+            "impacts": [
+              "topline"
+            ]
+          },
+          {
+            "label": "Parameter Optimization",
+            "impacts": [
+              "topline",
+              "bottomline"
+            ]
+          },
+          {
+            "label": "Production Scheduling",
+            "impacts": [
+              "topline"
+            ]
+          },
+          {
+            "label": "Golden Batch",
+            "impacts": [
+              "topline",
+              "bottomline"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Quality",
+        "chip": "Vision Inspection",
+        "icon": "settings",
+        "items": [
+          {
+            "label": "SPC & Quality Analytics",
+            "impacts": [
+              "bottomline"
+            ]
+          },
+          {
+            "label": "Genealogy & Traceability",
+            "impacts": [
+              "topline",
+              "bottomline"
+            ]
+          },
+          {
+            "label": "CAPA Workflows",
+            "impacts": [
+              "sustainability"
+            ]
+          },
+          {
+            "label": "Scrap & Reject Analytics",
+            "impacts": [
+              "bottomline"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Energy",
+        "chip": "Energy & Utilities Mgmt",
+        "icon": "recycle",
+        "items": [
+          {
+            "label": "Power Quality",
+            "impacts": [
+              "bottomline"
+            ]
+          },
+          {
+            "label": "Steam & Boiler Efficiency",
+            "impacts": [
+              "bottomline",
+              "sustainability"
+            ]
+          },
+          {
+            "label": "Emissions & ESG",
+            "impacts": [
+              "sustainability"
+            ]
+          },
+          {
+            "label": "Water & Effluent",
+            "impacts": [
+              "sustainability"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Safety & Ops",
+        "chip": "Digital Logbooks",
+        "icon": "shield-check",
+        "items": [
+          {
+            "label": "HSE Monitoring",
+            "impacts": [
+              "sustainability"
+            ]
+          },
+          {
+            "label": "Permit-to-Work",
+            "impacts": [
+              "sustainability"
+            ]
+          },
+          {
+            "label": "Shift Handover",
+            "impacts": [
+              "topline"
+            ]
+          },
+          {
+            "label": "SOP & Compliance",
+            "impacts": [
+              "topline"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Digitization",
+        "chip": "AI Agents / Copilots",
+        "icon": "cpu",
+        "items": [
+          {
+            "label": "IO-OT Suite",
+            "impacts": [
+              "topline",
+              "bottomline",
+              "sustainability"
+            ]
+          },
+          {
+            "label": "MES Suite",
+            "impacts": [
+              "sustainability"
+            ]
+          },
+          {
+            "label": "Unified Historian",
+            "impacts": [
+              "bottomline"
+            ]
+          },
+          {
+            "label": "Digital Twins",
+            "impacts": [
+              "topline",
+              "bottomline",
+              "sustainability"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "impacts": {
+    "topline": {
+      "label": "Topline",
+      "color": "brand"
+    },
+    "bottomline": {
+      "label": "Bottom line",
+      "color": "red-500"
+    },
+    "sustainability": {
+      "label": "Liability & sustainability",
+      "color": "accent-700"
+    }
+  },
+  "typography": {
+    "coreTitle": "heading-xlarge-semibold",
+    "coreChip": "body-medium-regular",
+    "cardTitle": "heading-xlarge-semibold",
+    "chip": "body-large-semibold",
+    "row": "heading-small-regular",
+    "legend": "heading-small-regular"
+  },
+  "style": {
+    "ring": "border-light",
+    "ringWidth": "border-width-thicker",
+    "ringOpacity": 0.6,
+    "ringDash": "8 8",
+    "fade": "bg-white",
+    "disc": "bg-white",
+    "innerWidth": "border-width-thin",
+    "tickDash": "8 8",
+    "tickFadeFrom": 0.81,
+    "nodeFill": "bg-white",
+    "nodeIcon": "text-neutral-normal",
+    "iconStroke": 1.75,
+    "core": "bg-brand",
+    "coreEdge": "brand-400",
+    "glow": "brand-300",
+    "glowCore": "brand-100",
+    "coreText": "text-on-dark-normal",
+    "coreChip": "bg-dark",
+    "coreChipPadY": "space-4",
+    "card": "bg-grey",
+    "border": "border-light",
+    "strokeWidth": "border-width-thicker",
+    "dividerWidth": "border-width-thin",
+    "radius": "radius-large",
+    "cardPad": "space-8",
+    "cardPadY": "space-7",
+    "headGap": "space-5",
+    "rowPad": "space-4",
+    "title": "text-neutral-normal",
+    "row": "text-neutral-subtle",
+    "chipFill": "bg-white",
+    "chipBorder": "text-neutral-subtle",
+    "chipBorderWidth": "border-width-thin",
+    "chipText": "text-neutral-subtle",
+    "chipPadX": "space-5",
+    "chipPadY": "space-1",
+    "chipRadius": "radius-small",
+    "chipGap": "space-6",
+    "dotGap": "space-6",
+    "legendFill": "bg-white",
+    "legendText": "text-neutral-subtle",
+    "legendPad": "space-5",
+    "legendGap": "space-9",
+    "legendDotGap": "space-3"
+  },
+  "layout": {
+    "width": 1748,
+    "height": 881,
+    "center": {
+      "cx": 874,
+      "cy": 429
+    },
+    "coreR": 158,
+    "coreTextShift": 18,
+    "markW": 57.75,
+    "markH": 65.10000000000001,
+    "nodes": [
+      [
+        732,
+        180
+      ],
+      [
+        590,
+        430
+      ],
+      [
+        731,
+        679
+      ],
+      [
+        1023,
+        174
+      ],
+      [
+        1160,
+        425
+      ],
+      [
+        1018,
+        679
+      ]
+    ],
+    "nodeR": 43,
+    "icon": 36,
+    "dotR": 5,
+    "cards": [
+      {
+        "x": 0,
+        "y": 45,
+        "w": 498
+      },
+      {
+        "x": 0,
+        "y": 315,
+        "w": 498
+      },
+      {
+        "x": 0,
+        "y": 585,
+        "w": 498
+      },
+      {
+        "x": 1250,
+        "y": 45,
+        "w": 498
+      },
+      {
+        "x": 1250,
+        "y": 315,
+        "w": 498
+      },
+      {
+        "x": 1250,
+        "y": 585,
+        "w": 498
+      }
+    ],
+    "spokes": [
+      0,
+      60,
+      120
+    ],
+    "spokeLength": 944,
+    "outerR": 428,
+    "midR": 352,
+    "discR": 285,
+    "tickR": 250,
+    "tickWidth": 51,
+    "innerR": 200,
+    "glowBlur": 28,
+    "markGap": "space-5",
+    "markScale": 1.05,
+    "legendDotR": 6.5
+  },
+  "logoMark": "<path d=\"M27.4164 61.7258L11.7931 16.9177L5.99529 34.9438L15.4061 42.1029L17.0843 49.5983L0 37.1278L12.2933 0L27.4164 45.0456L42.375 0.659816L54.2998 38.144L37.2484 50.5221L39.0977 42.4393L48.1663 35.5311L42.1184 17.6765L27.4164 61.7258Z\" fill=\"currentColor\"/>",
+  "icons": {
+    "wrench": [
+      [
+        "path",
+        {
+          "d": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
+        }
+      ]
+    ],
+    "package": [
+      [
+        "path",
+        {
+          "d": "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M12 22V12"
+        }
+      ],
+      [
+        "polyline",
+        {
+          "points": "3.29 7 12 12 20.71 7"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m7.5 4.27 9 5.15"
+        }
+      ]
+    ],
+    "settings": [
+      [
+        "path",
+        {
+          "d": "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+        }
+      ],
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "3"
+        }
+      ]
+    ],
+    "recycle": [
+      [
+        "path",
+        {
+          "d": "M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.79 1.79 0 0 1-.004-1.784L7.196 9.5"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.78 1.78 0 0 0 0-1.775l-1.226-2.12"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m14 16-3 3 3 3"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M8.293 13.596 7.196 9.5 3.1 10.598"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.78 1.78 0 0 1 1.546.888l3.943 6.843"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m13.378 9.633 4.096 1.098 1.097-4.096"
+        }
+      ]
+    ],
+    "shield-check": [
+      [
+        "path",
+        {
+          "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m9 12 2 2 4-4"
+        }
+      ]
+    ],
+    "cpu": [
+      [
+        "path",
+        {
+          "d": "M12 20v2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M12 2v2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M17 20v2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M17 2v2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M2 12h2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M2 17h2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M2 7h2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M20 12h2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M20 17h2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M20 7h2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M7 20v2"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M7 2v2"
+        }
+      ],
+      [
+        "rect",
+        {
+          "x": "4",
+          "y": "4",
+          "width": "16",
+          "height": "16",
+          "rx": "2"
+        }
+      ],
+      [
+        "rect",
+        {
+          "x": "8",
+          "y": "8",
+          "width": "8",
+          "height": "8",
+          "rx": "1"
+        }
+      ]
+    ]
+  },
+  "mapping": {
+    "#F7F9FC cards · #DEE3EA 2px": "bg-grey · border-light 2px",
+    "#1655F2 core + glow": "bg-brand with brand-100 halo (glow is not a role)",
+    "rings #E5E7EB dashed": "border-light dashed",
+    "TASA Bold 28 titles": "Heading XLarge 32 Semibold",
+    "Inter SemiBold 16 chips": "Body Large 16 Semibold",
+    "Inter 18 rows": "Heading Small 18",
+    "#1655F2 topline · #FD713C bottom line · #2D942D sustainability": "brand · red-500 (nearest step; #FD713C is off-palette) · accent-700",
+    "three fading spokes · faded outer ring": "border-light fading to bg-white at the ends",
+    "tick ring (51px dashed, radial fade)": "border-light ticks fading outward",
+    "#0083FF core glow": "brand-300 / brand-100 soft glow (#0083FF is off-palette)",
+    "legend white strip, 13px dots, Inter 18, gap 31": "bg-white strip flush with the bottom, Heading Small 18, space-9 (32) between items",
+    "row dividers #DEE3EA 1px": "border-light 1px",
+    "chip outline": "text-neutral-subtle 1px"
+  },
+  "rules": [
+    "Platform in the middle in Brand; up to six capability cards, three each side, Grey on White.",
+    "Each item shows what it moves with up to three dots; the legend explains the dots."
+  ],
+  "logoMarkSource": "brand/logo.json → mark (55×62)"
+}

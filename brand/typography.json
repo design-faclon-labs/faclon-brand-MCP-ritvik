@@ -1,0 +1,176 @@
+{
+  "$status": "in-progress",
+  "$note": "Desktop scale approved (from Blade Design System). All layouts use these fixed sizes; only the newsletter gets a responsive mobile scale (to come).",
+  "platform": "desktop",
+  "unit": "px",
+  "families": {
+    "orbiter": {
+      "name": "TASA Orbiter",
+      "fallback": "system-ui, sans-serif",
+      "roles": [
+        "display",
+        "heading"
+      ],
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "source": "https://fonts.google.com/specimen/TASA+Orbiter",
+      "license": "SIL Open Font License"
+    },
+    "inter": {
+      "name": "Inter",
+      "fallback": "system-ui, sans-serif",
+      "roles": [
+        "body"
+      ],
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "source": "https://fonts.google.com/specimen/Inter",
+      "license": "SIL Open Font License"
+    }
+  },
+  "weightNames": {
+    "400": "Regular",
+    "500": "Medium",
+    "600": "Semibold",
+    "700": "Bold"
+  },
+  "groups": [
+    {
+      "id": "display",
+      "title": "Display",
+      "family": "orbiter",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "use": "Hero statements, covers and the largest headlines.",
+      "sizes": [
+        {
+          "token": "display-xlarge",
+          "label": "XLarge",
+          "size": 72,
+          "lineHeight": 78
+        },
+        {
+          "token": "display-large",
+          "label": "Large",
+          "size": 64,
+          "lineHeight": 70
+        },
+        {
+          "token": "display-medium",
+          "label": "Medium",
+          "size": 56,
+          "lineHeight": 64
+        },
+        {
+          "token": "display-small",
+          "label": "Small",
+          "size": 48,
+          "lineHeight": 56
+        }
+      ]
+    },
+    {
+      "id": "heading",
+      "title": "Heading",
+      "family": "orbiter",
+      "weights": [
+        400,
+        500,
+        600
+      ],
+      "use": "Page, section and card titles.",
+      "sizes": [
+        {
+          "token": "heading-2xlarge",
+          "label": "2XLarge",
+          "size": 40,
+          "lineHeight": 46
+        },
+        {
+          "token": "heading-xlarge",
+          "label": "XLarge",
+          "size": 32,
+          "lineHeight": 38
+        },
+        {
+          "token": "heading-large",
+          "label": "Large",
+          "size": 24,
+          "lineHeight": 32
+        },
+        {
+          "token": "heading-medium",
+          "label": "Medium",
+          "size": 20,
+          "lineHeight": 26
+        },
+        {
+          "token": "heading-small",
+          "label": "Small",
+          "size": 18,
+          "lineHeight": 24
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Body",
+      "family": "inter",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "use": "Paragraphs, UI text, captions and labels.",
+      "sizes": [
+        {
+          "token": "body-large",
+          "label": "Large",
+          "size": 16,
+          "lineHeight": 24
+        },
+        {
+          "token": "body-medium",
+          "label": "Medium",
+          "size": 14,
+          "lineHeight": 20
+        },
+        {
+          "token": "body-small",
+          "label": "Small",
+          "size": 12,
+          "lineHeight": 18
+        },
+        {
+          "token": "body-xsmall",
+          "label": "XSmall",
+          "size": 10,
+          "lineHeight": 14
+        }
+      ]
+    }
+  ],
+  "formats": {},
+  "rules": [
+    "Display and Heading use TASA Orbiter in Regular, Medium or Semibold. Never use Bold for Display or Heading.",
+    "Body uses Inter in Regular, Medium, Semibold or Bold.",
+    "All layouts use the fixed desktop sizes. Only the newsletter is responsive, with its own mobile scale."
+  ],
+  "responsive": {
+    "default": "fixed",
+    "exceptions": {
+      "newsletter": "Responsive mobile scale, pending"
+    }
+  }
+}

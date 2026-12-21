@@ -1,0 +1,19 @@
+{
+  "name": "brand-system",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/site",
+    "dev:mcp": "npm run dev -w packages/mcp",
+    "build": "npm run check && npm run build -w packages/mcp && npm run build -w apps/site",
+    "start": "npm run start -w packages/mcp",
+    "mcp:stdio": "npm run stdio -w packages/mcp",
+    "inspect": "npx @modelcontextprotocol/inspector node packages/mcp/dist/stdio.js",
+    "check": "node scripts/check-brand.mjs"
+  }
+}

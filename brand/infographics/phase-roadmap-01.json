@@ -1,0 +1,394 @@
+{
+  "id": "phase-roadmap-01",
+  "title": "Phase roadmap: three chevrons that grow from done to next",
+  "category": "roadmap",
+  "type": "phase-roadmap",
+  "image": "/brand-assets/infographics/phase-roadmap-01.png",
+  "source": "Figma · Deck oct 2026 · 0:11050",
+  "whenToUse": "Show a go-to-market or programme journey in three stages (done, now, next): each stage gets a name, a one-line promise, up to three bullets and its proof (customer logos or a partner grid). The last stage is the hero.",
+  "notFor": "More or fewer than three stages, dated timelines (use a timeline) or detailed plans.",
+  "keywords": [
+    "roadmap",
+    "phases",
+    "journey",
+    "go to market",
+    "gtm",
+    "strategy",
+    "land and expand",
+    "lighthouse",
+    "stages",
+    "done now next",
+    "partners",
+    "channels",
+    "growth plan"
+  ],
+  "dataShape": {
+    "phases": "three items, left to right: { label: 'Phase 1', status: 'Done', tone: 'accent' | 'brand-light' | 'brand', title, subtitle, bullets: [string] up to 3, sectors?: string, proof: { kind: 'logos', columns, logos: [{ name, file }] } | { kind: 'partner-grid', cells: [{ title, pill?, logos: [{ name, file }] }] up to 4 } }"
+  },
+  "sample": {
+    "phases": [
+      {
+        "label": "Phase 1",
+        "status": "Done",
+        "tone": "accent",
+        "title": "Lighthouse",
+        "subtitle": "Early wins to showcase value in action",
+        "bullets": [
+          "Wins with sector leaders everyone respects",
+          "References for the whole sector",
+          "Proof of Value, in action"
+        ],
+        "sectors": "Bulk Material • FMCG • Automobile",
+        "proof": {
+          "kind": "logos",
+          "columns": 3,
+          "logos": [
+            {
+              "name": "JSW",
+              "file": "brand/assets/clients/metals/jsw.svg"
+            },
+            {
+              "name": "ITC",
+              "file": "brand/assets/clients/food-fmcg/itc.svg"
+            },
+            {
+              "name": "Vedanta",
+              "file": "brand/assets/clients/metals/vedanta.svg"
+            }
+          ]
+        }
+      },
+      {
+        "label": "Phase 2",
+        "status": "Now",
+        "tone": "brand-light",
+        "title": "Landgrab",
+        "subtitle": "Wins customers on derived lighthouse trust",
+        "bullets": [
+          "Customers buy on proven trust and operational track record with a peer they respect",
+          "Scale-up to multi-lines and multi-sites",
+          "We are building distribution, the more we open doors, the more we scale, we are solving for distribution"
+        ],
+        "proof": {
+          "kind": "logos",
+          "columns": 6,
+          "logos": [
+            {
+              "name": "Coca-Cola",
+              "file": "brand/assets/clients/food-fmcg/coca-cola.svg"
+            },
+            {
+              "name": "BASF",
+              "file": "brand/assets/clients/chemicals/basf.svg"
+            },
+            {
+              "name": "ITC",
+              "file": "brand/assets/clients/food-fmcg/itc.svg"
+            },
+            {
+              "name": "Nestlé",
+              "file": "brand/assets/infographics/logos/nestle.svg"
+            },
+            {
+              "name": "Havells",
+              "file": "brand/assets/clients/consumer-durables/havells.svg"
+            },
+            {
+              "name": "Aditya Birla Group",
+              "file": "brand/assets/clients/consumer-durables/aditya-birla-group.svg"
+            },
+            {
+              "name": "Adani Ports and Logistics",
+              "file": "brand/assets/clients/commercial-infra/adani-ports-and-logistics.svg"
+            },
+            {
+              "name": "Dabur",
+              "file": "brand/assets/clients/food-fmcg/dabur.svg"
+            },
+            {
+              "name": "Kansai Nerolac",
+              "file": "brand/assets/clients/consumer-durables/kansai-nerolac.svg"
+            },
+            {
+              "name": "Tata Motors",
+              "file": "brand/assets/infographics/logos/tata-motors.svg"
+            },
+            {
+              "name": "SRF",
+              "file": "brand/assets/clients/chemicals/srf.svg"
+            },
+            {
+              "name": "Zydus",
+              "file": "brand/assets/clients/pharma/zydus.svg"
+            },
+            {
+              "name": "Mankind Pharma",
+              "file": "brand/assets/clients/pharma/mankind-pharma.svg"
+            },
+            {
+              "name": "Qatar Shipyard",
+              "file": "brand/assets/infographics/logos/qatar-shipyard.svg"
+            },
+            {
+              "name": "Maruti Suzuki",
+              "file": "brand/assets/clients/automobile/maruti-suzuki.svg"
+            },
+            {
+              "name": "Uno Minda",
+              "file": "brand/assets/clients/automobile/uno-minda.svg"
+            },
+            {
+              "name": "Eicher",
+              "file": "brand/assets/clients/automobile/eicher.svg"
+            },
+            {
+              "name": "JSW Steel",
+              "file": "brand/assets/clients/metals/jsw-steel.png"
+            },
+            {
+              "name": "Welspun World",
+              "file": "brand/assets/clients/metals/welspun-world.png"
+            },
+            {
+              "name": "JSW",
+              "file": "brand/assets/clients/metals/jsw.svg"
+            },
+            {
+              "name": "Jubilant Ingrevia",
+              "file": "brand/assets/infographics/logos/jubilant-ingrevia.svg"
+            },
+            {
+              "name": "Tata Hitachi",
+              "file": "brand/assets/clients/automobile/tata-hitachi.svg"
+            },
+            {
+              "name": "UltraTech Cement",
+              "file": "brand/assets/clients/cement/ultratech-cement.svg"
+            },
+            {
+              "name": "Vedanta",
+              "file": "brand/assets/clients/metals/vedanta.svg"
+            }
+          ]
+        }
+      },
+      {
+        "label": "Phase 3",
+        "status": "Next",
+        "tone": "brand",
+        "title": "Hyperscale",
+        "subtitle": "Scale distribution through strategic partners",
+        "bullets": [
+          "Delegated sales and delegated delivery unlocks access to partner’s distribution",
+          "Faclon builds, runs and maintains partner channels through COEs and partner programs"
+        ],
+        "proof": {
+          "kind": "partner-grid",
+          "cells": [
+            {
+              "title": "Strategics & hyperscalers",
+              "logos": [
+                {
+                  "name": "HPE",
+                  "file": "brand/assets/partners/hpe.svg"
+                },
+                {
+                  "name": "AWS",
+                  "file": "brand/assets/partners/aws.svg"
+                },
+                {
+                  "name": "Microsoft Azure",
+                  "file": "brand/assets/partners/azure.svg"
+                },
+                {
+                  "name": "Strategic partner (name to confirm)",
+                  "file": "brand/assets/infographics/logos/strategic-partner-unconfirmed.svg"
+                }
+              ]
+            },
+            {
+              "title": "VARs & MSPs",
+              "logos": [
+                {
+                  "name": "World Wide Technology",
+                  "file": "brand/assets/infographics/logos/world-wide-technology.svg"
+                },
+                {
+                  "name": "Arrow",
+                  "file": "brand/assets/infographics/logos/arrow.svg"
+                },
+                {
+                  "name": "TD Synnex",
+                  "file": "brand/assets/infographics/logos/td-synnex.svg"
+                }
+              ]
+            },
+            {
+              "title": "Industrial-automation majors & OEMs",
+              "pill": "12+ SMB OEMs",
+              "logos": []
+            },
+            {
+              "title": "Global & regional SIs",
+              "logos": [
+                {
+                  "name": "TCS",
+                  "file": "brand/assets/infographics/logos/tcs.svg"
+                },
+                {
+                  "name": "PwC",
+                  "file": "brand/assets/infographics/logos/pwc.svg"
+                },
+                {
+                  "name": "Tata Power",
+                  "file": "brand/assets/clients/energy/tata-power.svg"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tones": {
+    "accent": {
+      "panel": "accent-100",
+      "chip": "accent-700",
+      "chipText": "neutral-0",
+      "status": "neutral-1300",
+      "title": "neutral-1300",
+      "subtitle": "accent-700",
+      "body": "neutral-700",
+      "divider": "accent-700",
+      "dividerOpacity": 0.2
+    },
+    "brand-light": {
+      "panel": "brand-100",
+      "chip": "brand",
+      "chipText": "neutral-0",
+      "status": "neutral-1300",
+      "title": "neutral-1300",
+      "subtitle": "brand",
+      "body": "neutral-700",
+      "divider": "brand",
+      "dividerOpacity": 0.2
+    },
+    "brand": {
+      "panel": "brand",
+      "chip": "neutral-0",
+      "chipText": "neutral-1300",
+      "status": "neutral-0",
+      "title": "neutral-0",
+      "subtitle": "brand-100",
+      "body": "neutral-0",
+      "divider": "neutral-0",
+      "dividerOpacity": 0.2
+    }
+  },
+  "partnerGrid": {
+    "background": "neutral-1200",
+    "title": "neutral-0",
+    "logo": "neutral-400",
+    "line": "neutral-800",
+    "pill": "neutral-400",
+    "pillText": "neutral-1200"
+  },
+  "typography": {
+    "chip": "heading-medium-semibold",
+    "status": "heading-medium-medium",
+    "title": "heading-2xlarge-semibold",
+    "heroTitle": "display-small-semibold",
+    "subtitle": "body-large-semibold",
+    "heroSubtitle": "heading-medium-regular",
+    "bullet": "body-large-medium",
+    "sectors": "body-large-medium",
+    "cellTitle": "heading-medium-semibold",
+    "pill": "body-xsmall-semibold"
+  },
+  "layout": {
+    "width": 1790,
+    "height": 650,
+    "panels": [
+      {
+        "x": 0,
+        "y": 207,
+        "w": 437,
+        "h": 443,
+        "flat": 338,
+        "text": 333
+      },
+      {
+        "x": 399,
+        "y": 123,
+        "w": 636,
+        "h": 527,
+        "flat": 520,
+        "text": 516
+      },
+      {
+        "x": 995,
+        "y": 0,
+        "w": 795,
+        "h": 650,
+        "flat": 641,
+        "text": 625
+      }
+    ],
+    "radius": "radius-large",
+    "chipRadius": "radius-large",
+    "cardRadius": "radius-large",
+    "pillRadius": "radius-max",
+    "inset": "space-10",
+    "chipPadX": "space-5",
+    "chipPadY": "space-4",
+    "chipLetterSpacing": 0.08,
+    "statusGap": "space-5",
+    "chipToTitle": "space-4",
+    "titleToSubtitle": "space-4",
+    "subtitleToDivider": "space-6",
+    "dividerToBullets": "space-6",
+    "bulletGap": "space-2",
+    "bulletIndent": "space-6",
+    "bulletsToProof": "space-6",
+    "sectorsToLogos": "space-8",
+    "bottomInset": "space-8",
+    "dividerWidth": "border-width-thick",
+    "logoCellHeight": 35,
+    "logoInset": "space-2",
+    "heroLogoHeight": 44,
+    "cardInsetX": "space-5",
+    "cellPad": "space-6",
+    "cellTitleToLogos": "space-6",
+    "cellLogoHeight": 22,
+    "cellLogoGap": "space-5",
+    "cellLineWidth": "border-width-thick",
+    "minLogoCellHeight": 24
+  },
+  "mapping": {
+    "#E0F4EA phase 1 panel": "accent-100",
+    "#00A251 chip · #259225 subtitle": "accent-700",
+    "#E8EEFE phase 2 panel": "brand-100 (brand-50 is the nearer hex but almost disappears on White)",
+    "#1655F2": "brand-500 (exact)",
+    "#19283A text": "neutral-1300",
+    "#19283A partner card": "neutral-1200",
+    "#40566D body": "neutral-700",
+    "White @70% subtitle": "brand-100",
+    "#A3A9B0 logo tint": "neutral-400",
+    "#475361 card lines": "neutral-800",
+    "SMB OEMs pill": "neutral-400 with neutral-1200 text (white on that grey was too low-contrast)",
+    "TASA Orbiter Bold 36 / 46": "Heading 2XLarge 40 / Display Small 48, Semibold (TASA has no Bold)",
+    "Inter Bold 22 chip · SemiBold 20 status": "Heading Medium 20 (TASA) Semibold / Medium",
+    "Inter 16–18 text": "Body Large 16/24",
+    "TASA Bold 20 card titles": "Heading Medium 20 Semibold",
+    "radius 12 panels · 8 chips/card": "radius-large (8)",
+    "1.5px lines": "border-width-thick (1.5)",
+    "insets 34–40px": "space-10 (40)"
+  },
+  "rules": [
+    "Exactly three stages, left to right: done, now, next. Each chevron is taller than the one before and the last one is the hero in Brand.",
+    "Tones: stage 1 Accent 100, stage 2 Brand 100, stage 3 Brand; chips and promise lines take the stage colour (Accent 700 / Brand).",
+    "Each stage: chip (PHASE N) + status word, name, one-line promise, a thin divider, up to three bullets, then its proof at the bottom.",
+    "Proof is real: customer logos from the client library in colour, or a dark partner grid with logos in Neutral 400.",
+    "Never invent logos or claims; use the user's own list."
+  ]
+}

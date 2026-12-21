@@ -1,0 +1,41 @@
+{
+  "name": "@brand/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./icons": {
+      "types": "./icons.d.ts",
+      "default": "./icons.js"
+    },
+    "./charts": {
+      "types": "./charts.d.ts",
+      "default": "./charts.js"
+    },
+    "./layouts": {
+      "types": "./layouts.d.ts",
+      "default": "./layouts.js"
+    },
+    "./infographics": {
+      "types": "./infographics.d.ts",
+      "default": "./infographics.js"
+    },
+    "./blocks": {
+      "default": "./blocks.js"
+    },
+    "./illustrations": {
+      "types": "./illustrations.d.ts",
+      "default": "./illustrations.js"
+    }
+  },
+  "dependencies": {
+    "lucide-static": "1.94.0",
+    "qrcode-generator": "2.0.4"
+  }
+}

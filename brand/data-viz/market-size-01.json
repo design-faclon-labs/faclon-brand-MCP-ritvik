@@ -1,0 +1,142 @@
+{
+  "id": "market-size-01",
+  "title": "Market size: nested boxes from category to plan",
+  "category": "part-to-whole",
+  "type": "market-size",
+  "image": "/brand-assets/data-viz/market-size-01.webp",
+  "whenToUse": "Size a market from the widest category down to what you can win (category \u2192 TAM \u2192 geography \u2192 SAM \u2192 plan), each layer inside the one before.",
+  "notFor": "Exact proportions: box sizes show order, not scale. Use a bar chart when the sizes themselves must be compared.",
+  "keywords": [
+    "market size",
+    "tam",
+    "sam",
+    "som",
+    "serviceable",
+    "addressable",
+    "opportunity",
+    "plan",
+    "funnel",
+    "bottom-up",
+    "top-down",
+    "investor"
+  ],
+  "dataShape": {
+    "levels": "outermost-first list: { name, value (display text, e.g. $32 B), description (left label), growth? (e.g. 17.6% CAGR), tone: context | light | dark | focus | hero }",
+    "callout": "optional { label, value } shown under the chart, pointing at the innermost box"
+  },
+  "sample": {
+    "levels": [
+      {
+        "name": "Category context",
+        "value": "$1.7T",
+        "description": "Bundled industrial stack",
+        "tone": "context"
+      },
+      {
+        "name": "TAM",
+        "value": "$32 B",
+        "growth": "17.6% CAGR",
+        "description": "Industrial AI software, $70B by 2031 \u00b7 17.6%/yr",
+        "tone": "light"
+      },
+      {
+        "name": "Geo layer",
+        "value": "$20B",
+        "description": "Geo carve-out - US \u00b7 India \u00b7 GCC \u00b7 E/SE Asia",
+        "tone": "dark"
+      },
+      {
+        "name": "SAM",
+        "value": "$8B",
+        "description": "Bottom-up serviceable, 100,000+ qualified sites",
+        "tone": "focus"
+      },
+      {
+        "name": "",
+        "value": "",
+        "description": "1.0% of SAM",
+        "tone": "hero"
+      }
+    ],
+    "callout": {
+      "label": "The plan",
+      "value": "$XXM+"
+    }
+  },
+  "tones": {
+    "context": {
+      "from": "brand-100",
+      "to": "brand-100",
+      "fromOpacity": 0.55,
+      "toOpacity": 0.28,
+      "direction": "diagonal",
+      "name": "brand-800",
+      "value": "brand-800"
+    },
+    "light": {
+      "from": "brand-200",
+      "to": "brand-100",
+      "name": "brand-800",
+      "value": "brand-800"
+    },
+    "dark": {
+      "from": "brand-700",
+      "to": "brand-900",
+      "name": "brand-200",
+      "value": "brand-200"
+    },
+    "focus": {
+      "from": "brand",
+      "to": "brand-600",
+      "name": "brand-100",
+      "value": "neutral-0"
+    },
+    "hero": {
+      "from": "accent",
+      "to": "green-600",
+      "name": "neutral-0",
+      "value": "neutral-0"
+    }
+  },
+  "accents": {
+    "growth": "green-600",
+    "callout": "green-600",
+    "description": "neutral-700"
+  },
+  "typography": {
+    "name": "heading-medium-semibold",
+    "value": "heading-xlarge-semibold",
+    "growth": "heading-small-semibold",
+    "description": "body-large-regular",
+    "calloutLabel": "heading-medium-semibold",
+    "calloutValue": "heading-2xlarge-semibold"
+  },
+  "layout": {
+    "width": 1000,
+    "height": 668,
+    "chartX": 243.5,
+    "descriptionRight": 223.5,
+    "descriptionWidth": 232,
+    "rowHeight": 120,
+    "boxWidths": [
+      756.5,
+      531.5,
+      478,
+      372,
+      92.5
+    ],
+    "radius": "radius-large",
+    "insetX": 33,
+    "insetTop": 46,
+    "valueInsetRight": 36,
+    "calloutBaseline": 645
+  },
+  "rules": [
+    "Nest every layer in the one before, sharing the bottom-left corner; each row is the same height.",
+    "Box size shows order, not scale; always print the value in the box.",
+    "Light layers use dark Brand text; dark and Brand layers use light text.",
+    "The final, winnable layer is the Hero (Accent); the layer you serve is the Focus (Brand).",
+    "Describe each layer on the left, right-aligned and centred on its row.",
+    "Show growth under the value in Green with an up arrow; call out the plan under the chart with an arrow into the Hero box."
+  ]
+}

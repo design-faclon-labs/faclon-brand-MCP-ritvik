@@ -1,0 +1,90 @@
+{
+  "$status": "in-progress",
+  "$note": "Leadership photos from Figma (Design-MCP-ritvik 453:21613). Use the person id to place a photo; more people will be added.",
+  "groups": [
+    {
+      "id": "leadership",
+      "title": "Leadership"
+    }
+  ],
+  "people": [
+    {
+      "id": "rishi-sharma",
+      "name": "Rishi Sharma",
+      "role": "CEO, Co-Founder",
+      "group": "leadership",
+      "photo": "brand/assets/people/rishi-sharma.png",
+      "cutout": "brand/assets/people/cutout/rishi-sharma.png"
+    },
+    {
+      "id": "archit-naraniwal",
+      "name": "Archit Naraniwal",
+      "role": "Chief Sales Officer",
+      "group": "leadership",
+      "photo": "brand/assets/people/archit-naraniwal.png",
+      "cutout": "brand/assets/people/cutout/archit-naraniwal.png"
+    },
+    {
+      "id": "utkarsh-srivastava",
+      "name": "Utkarsh Srivastava",
+      "role": "Chief Technology Officer",
+      "group": "leadership",
+      "photo": "brand/assets/people/utkarsh-srivastava.png",
+      "cutout": "brand/assets/people/cutout/utkarsh-srivastava.png"
+    },
+    {
+      "id": "siddharth-jha",
+      "name": "Siddharth Jha",
+      "role": "Director of Product",
+      "group": "leadership",
+      "photo": "brand/assets/people/siddharth-jha.png",
+      "cutout": "brand/assets/people/cutout/siddharth-jha.png"
+    },
+    {
+      "id": "sanvar-oberoi",
+      "name": "Sanvar Oberoi",
+      "role": "US GTM",
+      "group": "leadership",
+      "photo": "brand/assets/people/sanvar-oberoi.png",
+      "cutout": "brand/assets/people/cutout/sanvar-oberoi.png"
+    },
+    {
+      "id": "vivek-singh",
+      "name": "Vivek Singh",
+      "role": "Chief Data Science Officer",
+      "group": "leadership",
+      "photo": "brand/assets/people/vivek-singh.png",
+      "cutout": "brand/assets/people/cutout/vivek-singh.png"
+    },
+    {
+      "id": "parth-choudhary",
+      "name": "Parth Choudhary",
+      "role": "Director of US GTM",
+      "group": "leadership",
+      "photo": "brand/assets/people/parth-choudhary.png",
+      "cutout": "brand/assets/people/cutout/parth-choudhary.png"
+    },
+    {
+      "id": "rajveer-singh",
+      "name": "Rajveer Singh",
+      "role": null,
+      "group": "leadership",
+      "photo": "brand/assets/people/rajveer-singh.png",
+      "cutout": "brand/assets/people/cutout/rajveer-singh.png",
+      "note": "Role to add"
+    },
+    {
+      "id": "mukesh-kumar",
+      "name": "Mukesh Kumar",
+      "role": "Chief Operations Officer",
+      "group": "leadership",
+      "photo": "brand/assets/people/mukesh-kumar.png",
+      "cutout": "brand/assets/people/cutout/mukesh-kumar.png"
+    }
+  ],
+  "rules": [
+    "Use the cut-out on slide and card backgrounds; use the original (studio grey) only when a photo frame is needed.",
+    "Never edit, retouch or recolour a person's photo.",
+    "Use the name and role as listed; ask before using a photo of someone not in this list."
+  ]
+}

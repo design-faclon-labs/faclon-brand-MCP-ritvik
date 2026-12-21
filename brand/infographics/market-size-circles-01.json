@@ -1,0 +1,221 @@
+{
+  "id": "market-size-circles-01",
+  "title": "Market size: nested TAM / SAM / SOM circles with callouts",
+  "category": "market",
+  "type": "market-circles",
+  "source": "Figma · Design-MCP-ritvik · 449:21587",
+  "whenToUse": "Size a market from the whole (TAM) to what you serve (SAM) to what you plan to win (SOM), with one callout per tier explaining the number.",
+  "notFor": "More than three tiers or exact proportional areas.",
+  "keywords": [
+    "tam",
+    "sam",
+    "som",
+    "market size",
+    "opportunity",
+    "addressable market",
+    "circles",
+    "plan",
+    "target"
+  ],
+  "dataShape": {
+    "tiers": "three, outer to inner: { tone: 'neutral' | 'brand' | 'accent', name, chip?, body (**bold** ok), circle: { label, value, sub? } }"
+  },
+  "sample": {
+    "tiers": [
+      {
+        "tone": "neutral",
+        "name": "TAM · The ocean",
+        "chip": "XX.X% CAGR",
+        "body": "All AI spend across global industrial automation - **$XXB today compounding to ~$XXB by 20XX**. Rapidly growing, not just big.",
+        "circle": {
+          "label": "TAM · Global industrial AI",
+          "value": "$XXB by 20XX",
+          "sub": "~$XXB today · XX.X% CAGR"
+        }
+      },
+      {
+        "tone": "brand",
+        "name": "SAM · The focus",
+        "chip": "Bottom-up, named",
+        "body": "**XX,XXX continuous-process plants** (XXX+ employees, X sectors, XX clusters) × our cohort-actual ACVs = **$X.XB/yr today → $XB+ by 20XX**. A X.X% carve of ~XXXK total factories - adjacency multiplies it.",
+        "circle": {
+          "label": "SAM · Our XX,XXX plants",
+          "value": "$X.XB → $XB+",
+          "sub": "US · India · ME · at our actual ACVs"
+        }
+      },
+      {
+        "tone": "accent",
+        "name": "SOM · The plan",
+        "chip": "~X% of SAM",
+        "body": "**$XXXM ARR - X,XXX accounts** across the frontier plus the India/ME base, at ladder ACVs. **$XXXM (FYXX) is the first checkpoint, not the ceiling.**",
+        "circle": {
+          "label": "SOM · ~X% of SAM",
+          "value": "$XXXM ARR"
+        }
+      }
+    ]
+  },
+  "tones": {
+    "neutral": {
+      "fill": "bg-grey",
+      "stroke": "text-neutral-muted",
+      "dashed": true,
+      "label": "text-neutral-subtle",
+      "value": "text-neutral-normal",
+      "sub": "text-neutral-muted",
+      "bar": "text-neutral-muted",
+      "chip": "accent-400",
+      "chipText": "accent-1000"
+    },
+    "brand": {
+      "fill": "brand-50",
+      "stroke": "brand",
+      "label": "brand",
+      "value": "brand-700",
+      "sub": "text-neutral-subtle",
+      "bar": "brand",
+      "chip": "brand-50",
+      "chipText": "brand"
+    },
+    "accent": {
+      "fill": "accent-300",
+      "fillTo": "accent-500",
+      "stroke": "accent-700",
+      "label": "accent-900",
+      "value": "accent-900",
+      "sub": "accent-900",
+      "bar": "accent-700",
+      "chip": "accent-100",
+      "chipText": "accent-800"
+    }
+  },
+  "typography": {
+    "label0": "body-large-bold",
+    "value0": "heading-2xlarge-semibold",
+    "sub0": "body-large-bold",
+    "label1": "body-medium-bold",
+    "value1": "heading-xlarge-semibold",
+    "sub1": "body-large-bold",
+    "label2": "body-medium-bold",
+    "value2": "heading-xlarge-semibold",
+    "sub2": "body-medium-bold",
+    "cardLabel": "body-large-bold",
+    "chip": "body-large-bold",
+    "cardBody": "heading-medium-regular"
+  },
+  "card": {
+    "background": "bg-white",
+    "border": "border-light",
+    "borderWidth": "border-width-thicker",
+    "radius": "radius-large",
+    "pad": "space-8",
+    "barWidth": "space-3",
+    "barGap": "space-8",
+    "headGap": "space-6",
+    "chipPadX": "space-5",
+    "chipPadY": "space-4",
+    "chipRadius": "radius-large",
+    "bodyColor": "text-neutral-normal",
+    "connectorWidth": "border-width-thicker",
+    "pinRadius": 6,
+    "pinFill": "bg-white"
+  },
+  "layout": {
+    "width": 1683,
+    "height": 790,
+    "tracking": 0.1,
+    "circleStroke": "border-width-thicker",
+    "dash": "8 8",
+    "circles": [
+      {
+        "cx": 794,
+        "cy": 422,
+        "r": 324,
+        "tone": "neutral"
+      },
+      {
+        "cx": 794,
+        "cy": 566,
+        "r": 180,
+        "tone": "brand"
+      },
+      {
+        "cx": 793,
+        "cy": 637,
+        "r": 108,
+        "tone": "accent"
+      }
+    ],
+    "inner": [
+      {
+        "y": 170,
+        "gap": "space-4"
+      },
+      {
+        "y": 440,
+        "gap": "space-2"
+      },
+      {
+        "y": 640,
+        "gap": "space-2",
+        "labelFirst": false
+      }
+    ],
+    "cards": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 525
+      },
+      {
+        "x": 1158,
+        "y": 196,
+        "w": 525
+      },
+      {
+        "x": 1158,
+        "y": 574,
+        "w": 525
+      }
+    ],
+    "pins": [
+      [
+        628,
+        148
+      ],
+      [
+        929,
+        448
+      ],
+      [
+        899,
+        704
+      ]
+    ],
+    "connectors": [
+      "M628,148 L540,98 L525,98",
+      "M929,448 L1066,310 L1158,310",
+      "M899,704 L1056,681 L1158,681"
+    ]
+  },
+  "mapping": {
+    "#E5E9EE TAM fill · #A6B1BC dashed": "bg-grey · text-neutral-muted dashed",
+    "#1655F2 SAM": "brand / brand-50 fill",
+    "#123FA8 SAM value": "brand-700",
+    "#B4FF6B→#68DD68 SOM": "accent-300 → accent-500",
+    "#115B29 SOM text": "accent-900",
+    "#7B8B9D / #1655F2 / #2D942D card bars": "text-neutral-muted / brand / accent-700",
+    "#B4FF6B CAGR chip": "accent-400",
+    "#EAF0FE · #EDFBDC chips": "brand-50 · accent-100",
+    "Outfit 17–18 caps labels": "Body Large 16 Bold caps (Outfit is not a brand font)",
+    "Inter Bold 38 / 31 / 29 values": "Heading 2XLarge 40 / Heading XLarge 32",
+    "Inter 20 card body": "Heading Medium 20",
+    "card white · #C9D6E1 border 1.4": "bg-white · border-light 2px",
+    "figures": "placeholders (market and plan numbers are confidential)"
+  },
+  "rules": [
+    "Three tiers only: TAM in Neutral (dashed), SAM in Brand, SOM in Accent; each callout repeats the tier colour on its bar.",
+    "Values in the circles, explanation in the callouts; never invent figures."
+  ]
+}

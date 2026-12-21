@@ -1,0 +1,236 @@
+{
+  "id": "timeline-01",
+  "title": "Timeline: milestones with the latest highlighted",
+  "category": "roadmap",
+  "type": "timeline",
+  "source": "Figma · Design-MCP-ritvik · 449:18033",
+  "whenToUse": "Tell the company or programme story as dated milestones on one line, ending on where you are now.",
+  "notFor": "Plans with phases and owners (use the phase roadmap).",
+  "keywords": [
+    "timeline",
+    "history",
+    "milestones",
+    "journey",
+    "story",
+    "since",
+    "dates"
+  ],
+  "dataShape": {
+    "items": "in order: { date, icon, label (**bold** ok) }; the last item is highlighted"
+  },
+  "sample": {
+    "items": [
+      {
+        "date": "2020",
+        "icon": "layers",
+        "label": "Started building our harness and context engine"
+      },
+      {
+        "date": "2023",
+        "icon": "factory",
+        "label": "First order from a large group; now ~XX plants"
+      },
+      {
+        "date": "2024",
+        "icon": "trending-up",
+        "label": "Funding milestone"
+      },
+      {
+        "date": "Jan 2026",
+        "icon": "repeat",
+        "label": "~X,XXX sites from one archetype, in two months"
+      },
+      {
+        "date": "Jun 2026",
+        "icon": "target",
+        "label": "Launched in the US at HPE Discover"
+      },
+      {
+        "date": "Oct 2026",
+        "icon": "gauge",
+        "label": "XXX deployments, XXX+ sites"
+      }
+    ]
+  },
+  "typography": {
+    "pill": "heading-small-semibold",
+    "label": "heading-medium-regular",
+    "labelLast": "heading-medium-semibold"
+  },
+  "style": {
+    "highlight": "brand-50",
+    "highlightRadius": "radius-large",
+    "line": "brand",
+    "lineWidth": "border-width-thicker",
+    "pill": "bg-white",
+    "pillText": "text-neutral-subtle",
+    "pillCurrent": "bg-brand",
+    "pillCurrentText": "text-on-dark-normal",
+    "pillPadX": "space-6",
+    "pillPadY": "space-3",
+    "border": "border-light",
+    "strokeWidth": "border-width-thicker",
+    "tracking": 0.1,
+    "halo": "bg-white",
+    "node": "bg-grey",
+    "nodeCurrent": "bg-brand",
+    "icon": "brand",
+    "iconCurrent": "text-on-dark-normal",
+    "iconStroke": 2,
+    "label": "text-neutral-subtle",
+    "labelCurrent": "brand",
+    "labelInset": "space-5"
+  },
+  "layout": {
+    "width": 1780,
+    "height": 300,
+    "padX": 0,
+    "pillY": 28,
+    "lineY": 160,
+    "haloR": 36,
+    "nodeR": 28,
+    "icon": 26,
+    "labelY": 218
+  },
+  "icons": {
+    "layers": [
+      [
+        "path",
+        {
+          "d": "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+        }
+      ]
+    ],
+    "factory": [
+      [
+        "path",
+        {
+          "d": "M12 16h.01"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M16 16h.01"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M8 16h.01"
+        }
+      ]
+    ],
+    "trending-up": [
+      [
+        "path",
+        {
+          "d": "M16 7h6v6"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m22 7-8.5 8.5-5-5L2 17"
+        }
+      ]
+    ],
+    "repeat": [
+      [
+        "path",
+        {
+          "d": "m17 2 4 4-4 4"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M3 11v-1a4 4 0 0 1 4-4h14"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m7 22-4-4 4-4"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M21 13v1a4 4 0 0 1-4 4H3"
+        }
+      ]
+    ],
+    "target": [
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "10"
+        }
+      ],
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "6"
+        }
+      ],
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "2"
+        }
+      ]
+    ],
+    "gauge": [
+      [
+        "path",
+        {
+          "d": "m12 14 4-4"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M3.34 19a10 10 0 1 1 17.32 0"
+        }
+      ]
+    ]
+  },
+  "mapping": {
+    "#EAF0FE current column": "brand-50",
+    "#1655F2 line · current pill": "brand / bg-brand",
+    "date pills white · #CBD5E2": "bg-white · border-light 2px",
+    "#F4F8FF nodes": "bg-grey",
+    "Inter Bold 18 caps dates": "Heading Small 18 Semibold caps",
+    "Inter 20 labels · Bold 20 current": "Heading Medium 20 Regular / Semibold",
+    "figures": "placeholders (order value, funding and deployment counts are confidential)"
+  },
+  "rules": [
+    "Dates left to right; only the last (current) milestone is highlighted in Brand.",
+    "One short line per milestone; never invent dates or numbers."
+  ]
+}

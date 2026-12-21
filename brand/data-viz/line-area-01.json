@@ -1,0 +1,164 @@
+{
+  "id": "line-area-01",
+  "title": "Line + area: one rising series with labelled milestones",
+  "category": "change-over-time",
+  "type": "line-area",
+  "source": "Figma · Design-MCP-ritvik · 440:1312 and 440:700",
+  "whenToUse": "Show one series that compounds over time, with up to three labelled milestones, an optional dashed comparison line and an end callout (or a headline number for cumulative counts).",
+  "notFor": "Several series of equal weight (use a line chart) or exact values.",
+  "keywords": [
+    "growth",
+    "compounding",
+    "cumulative",
+    "10x",
+    "trajectory",
+    "milestones",
+    "over time",
+    "conversations",
+    "pipeline"
+  ],
+  "dataShape": {
+    "series": "[number] evenly spaced",
+    "xTicks": "[{ index, label }]",
+    "yTicks": "[number] optional",
+    "ySuffix": "e.g. ×",
+    "comparison": "optional { values: [start, end], label }",
+    "markers": "[{ index, title (\\n ok), body? }]",
+    "end": "optional { value, label }",
+    "endDot": "boolean",
+    "headline": "optional { value, label }"
+  },
+  "sample": {
+    "series": [
+      1,
+      1.25,
+      1.6,
+      2.05,
+      2.6,
+      3.2,
+      4,
+      5.1,
+      6.3,
+      8,
+      10
+    ],
+    "xTicks": [
+      {
+        "index": 0,
+        "label": "today"
+      },
+      {
+        "index": 2,
+        "label": "Year 1"
+      },
+      {
+        "index": 4,
+        "label": "Year 2"
+      },
+      {
+        "index": 6,
+        "label": "Year 3"
+      },
+      {
+        "index": 8,
+        "label": "Year 4"
+      },
+      {
+        "index": 10,
+        "label": "Year 5"
+      }
+    ],
+    "yTicks": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "ySuffix": "×",
+    "yMax": 11,
+    "comparison": {
+      "values": [
+        1,
+        2.8
+      ],
+      "label": "Headcount-bound · services"
+    },
+    "markers": [
+      {
+        "index": 2,
+        "title": "AI does the\ndelivery",
+        "body": "XX–XX% machine-built"
+      },
+      {
+        "index": 4,
+        "title": "AI runs the\nGTM",
+        "body": "X× the motion"
+      },
+      {
+        "index": 6,
+        "title": "Compounding",
+        "body": "cost per deployment ↓"
+      }
+    ],
+    "end": {
+      "value": "XX×",
+      "label": "Output per head · AI-native"
+    }
+  },
+  "typography": {
+    "tick": "body-large-regular",
+    "markerTitle": "heading-medium-semibold",
+    "markerBody": "body-large-regular",
+    "endValue": "display-small-semibold",
+    "endLabel": "body-large-bold",
+    "headValue": "display-medium-semibold",
+    "headLabel": "body-large-regular"
+  },
+  "colors": {
+    "line": "brand",
+    "area": "brand",
+    "areaFrom": 0.2,
+    "areaTo": 0.03,
+    "comparison": "neutral-700",
+    "markerFill": "neutral-0",
+    "markerTitle": "brand",
+    "endValue": "brand",
+    "headValue": "neutral-1300",
+    "tick": "neutral-700",
+    "axis": "neutral-200"
+  },
+  "layout": {
+    "width": 1000,
+    "height": 600,
+    "plotLeft": 60,
+    "plotRight": 980,
+    "plotTop": 120,
+    "baseline": 560,
+    "lineWidth": 4,
+    "comparisonWidth": "border-width-thicker",
+    "comparisonDash": "10 8",
+    "comparisonLabelBelow": "space-9",
+    "markerRadius": 10,
+    "markerStroke": 3,
+    "markerGap": "space-5",
+    "endGap": "space-5",
+    "tickGap": "space-5",
+    "axisWidth": "border-width-thin",
+    "tracking": 0.12
+  },
+  "mapping": {
+    "#1655F2 line · area": "brand-500 (area 20% → 3%)",
+    "#40566D dashed comparison": "neutral-700",
+    "#8FA0AE ticks": "neutral-700",
+    "TASA Bold 64 end value": "Display Small 48 Semibold",
+    "Inter Bold 22 marker titles": "Heading Medium 20 Semibold",
+    "TASA Bold 72 headline (US launch)": "Display Medium 56 Semibold",
+    "values": "sample series"
+  },
+  "rules": [
+    "One Brand line with a soft Brand area; an optional dashed Neutral comparison line.",
+    "At most three labelled milestones; end with a callout or put a headline number top-left.",
+    "Few X labels; Y labels only when the scale matters."
+  ]
+}

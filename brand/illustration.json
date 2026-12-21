@@ -1,0 +1,165 @@
+{
+  "$status": "in-progress",
+  "$note": "Illustrations from Figma. Use them as provided.",
+  "items": [
+    {
+      "id": "faclon-product-stack",
+      "name": "Faclon product stack",
+      "file": "brand/assets/illustrations/faclon-product-stack.svg",
+      "format": "svg",
+      "source": "Figma · Design-MCP-ritvik · 58:1489",
+      "background": "neutral-1300",
+      "width": 406,
+      "height": 713,
+      "layers": [
+        "I/O Sense",
+        "Bruce AI",
+        "DeepSense",
+        "I/O Connect",
+        "Forge and Foundry"
+      ],
+      "use": "Shows the five layers of the Faclon platform, top to bottom. Use on Dark backgrounds."
+    },
+    {
+      "id": "globe",
+      "name": "Globe",
+      "type": "vector",
+      "renderer": "globe",
+      "format": "svg",
+      "geometry": "brand/assets/illustrations/globe-dots.json",
+      "width": 864,
+      "height": 838,
+      "source": "Figma · Design-MCP-ritvik · 440:699 (On blue, On dark)",
+      "use": "Global reach, presence and scale: covers, team and about slides, and social posts. Use the version that matches the background.",
+      "variants": {
+        "dark": {
+          "label": "On Dark",
+          "background": "bg-dark",
+          "fill": {
+            "type": "radial",
+            "cx": 544,
+            "cy": 118,
+            "r": 900,
+            "stops": [
+              [
+                "accent",
+                0.04
+              ],
+              [
+                "brand",
+                0.55
+              ],
+              [
+                "bg-dark",
+                0.98
+              ]
+            ]
+          }
+        },
+        "brand": {
+          "label": "On Brand",
+          "background": "bg-brand",
+          "fill": {
+            "type": "dot-linear",
+            "stops": [
+              [
+                "accent-400",
+                0.47
+              ],
+              [
+                "brand",
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "rules": [
+        "Use On Dark on Dark slides and On Brand on Brand slides; never on White or Grey.",
+        "Crop off the slide edge freely; keep the globe whole on the visible side."
+      ]
+    },
+    {
+      "id": "presence",
+      "name": "Faclon presence",
+      "type": "vector",
+      "renderer": "presence",
+      "format": "svg",
+      "geometry": "brand/assets/illustrations/world-dots.json",
+      "width": 1107,
+      "height": 439,
+      "source": "Figma · Design-MCP-ritvik · 449:18115",
+      "use": "Where Faclon operates: team, about and company slides. Pins are offices; the HQ pin is in Brand.",
+      "pins": [
+        {
+          "label": "Bay Area (USA) HQ",
+          "x": 46,
+          "y": 59,
+          "dot": [
+            154,
+            160
+          ],
+          "hq": true
+        },
+        {
+          "label": "New York (USA)",
+          "x": 248,
+          "y": 17,
+          "dot": [
+            322,
+            118
+          ]
+        },
+        {
+          "label": "Mumbai (India)",
+          "x": 722,
+          "y": 100,
+          "dot": [
+            796,
+            201
+          ]
+        },
+        {
+          "label": "Riyadh (Saudi)",
+          "x": 606,
+          "y": 229,
+          "dot": [
+            688,
+            186
+          ],
+          "below": true
+        }
+      ],
+      "variants": {
+        "light": {
+          "labelStyle": "heading-medium-semibold",
+          "labelPad": "space-4",
+          "labelRadius": "radius-small",
+          "strokeWidth": "border-width-thicker",
+          "dotRadius": 5,
+          "leaderOffset": 16,
+          "leaderBend": 26,
+          "label": "On White",
+          "background": "bg-white",
+          "dots": "border-light",
+          "pinFill": "bg-white",
+          "labelFill": "bg-white",
+          "labelBorder": "text-neutral-subtle",
+          "labelText": "text-neutral-normal",
+          "hq": "brand",
+          "charWidth": 0.52,
+          "labelGap": "space-4"
+        }
+      },
+      "rules": [
+        "Pins are real offices only; mark the HQ in Brand.",
+        "Keep labels short (city and country).",
+        "Use on White or Grey slides only."
+      ]
+    }
+  ],
+  "rules": [
+    "Use illustrations as provided; do not rearrange the layers.",
+    "The product stack is designed for Dark backgrounds."
+  ]
+}

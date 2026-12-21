@@ -1,0 +1,3443 @@
+{
+  "$status": "in-progress",
+  "$note": "Rules and templates for decks and A4 documents. Templates fix the layout, logo, spacing and footer; only the content inside the slots changes. Output format: HTML.",
+  "output": "html",
+  "general": {
+    "rules": [
+      "On a dark slide or page, use the white logo. On a white or grey slide or page, use the Brand-colour logo.",
+      "Every slide and page uses one of the three generic layouts: White, Grey or Dark. The layout sets the background, text colours and logo version.",
+      "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+    ],
+    "surfaces": [
+      {
+        "id": "light",
+        "label": "White",
+        "background": "bg-white",
+        "text": "text-neutral-normal",
+        "muted": "text-neutral-subtle",
+        "accent": "brand",
+        "highlight": "brand",
+        "logo": "light"
+      },
+      {
+        "id": "grey",
+        "label": "Grey",
+        "background": "bg-grey",
+        "text": "text-neutral-normal",
+        "muted": "text-neutral-subtle",
+        "accent": "brand",
+        "highlight": "brand",
+        "logo": "light"
+      },
+      {
+        "id": "dark",
+        "label": "Dark",
+        "background": "bg-dark",
+        "text": "text-on-dark-normal",
+        "muted": "text-on-dark-subtle",
+        "accent": "accent",
+        "highlight": "accent",
+        "logo": "dark"
+      }
+    ]
+  },
+  "families": [
+    {
+      "id": "deck",
+      "title": "Deck",
+      "page": {
+        "width": 1920,
+        "height": 1080,
+        "unit": "px"
+      },
+      "kinds": [
+        {
+          "id": "cover",
+          "title": "Cover"
+        },
+        {
+          "id": "index",
+          "title": "Index"
+        },
+        {
+          "id": "section-break",
+          "title": "Section break"
+        },
+        {
+          "id": "content",
+          "title": "Content"
+        },
+        {
+          "id": "data",
+          "title": "Data"
+        },
+        {
+          "id": "team",
+          "title": "Team"
+        },
+        {
+          "id": "clients",
+          "title": "Clients"
+        },
+        {
+          "id": "quote",
+          "title": "Quote"
+        },
+        {
+          "id": "thank-you",
+          "title": "Thank you"
+        }
+      ],
+      "master": {
+        "grid": {
+          "outerMargin": 50,
+          "note": "One margin on every side: the 50 px frame holds the logo, the title and all content."
+        },
+        "logo": {
+          "position": "top-right",
+          "offsetTop": 50,
+          "offsetRight": 50,
+          "height": 52.87,
+          "width": 253.32,
+          "version": "by surface: light → Brand-colour logo, dark/brand → white logo"
+        },
+        "title": {
+          "style": "display-small-semibold",
+          "x": 50,
+          "y": 50,
+          "maxWidth": 1433,
+          "maxLines": 2,
+          "align": "left",
+          "color": "surface text",
+          "highlightColor": "surface highlight",
+          "note": "Any phrase in the title may be highlighted in the highlight colour; mark it with {curly braces}."
+        },
+        "content": {
+          "x": 50,
+          "right": 50,
+          "bottom": 50,
+          "gapBelowTitle": 64
+        },
+        "generic": {
+          "summary": "Every deck slide starts from one of three generic layouts. Section templates (cover, index, section break, thank you…) build on these.",
+          "layouts": [
+            "light",
+            "grey",
+            "dark"
+          ],
+          "usage": []
+        },
+        "sample": {
+          "title": "We are a {10x company,} the AI-native motion powered by common context thread"
+        },
+        "border": {
+          "width": "border-width-thicker",
+          "note": "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+        }
+      },
+      "summary": "Slides at 1920 × 1080 px. The grid, logo and title are fixed on every slide; pick a template for each part of the deck.",
+      "blocks": {
+        "$note": "Content blocks for deck templates (renderer 'blocks'). Colours by surface, type-scale names, foundation tokens.",
+        "tones": {
+          "light": {
+            "line": "border-light",
+            "cardBorder": "border-light",
+            "ink": "text-neutral-normal",
+            "muted": "text-neutral-subtle",
+            "faint": "text-neutral-muted",
+            "iconColor": "text-neutral-normal",
+            "segmentEmpty": "bg-white",
+            "dotBorder": "border-light",
+            "bannerInk": "bg-dark",
+            "bannerBrand": "bg-brand",
+            "bannerDeep": "bg-dark",
+            "accentFill": "bg-brand",
+            "tag": "bg-brand",
+            "accent": "brand",
+            "positive": "accent-700",
+            "negative": "red-500",
+            "info": "brand",
+            "bannerHighlight": "accent",
+            "bannerText": "text-on-dark-normal",
+            "tagText": "text-on-dark-normal",
+            "onAccent": "text-on-dark-normal",
+            "bannerOnBrandHighlight": "text-on-dark-normal",
+            "background": "bg-white",
+            "card": "bg-grey",
+            "highlightCell": "bg-grey",
+            "iconTile": "bg-white",
+            "beforeFill": "bg-white",
+            "afterFill": "bg-white",
+            "quoteFill": "bg-grey",
+            "logoTile": "bg-white",
+            "chipFill": "bg-white",
+            "calloutEmphasis": "bg-grey",
+            "gridFill": "bg-white"
+          },
+          "grey": {
+            "line": "border-light",
+            "cardBorder": "border-light",
+            "ink": "text-neutral-normal",
+            "muted": "text-neutral-subtle",
+            "faint": "text-neutral-muted",
+            "iconColor": "text-neutral-normal",
+            "segmentEmpty": "bg-grey",
+            "dotBorder": "border-light",
+            "bannerInk": "bg-dark",
+            "bannerBrand": "bg-brand",
+            "bannerDeep": "bg-dark",
+            "accentFill": "bg-brand",
+            "tag": "bg-brand",
+            "accent": "brand",
+            "positive": "accent-700",
+            "negative": "red-500",
+            "info": "brand",
+            "bannerHighlight": "accent",
+            "bannerText": "text-on-dark-normal",
+            "tagText": "text-on-dark-normal",
+            "onAccent": "text-on-dark-normal",
+            "bannerOnBrandHighlight": "text-on-dark-normal",
+            "background": "bg-grey",
+            "card": "bg-white",
+            "highlightCell": "bg-grey",
+            "iconTile": "bg-grey",
+            "beforeFill": "bg-grey",
+            "afterFill": "bg-grey",
+            "quoteFill": "bg-white",
+            "logoTile": "bg-white",
+            "chipFill": "bg-grey",
+            "calloutEmphasis": "bg-white",
+            "gridFill": "bg-white"
+          },
+          "dark": {
+            "line": "border-dark",
+            "cardBorder": "border-dark",
+            "ink": "text-on-dark-normal",
+            "muted": "text-on-dark-subtle",
+            "faint": "text-on-dark-muted",
+            "iconColor": "text-on-dark-normal",
+            "segmentEmpty": "border-dark",
+            "dotBorder": "border-dark",
+            "bannerInk": "bg-brand",
+            "bannerBrand": "bg-brand",
+            "bannerDeep": "bg-brand",
+            "accentFill": "bg-brand",
+            "tag": "bg-brand",
+            "accent": "accent",
+            "positive": "accent",
+            "negative": "red-400",
+            "info": "brand-200",
+            "bannerHighlight": "accent",
+            "bannerText": "text-on-dark-normal",
+            "tagText": "text-on-dark-normal",
+            "onAccent": "text-on-dark-normal",
+            "bannerOnBrandHighlight": "text-on-dark-normal",
+            "background": "bg-dark",
+            "card": "bg-dark",
+            "highlightCell": "bg-dark",
+            "iconTile": "bg-dark",
+            "beforeFill": "bg-dark",
+            "afterFill": "bg-dark",
+            "quoteFill": "bg-dark",
+            "logoTile": "bg-dark",
+            "chipFill": "bg-dark",
+            "calloutEmphasis": "bg-dark",
+            "gridFill": "bg-dark"
+          }
+        },
+        "type": {
+          "label": "body-large-bold",
+          "labelLarge": "heading-small-semibold",
+          "noteLabel": "heading-medium-semibold",
+          "lead": "heading-xlarge-regular",
+          "statValue": "display-medium-semibold",
+          "statLabel": "heading-large-regular",
+          "statColumnValue": "display-large-semibold",
+          "heroValue": "display-xlarge-semibold",
+          "bodyLarge": "heading-xlarge-regular",
+          "body": "heading-large-regular",
+          "bodySmall": "heading-small-regular",
+          "bodyStrong": "heading-large-semibold",
+          "small": "heading-medium-regular",
+          "micro": "body-medium-bold",
+          "cardTitle": "heading-xlarge-semibold",
+          "cardTitleLarge": "heading-2xlarge-semibold",
+          "cardNumber": "heading-medium-semibold",
+          "beforeValue": "heading-xlarge-semibold",
+          "afterValue": "display-small-semibold",
+          "quoteNumber": "heading-large-medium",
+          "quote": "heading-large-medium",
+          "quoteSource": "heading-small-medium",
+          "tableFirst": "heading-xlarge-semibold",
+          "listNumber": "heading-2xlarge-semibold",
+          "listItem": "display-medium-semibold",
+          "miniTitle": "heading-large-semibold",
+          "costBig": "heading-2xlarge-semibold",
+          "factValue": "heading-2xlarge-semibold",
+          "segValue": "heading-xlarge-semibold",
+          "noteQuote": "heading-xlarge-medium",
+          "banner": "heading-large-regular",
+          "bannerLarge": "heading-xlarge-regular",
+          "footnote": "heading-small-regular",
+          "cardNumberLarge": "heading-large-semibold"
+        },
+        "space": {
+          "row": "space-9",
+          "column": "space-9",
+          "stack": "space-8",
+          "block": "space-8",
+          "cardsGap": "space-8",
+          "card": "space-10",
+          "inner": "space-5",
+          "tight": "space-4",
+          "statCell": "space-12",
+          "statLabelGap": "space-5",
+          "listPad": "space-6",
+          "boxPadY": "space-7",
+          "boxPadX": "space-8",
+          "boxGap": "space-3",
+          "boxStack": "space-7",
+          "quoteGap": "space-12",
+          "quotePad": "space-11",
+          "quoteInner": "space-6",
+          "quoteSourcePadY": "space-8",
+          "tableHighlightGap": "space-7",
+          "bannerPadY": "space-8",
+          "bannerPadX": "space-8",
+          "bannerLargePad": "space-10",
+          "calloutsGap": "space-12",
+          "calloutPad": "space-9",
+          "chipGap": "space-7",
+          "chipPadY": "space-7",
+          "chipPadX": "space-8",
+          "miniPad": "space-7",
+          "pointsGap": "space-10",
+          "noteGap": "space-9"
+        },
+        "radius": {
+          "small": "radius-small",
+          "card": "radius-large",
+          "max": "radius-max",
+          "quote": "radius-medium"
+        },
+        "border": {
+          "thin": "border-width-thicker",
+          "thick": "border-width-thicker",
+          "thicker": "border-width-thicker"
+        },
+        "tracking": 0.12,
+        "iconSize": 24,
+        "iconStroke": 1.5,
+        "iconTile": 48,
+        "logoTile": 64,
+        "logoHeight": 28,
+        "segmentHeight": 40,
+        "dotCell": 24,
+        "stackWidth": 72,
+        "icons": {
+          "monitor": [
+            [
+              "rect",
+              {
+                "width": "20",
+                "height": "14",
+                "x": "2",
+                "y": "3",
+                "rx": "2"
+              }
+            ],
+            [
+              "line",
+              {
+                "x1": "8",
+                "x2": "16",
+                "y1": "21",
+                "y2": "21"
+              }
+            ],
+            [
+              "line",
+              {
+                "x1": "12",
+                "x2": "12",
+                "y1": "17",
+                "y2": "21"
+              }
+            ]
+          ],
+          "shield-check": [
+            [
+              "path",
+              {
+                "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "m9 12 2 2 4-4"
+              }
+            ]
+          ],
+          "users": [
+            [
+              "path",
+              {
+                "d": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M16 3.128a4 4 0 0 1 0 7.744"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M22 21v-2a4 4 0 0 0-3-3.87"
+              }
+            ],
+            [
+              "circle",
+              {
+                "cx": "9",
+                "cy": "7",
+                "r": "4"
+              }
+            ]
+          ],
+          "landmark": [
+            [
+              "path",
+              {
+                "d": "M10 18v-7"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M14 18v-7"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M18 18v-7"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M3 22h18"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M6 18v-7"
+              }
+            ]
+          ],
+          "trending-up": [
+            [
+              "path",
+              {
+                "d": "M16 7h6v6"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "m22 7-8.5 8.5-5-5L2 17"
+              }
+            ]
+          ],
+          "chart-column": [
+            [
+              "path",
+              {
+                "d": "M3 3v16a2 2 0 0 0 2 2h16"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M18 17V9"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M13 17V5"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M8 17v-3"
+              }
+            ]
+          ],
+          "wrench": [
+            [
+              "path",
+              {
+                "d": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
+              }
+            ]
+          ],
+          "repeat": [
+            [
+              "path",
+              {
+                "d": "m17 2 4 4-4 4"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M3 11v-1a4 4 0 0 1 4-4h14"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "m7 22-4-4 4-4"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M21 13v1a4 4 0 0 1-4 4H3"
+              }
+            ]
+          ],
+          "zap": [
+            [
+              "path",
+              {
+                "d": "M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"
+              }
+            ]
+          ],
+          "graduation-cap": [
+            [
+              "path",
+              {
+                "d": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M22 10v6"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M6 12.5V16a6 3 0 0 0 12 0v-3.5"
+              }
+            ]
+          ],
+          "sliders-horizontal": [
+            [
+              "path",
+              {
+                "d": "M10 5H3"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M12 19H3"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M14 3v4"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M16 17v4"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M21 12h-9"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M21 19h-5"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M21 5h-7"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M8 10v4"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M8 12H3"
+              }
+            ]
+          ],
+          "plug": [
+            [
+              "path",
+              {
+                "d": "M12 22v-5"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M15 8V2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M9 8V2"
+              }
+            ]
+          ],
+          "handshake": [
+            [
+              "path",
+              {
+                "d": "m11 17 2 2a1 1 0 1 0 3-3"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "m21 3 1 11h-2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M3 4h8"
+              }
+            ]
+          ],
+          "factory": [
+            [
+              "path",
+              {
+                "d": "M12 16h.01"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M16 16h.01"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M8 16h.01"
+              }
+            ]
+          ],
+          "target": [
+            [
+              "circle",
+              {
+                "cx": "12",
+                "cy": "12",
+                "r": "10"
+              }
+            ],
+            [
+              "circle",
+              {
+                "cx": "12",
+                "cy": "12",
+                "r": "6"
+              }
+            ],
+            [
+              "circle",
+              {
+                "cx": "12",
+                "cy": "12",
+                "r": "2"
+              }
+            ]
+          ],
+          "cpu": [
+            [
+              "path",
+              {
+                "d": "M12 20v2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M12 2v2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M17 20v2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M17 2v2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M2 12h2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M2 17h2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M2 7h2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M20 12h2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M20 17h2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M20 7h2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M7 20v2"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M7 2v2"
+              }
+            ],
+            [
+              "rect",
+              {
+                "x": "4",
+                "y": "4",
+                "width": "16",
+                "height": "16",
+                "rx": "2"
+              }
+            ],
+            [
+              "rect",
+              {
+                "x": "8",
+                "y": "8",
+                "width": "8",
+                "height": "8",
+                "rx": "1"
+              }
+            ]
+          ],
+          "server": [
+            [
+              "rect",
+              {
+                "width": "20",
+                "height": "8",
+                "x": "2",
+                "y": "2",
+                "rx": "2",
+                "ry": "2"
+              }
+            ],
+            [
+              "rect",
+              {
+                "width": "20",
+                "height": "8",
+                "x": "2",
+                "y": "14",
+                "rx": "2",
+                "ry": "2"
+              }
+            ],
+            [
+              "line",
+              {
+                "x1": "6",
+                "x2": "6.01",
+                "y1": "6",
+                "y2": "6"
+              }
+            ],
+            [
+              "line",
+              {
+                "x1": "6",
+                "x2": "6.01",
+                "y1": "18",
+                "y2": "18"
+              }
+            ]
+          ],
+          "user-round": [
+            [
+              "circle",
+              {
+                "cx": "12",
+                "cy": "8",
+                "r": "5"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M20 21a8 8 0 0 0-16 0"
+              }
+            ]
+          ],
+          "shield": [
+            [
+              "path",
+              {
+                "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              }
+            ]
+          ],
+          "arrow-down": [
+            [
+              "path",
+              {
+                "d": "M12 5v14"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "m19 12-7 7-7-7"
+              }
+            ]
+          ]
+        },
+        "roles": {
+          "$note": "Every background, border and text colour on a slide is a colour role from color.usage (bg-*, border-*, text-*). Emphasis colours follow the surface highlight (Brand on White/Grey, Accent on Dark) and data colours follow data-viz.",
+          "mustBeRole": [
+            "background",
+            "card",
+            "cardBorder",
+            "line",
+            "highlightCell",
+            "iconTile",
+            "beforeFill",
+            "afterFill",
+            "quoteFill",
+            "bannerInk",
+            "bannerBrand",
+            "bannerDeep",
+            "logoTile",
+            "chipFill",
+            "segmentEmpty",
+            "calloutEmphasis",
+            "dotBorder",
+            "accentFill",
+            "tag",
+            "ink",
+            "muted",
+            "faint",
+            "iconColor",
+            "bannerText",
+            "tagText",
+            "onAccent",
+            "bannerOnBrandHighlight",
+            "gridFill"
+          ],
+          "emphasis": [
+            "accent",
+            "positive",
+            "negative",
+            "info",
+            "bannerHighlight"
+          ],
+          "pending": {},
+          "cards": {
+            "White slide": "bg-grey panel + border-light outline",
+            "Grey slide": "bg-white card + border-light outline",
+            "Dark slide": "bg-dark + border-dark outline (outlined card)"
+          }
+        },
+        "catalog": {
+          "$note": "Build a new slide as rows of blocks: rows: [{ height?: 'fill' | number (px) | omitted for auto, columns: [{ width?: fr number, align?: 'center', block: {...} } | { blocks: [ {..., grow?: true} ] }] }]. Content area is 1780×748 px below the master title. Colours come from the slide's colour roles automatically; never pass colours.",
+          "statGrid": "Key numbers in a bordered grid. { type, columns?: 3, items: [{ value, label, icon?, highlight? }] }",
+          "numberedList": "Big numbered rows. { type, items: [string] } (≤5)",
+          "cards": "Row of cards. { type, columns?, numbered?: boolean, items: [{ icon?, kicker?, title, body?, before?: { label, value }, after?: { label, value }, footer?, small? }] }",
+          "quotes": "Quote cards. { type, height?: px, items: [{ quote, source }] } (≤3)",
+          "table": "Comparison table. { type, lead?, columns: [header], widths?: [fr], lastColumnTone?: 'negative', rows: [{ highlight?, cells: [string | { text, sub }] }] }",
+          "banner": "Message bar. { type, tone: 'ink' | 'brand' | 'deep', tag?, text } (text: **bold**, {highlight})",
+          "statColumn": "Hero number + two supporting numbers. { type, hero: { value, label, chip? }, items: [{ value, label }] }",
+          "factStack": "Card of 2–3 facts. { type, items: [{ value, chip?, body, logo?: file }] }",
+          "chart": "A chart from the data-viz library. { type, reference: chart id, data?, title?, layout?: { width, height, plotTop… } }",
+          "image": "Photo with optional caption chip. { type, src?: URL or brand/assets path, caption? }",
+          "logoGrid": "Logo tiles. { type, title?, columns?, logos: [{ name, file? }], note? } (files from list_client_logos / list_partner_logos)",
+          "miniCards": "Small icon cards. { type, title?, columns?: 2, items: [{ icon, title, body }] }",
+          "bigNumber": "Hero deal/value with segmented progress. { type, value, title, subtitle, segments?: { count, filled, filledLabel, filledSub, totalLabel, totalSub } }",
+          "note": "Side card. { type, icon?, label, text, quote? }",
+          "callouts": "Two or three icon callouts. { type, items: [{ icon?, label, text, emphasis? }] }",
+          "dotGrid": "Grid of cells with a few filled. { type, title, columns, rows, filled: [index], caption }",
+          "chipList": "Stacked icon chips. { type, title, items: [{ icon, label }] }",
+          "costStack": "One stacked bar with labelled parts. { type, title, segments: [{ label, value, tone: 'accent' | 'negative' | 'neutral', big? }] }",
+          "points": "Numbered text points in columns. { type, items: [{ title, body }] }",
+          "icons": "Icons: any name listed in blocks.icons (Lucide). Ask for more via search_icons; unknown names are skipped."
+        },
+        "rules": [
+          "Pick the layout first: White (light), Grey or Dark. It fixes the colour roles: background, card, border and text.",
+          "Cards: on White a Grey panel with border-light; on Grey a White card with border-light; on Dark an outlined card (bg-dark + border-dark).",
+          "Text on White/Grey: text-neutral-normal (titles, values), text-neutral-subtle (labels, body), text-neutral-muted (footnotes). On Dark and Brand: text-on-dark-normal / -subtle / -muted.",
+          "Emphasis only through the surface highlight (Brand on White/Grey, Accent on Dark) and data-viz colours inside charts.",
+          "Title on the master: no eyebrow, Display Small 48, two lines max.",
+          "Start from the closest template; compose a new slide from blocks only when no template fits.",
+          "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+        ],
+        "typeNote": "Sizes matched text by text to the Figma slides, nearest step on the type scale (ties round up). Inter body stops at 16, so larger body text uses TASA: 18 Heading Small, 20 Heading Medium, 24 Heading Large, 32 Heading XLarge.",
+        "borderNote": "Deck default: every card outline, divider, table line and stat-grid line is 2px (border-width-thicker).",
+        "spaceNote": "Gaps and paddings measured in the Figma slides and rounded to the nearest spacing token (ties round up). Templates override where a slide differs (template.space)."
+      },
+      "typography": {
+        "$note": "Text sizes for every deck slide (1920×1080). Pick the role, use its style; never invent sizes.",
+        "minimum": {
+          "style": "body-medium-regular",
+          "size": 14,
+          "note": "Nothing on a slide is smaller than 14 px. 14 is only for chips, micro labels and dense details (e.g. team education lines)."
+        },
+        "bodyRange": {
+          "min": 18,
+          "max": 24,
+          "note": "Paragraph and card text is 18–24 px (TASA Heading Small / Medium / Large). Inter body sizes (16 and below) are for labels, ticks and chips, not paragraphs."
+        },
+        "roles": [
+          {
+            "role": "Cover title",
+            "style": "display-xlarge-semibold",
+            "use": "Cover only; two lines, first line highlighted."
+          },
+          {
+            "role": "Slide title",
+            "style": "display-small-semibold",
+            "use": "Every slide title on the deck master; max 2 lines; {phrase} highlight."
+          },
+          {
+            "role": "Hero number",
+            "style": "display-xlarge-semibold",
+            "use": "One big number that is the slide's point (e.g. a deal value)."
+          },
+          {
+            "role": "Key number (large)",
+            "style": "display-large-semibold",
+            "use": "Two or three supporting numbers beside a chart."
+          },
+          {
+            "role": "Key number",
+            "style": "display-medium-semibold",
+            "use": "Stat grids and big list items."
+          },
+          {
+            "role": "Card value / big label",
+            "style": "heading-2xlarge-semibold",
+            "use": "Values inside cards, four-up card titles, list numbers."
+          },
+          {
+            "role": "Card title",
+            "style": "heading-xlarge-semibold",
+            "use": "Titles of cards, panels and points; also a lead line under the title (Regular)."
+          },
+          {
+            "role": "Body (cards, tables)",
+            "style": "heading-large-regular",
+            "use": "Default paragraph and table text; message bars."
+          },
+          {
+            "role": "Body (compact)",
+            "style": "heading-medium-regular",
+            "use": "Smaller cards, sub-lines, captions under values."
+          },
+          {
+            "role": "Body (dense)",
+            "style": "heading-small-regular",
+            "use": "Long lists, quote sources, footnotes / source lines."
+          },
+          {
+            "role": "Label / eyebrow in content",
+            "style": "body-large-bold",
+            "use": "Caps labels inside cards and charts, chart ticks (Regular), legends."
+          },
+          {
+            "role": "Label (large)",
+            "style": "heading-small-semibold",
+            "use": "Caps section labels above blocks (e.g. 'Partners already selling us')."
+          },
+          {
+            "role": "Chip / micro label",
+            "style": "body-medium-bold",
+            "use": "Small chips and tags; the minimum size (14 px)."
+          }
+        ],
+        "rules": [
+          "Use only the roles above; every style comes from the type scale. Never set a size by hand.",
+          "Minimum text size on a slide is 14 px (Body Medium), and only for chips, micro labels and dense details.",
+          "Paragraphs are 18–24 px; use Inter 16 only for labels, ticks and legends.",
+          "One title style per slide (Display Small 48 on the master; 72 on the cover). If a title does not fit two lines, shorten it or ask; never shrink it.",
+          "At most three text sizes inside one card: title, body, label.",
+          "If content does not fit at these sizes, split it across slides or ask; never go below the minimum."
+        ]
+      }
+    },
+    {
+      "id": "document",
+      "title": "A4 documents",
+      "page": {
+        "width": 740,
+        "height": 1047,
+        "unit": "px",
+        "note": "A4 proportion (210 × 297 mm) at 740 px wide; prints to A4."
+      },
+      "kinds": [
+        {
+          "id": "one-pager",
+          "title": "One-pager"
+        },
+        {
+          "id": "two-pager",
+          "title": "Two-pager"
+        },
+        {
+          "id": "report",
+          "title": "Report"
+        },
+        {
+          "id": "case-study",
+          "title": "Case study"
+        }
+      ],
+      "summary": "A4 pages (210 × 297 mm) for one-pagers, two-pagers, reports and case studies. The layout and footer are fixed; only the content changes.",
+      "master": {
+        "margin": "space-9",
+        "header": {
+          "height": 24,
+          "rule": "neutral-200",
+          "label": {
+            "style": "body-xsmall-bold",
+            "color": "neutral-500",
+            "uppercase": true,
+            "tracking": 0.95
+          },
+          "logo": {
+            "height": 19,
+            "color": "brand"
+          }
+        },
+        "footer": {
+          "top": 977,
+          "rule": "neutral-200",
+          "text": {
+            "style": "body-xsmall-medium",
+            "color": "neutral-500",
+            "tracking": 0.54
+          },
+          "page": {
+            "style": "body-xsmall-bold",
+            "color": "neutral-1300"
+          }
+        },
+        "bodyTop": 69,
+        "eyebrow": {
+          "style": "body-xsmall-bold",
+          "color": "brand",
+          "uppercase": true,
+          "tracking": 1.4
+        },
+        "title": {
+          "style": "heading-large-semibold",
+          "color": "neutral-1300"
+        },
+        "lead": {
+          "style": "body-small-regular",
+          "color": "neutral-1300"
+        },
+        "h2": {
+          "style": "body-medium-bold",
+          "color": "neutral-1300"
+        },
+        "body": {
+          "style": "body-xsmall-regular",
+          "color": "neutral-1300",
+          "strong": "body-xsmall-semibold"
+        },
+        "label": {
+          "style": "body-xsmall-bold",
+          "color": "neutral-500",
+          "uppercase": true,
+          "tracking": 1.3
+        },
+        "stat": {
+          "background": "neutral-100",
+          "radius": "radius-large",
+          "value": {
+            "style": "heading-small-semibold",
+            "color": "brand"
+          },
+          "label": {
+            "style": "body-xsmall-medium",
+            "color": "neutral-700"
+          },
+          "padY": "space-4",
+          "padX": "space-5",
+          "gap": "space-4"
+        },
+        "columns": {
+          "gap": "space-7"
+        },
+        "bullet": {
+          "color": "brand",
+          "size": 6
+        },
+        "logoTile": {
+          "w": 109,
+          "h": 42,
+          "gap": "space-2",
+          "radius": "radius-small",
+          "border": "neutral-200"
+        },
+        "dark": {
+          "background": "neutral-1300",
+          "text": "neutral-0",
+          "rule": "neutral-0",
+          "ruleOpacity": 0.16,
+          "accent": "accent",
+          "soft": "brand-100",
+          "softer": "brand-200",
+          "metaPad": "space-5",
+          "metaGap": "space-8"
+        },
+        "footerDefault": "Faclon Labs · Confidential · Not for distribution",
+        "dividerHeader": {
+          "top": 32,
+          "rule": 58,
+          "label": {
+            "style": "body-xsmall-bold",
+            "uppercase": true,
+            "tracking": 1.4
+          },
+          "opacity": 0.45
+        },
+        "iconStroke": 1.5,
+        "borderWidth": "border-width-thin",
+        "list": {
+          "padY": "space-3",
+          "gap": "space-5"
+        }
+      }
+    }
+  ],
+  "templates": [
+    {
+      "id": "deck-cover-01",
+      "family": "deck",
+      "kind": "cover",
+      "title": "Cover: headline, proof line, contact card and globe",
+      "surface": "dark",
+      "renderer": "cover",
+      "source": "Figma · Deck oct 2026 · 0:828",
+      "whenToUse": "The first slide of any company or client deck.",
+      "slots": {
+        "chip": "Short caps label above the title (optional)",
+        "title": "Two lines; {phrase} highlights in Accent; \\n for the second line",
+        "subtitle": "One line under the title",
+        "stat": "Optional proof line: { lead (caps, {phrase} in Accent), title, detail }",
+        "contact": "Optional card: { company, regions, lines: [address, email | phone] }",
+        "footer": "Faclon Labs · year · www.faclon.com"
+      },
+      "sample": {
+        "chip": "Agentic first industrial AI",
+        "title": "{Industrial AI, proven at scale.}\nBuilt to win America.",
+        "subtitle": "South Asia’s most-deployed industrial AI harness",
+        "stat": {
+          "lead": "{$XXXM} US market capture opportunity",
+          "title": "Annualized revenue run rate",
+          "detail": "Target within XX months of financing"
+        },
+        "contact": {
+          "company": "Faclon Labs Inc",
+          "regions": "United States · India · Middle East",
+          "lines": [
+            "City · Street address",
+            "name@faclon.com | +1 (XXX) XXX-XXXX"
+          ]
+        },
+        "footer": "Faclon Labs · 2026 · www.faclon.com"
+      },
+      "cover": {
+        "x": 120,
+        "top": 178,
+        "chip": {
+          "style": "body-large-semibold",
+          "background": "bg-brand",
+          "text": "text-on-dark-normal",
+          "padX": "space-5",
+          "padY": "space-5",
+          "radius": "radius-medium",
+          "tracking": 0.14
+        },
+        "chipToTitle": "space-8",
+        "title": {
+          "maxWidth": 1031,
+          "style": "display-xlarge-semibold",
+          "color": "text-on-dark-normal",
+          "highlight": "accent"
+        },
+        "titleToSubtitle": "space-2",
+        "subtitle": {
+          "maxWidth": 1031,
+          "style": "heading-xlarge-regular",
+          "color": "text-on-dark-subtle"
+        },
+        "stat": {
+          "y": 571,
+          "leadWidth": 380,
+          "leadStyle": "heading-large-semibold",
+          "leadColor": "text-on-dark-normal",
+          "highlight": "accent",
+          "tracking": 0.07,
+          "columnGap": "space-10",
+          "divider": "border-dark",
+          "dividerWidth": "border-width-thicker",
+          "titleStyle": "heading-large-semibold",
+          "detailStyle": "heading-large-regular",
+          "color": "text-on-dark-subtle"
+        },
+        "contact": {
+          "x": 115,
+          "y": 801,
+          "w": 880,
+          "background": "bg-dark",
+          "border": "border-dark",
+          "borderWidth": "border-width-thicker",
+          "radius": "radius-large",
+          "pad": "space-9",
+          "gap": "space-4",
+          "companyStyle": "heading-large-semibold",
+          "companyColor": "accent",
+          "regionsColor": "text-on-dark-normal",
+          "tracking": 0.07,
+          "lineStyle": "heading-large-regular",
+          "lineColor": "text-on-dark-subtle"
+        },
+        "footer": {
+          "right": 50,
+          "bottom": 50,
+          "style": "heading-medium-medium",
+          "color": "text-on-dark-subtle"
+        },
+        "globe": {
+          "id": "globe",
+          "variant": "dark",
+          "x": 1150,
+          "y": 290,
+          "width": 900
+        }
+      },
+      "mapping": {
+        "#132335 background": "bg-dark",
+        "#1655F2 chip": "bg-brand",
+        "TASA Bold 72 title": "Display XLarge 72 Semibold (TASA has no Bold)",
+        "#68DD68 title line 1": "accent (title highlight)",
+        "Inter 30 @60% subtitle": "Heading XLarge 32, text-on-dark-subtle",
+        "TASA 22 caps / Inter 22": "Heading Large 24 (Semibold caps / Regular)",
+        "white @80% text": "text-on-dark-subtle",
+        "Glass contact card (white 30%)": "outlined dark card: bg-dark + border-dark 2px (glass is not a colour role)",
+        "Inter Medium 20 footer": "Heading Medium 20, text-on-dark-subtle",
+        "globe raster": "vector globe (illustration: globe, On Dark)",
+        "diagonal light streaks": "not used (raster texture)",
+        "figures": "placeholders ($XXXM, XX months, contact details)"
+      },
+      "rules": [
+        "Dark layout only; white logo in its usual place.",
+        "Title two lines at Display XLarge: line one in Accent (wrap it in {braces}), line two white.",
+        "Globe on the right, On Dark version, cropped by the slide edge.",
+        "Proof line and contact card are optional; never invent figures."
+      ]
+    },
+    {
+      "id": "deck-team-01",
+      "family": "deck",
+      "kind": "team",
+      "title": "Team: leadership grid, key numbers and global presence",
+      "surface": "light",
+      "renderer": "team",
+      "whenToUse": "Introduce the leadership team, the company's key numbers and where it operates.",
+      "slots": {
+        "title": "Headline on the deck master; {phrase} highlights in Brand",
+        "members": "Up to 7 people: { person? (id from list_people: fills photo, name and role), name, role, details (\\n for new line), photo? (URL), logos? (URLs) }",
+        "partnerLogos": "Optional list of logo URLs for the last grid cell",
+        "stats": "Up to 4: { value, label }",
+        "map": "Optional image URL to replace the presence map (default: Illustration → Faclon presence)",
+        "pins": "Up to 4 office labels: { label, hq? }, placed at the presence map's pin positions in order"
+      },
+      "sample": {
+        "title": "The team that spent a decade learning {how plants actually run}",
+        "members": [
+          {
+            "name": "Rishi Sharma",
+            "role": "Chief Executive Officer",
+            "details": "B.Tech, IIT Bombay\nEx-PWC and TATA Steel",
+            "person": "rishi-sharma"
+          },
+          {
+            "name": "Utkarsh Srivastava",
+            "role": "Chief Technology Officer",
+            "details": "Fellow, Royal Academy of Engineering (London)",
+            "person": "utkarsh-srivastava"
+          },
+          {
+            "name": "Archit Naraniwal",
+            "role": "Chief Sales Officer",
+            "details": "B.Tech, IIT Bombay\nEx-PWC, JSW",
+            "person": "archit-naraniwal"
+          },
+          {
+            "name": "Siddharth Jha",
+            "role": "Director of Product",
+            "details": "B.Tech, IIT Bombay",
+            "person": "siddharth-jha"
+          },
+          {
+            "name": "Sanvar Oberoi",
+            "role": "USA GTM",
+            "details": "MBA, Stanford GSB\n2x Founder with successful exit, Ex-World Economic Forum, Deloitte",
+            "person": "sanvar-oberoi"
+          },
+          {
+            "name": "Vivek Singh",
+            "role": "Chief Data Science Officer",
+            "details": "BS-MS, Mathematics and Scientific Computing, IIT Kanpur\nEx- Blue Yonder, Neustar, Delhivery",
+            "person": "vivek-singh"
+          },
+          {
+            "name": "Parth Choudhary",
+            "role": "Director of US GTM",
+            "details": "B.Tech, IIT Bombay",
+            "person": "parth-choudhary"
+          }
+        ],
+        "stats": [
+          {
+            "value": "2021",
+            "label": "In market since"
+          },
+          {
+            "value": "160 +",
+            "label": "Employees"
+          },
+          {
+            "value": "180 +",
+            "label": "Customers"
+          },
+          {
+            "value": "4",
+            "label": "Countries with Local Presence"
+          }
+        ],
+        "pins": [
+          {
+            "label": "Bay Area (USA) HQ",
+            "hq": true
+          },
+          {
+            "label": "New York (USA)"
+          },
+          {
+            "label": "Mumbai (India)"
+          },
+          {
+            "label": "Riyadh (Saudi)"
+          }
+        ]
+      },
+      "team": {
+        "grid": {
+          "x": 50,
+          "y": 233,
+          "cols": 4,
+          "rows": 2,
+          "cardW": 412,
+          "cardH": 224,
+          "gapX": "space-9",
+          "gapY": "space-9",
+          "photoW": 166,
+          "radius": "radius-medium",
+          "textGap": "space-6"
+        },
+        "photoPlaceholder": {
+          "background": "neutral-1100",
+          "icon": "neutral-600"
+        },
+        "name": {
+          "style": "heading-large-semibold",
+          "color": "brand",
+          "uppercase": true
+        },
+        "role": {
+          "style": "body-large-semibold",
+          "color": "neutral-1300"
+        },
+        "details": {
+          "style": "body-medium-regular",
+          "color": "neutral-500"
+        },
+        "logos": {
+          "height": 36,
+          "gap": "space-5"
+        },
+        "partnerCard": {
+          "x": 1378,
+          "y": 497,
+          "w": 456,
+          "h": 186,
+          "border": "border-light",
+          "background": "bg-grey",
+          "radius": "radius-medium",
+          "logoHeight": 44,
+          "gap": "space-8",
+          "borderWidth": "border-width-thicker"
+        },
+        "stats": {
+          "x": 50,
+          "y": 780,
+          "cols": 2,
+          "boxW": 307,
+          "boxH": 111,
+          "gapX": "space-5",
+          "gapY": "space-5",
+          "pad": "space-7",
+          "background": "bg-grey",
+          "backgroundOpacity": 1,
+          "border": "border-light",
+          "radius": "radius-medium",
+          "value": {
+            "style": "heading-2xlarge-semibold",
+            "color": "neutral-1300"
+          },
+          "label": {
+            "style": "body-large-regular",
+            "color": "neutral-700"
+          },
+          "borderWidth": "border-width-thicker"
+        },
+        "map": {
+          "x": 723,
+          "y": 738,
+          "w": 1106,
+          "h": 439,
+          "illustration": "presence",
+          "variant": "light"
+        }
+      },
+      "rules": [
+        "White layout, deck master title and logo.",
+        "Up to 7 people in a 4 × 2 grid; the eighth cell holds partner or alumni logos.",
+        "Photos are black-and-white portraits on a dark background, cropped to the photo frame.",
+        "Four key numbers bottom-left; the globe with office pins bottom-right, the HQ pin in Brand.",
+        "Name 24 (Heading / Large / Semibold, Brand, uppercase), designation 16 (Body / Large / Semibold), education 14 (Body / Medium / Regular, grey).",
+        "Cards on White: bg-grey with border-light (2px). Stat boxes were a Brand tint; now Grey.",
+        "The map is the Faclon presence illustration (dotted world, office pins, HQ in Brand)."
+      ]
+    },
+    {
+      "id": "deck-clients-01",
+      "family": "deck",
+      "kind": "clients",
+      "renderer": "clients",
+      "title": "Clients: logo wall by industry",
+      "surface": "light",
+      "whenToUse": "Show which companies use Faclon, for one industry (e.g. Metals) or across industries.",
+      "slots": {
+        "industry": "Industry id from list_client_logos (e.g. metals); omit for all industries",
+        "title": "Headline; {industry} becomes the highlighted industry name",
+        "logos": "Optional explicit list instead of an industry",
+        "partner": "Optional co-brand partner logo { src, srcDark? }"
+      },
+      "sample": {
+        "industry": "metals",
+        "title": "Trusted by leading {industry} companies"
+      },
+      "clients": {
+        "area": {
+          "x": 50,
+          "y": 226,
+          "w": 1820,
+          "h": 804
+        },
+        "gap": "space-6",
+        "tileMaxH": 168,
+        "radius": "radius-medium",
+        "border": "border-light",
+        "borderWidth": "border-width-thicker",
+        "background": "bg-white",
+        "pad": "space-8",
+        "logoMaxH": 72,
+        "max": 30
+      },
+      "rules": [
+        "White layout on the deck master; the industry name is the highlighted phrase in the title.",
+        "Logos sit in equal tiles (Border light, radius medium): 4 columns up to 8 logos, 5 up to 15, 6 beyond.",
+        "Use the logo files as provided; never recolour or redraw a client logo.",
+        "A company appears once even if it is listed in two industries.",
+        "Logo tiles: bg-white with border-light (2px), no fill, so logos sit on White."
+      ]
+    },
+    {
+      "id": "deck-data-points-01",
+      "family": "deck",
+      "kind": "data",
+      "title": "Data + points: a chart with three numbered proof cards",
+      "surface": "light",
+      "renderer": "data-points",
+      "source": "Figma · Deck oct 2026 · 436:13726 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Make one claim in the title, prove it with a chart from the data-viz library on the left, and back it with up to three numbered points on the right.",
+      "slots": {
+        "title": "Headline on the deck master (no eyebrow); {phrase} highlights in Brand",
+        "chart": "{ reference: chart reference id from list_chart_references, data?: data in that reference's dataShape }",
+        "points": "Up to 3: { headline, detail?, segments?: [{ label, value, tone: 'hero' | 'focus' | 'focus-mid' | 'focus-light' }], segmentsNote? }",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "sample": {
+        "title": "So we’re confident of {a $XXXM run-rate by 20XX.}",
+        "chart": {
+          "reference": "milestone-bars-01"
+        },
+        "points": [
+          {
+            "headline": "Today: a [~$XM] run-rate, on $XM raised."
+          },
+          {
+            "headline": "$XXXM is just X% of the XX,XXX plants we’ve mapped.",
+            "detail": "Together worth $X.XB a year.",
+            "segments": [
+              {
+                "label": "",
+                "value": 2,
+                "tone": "hero"
+              },
+              {
+                "label": "US X,XXX",
+                "value": 40,
+                "tone": "focus"
+              },
+              {
+                "label": "India XX,XXX",
+                "value": 43,
+                "tone": "focus-mid"
+              },
+              {
+                "label": "ME X,XXX",
+                "value": 15,
+                "tone": "focus-light"
+              }
+            ],
+            "segmentsNote": "▲ $XXXM is this sliver"
+          },
+          {
+            "headline": "India grows [XX–XXx] inside today’s customers, and US accounts are starting to come."
+          }
+        ]
+      },
+      "dataPoints": {
+        "columns": {
+          "cards": 697,
+          "gap": "space-12"
+        },
+        "card": {
+          "background": "bg-grey",
+          "border": "border-light",
+          "borderWidth": "border-width-thicker",
+          "radius": "radius-large",
+          "padding": "space-9",
+          "gap": "space-4"
+        },
+        "cardsGap": "space-9",
+        "number": {
+          "style": "body-large-bold",
+          "color": "brand",
+          "tracking": 0.12
+        },
+        "headline": {
+          "style": "heading-xlarge-semibold",
+          "color": "text-neutral-normal"
+        },
+        "detail": {
+          "style": "heading-medium-regular",
+          "color": "text-neutral-subtle"
+        },
+        "segments": {
+          "height": "space-12",
+          "gap": "space-1",
+          "radius": "radius-small",
+          "label": "body-large-bold",
+          "padX": "space-5",
+          "tones": {
+            "hero": [
+              "accent-700",
+              "neutral-0"
+            ],
+            "focus": [
+              "brand",
+              "neutral-0"
+            ],
+            "focus-mid": [
+              "brand-400",
+              "neutral-0"
+            ],
+            "focus-light": [
+              "brand-200",
+              "neutral-1300"
+            ]
+          },
+          "note": "body-large-regular",
+          "noteColor": "text-neutral-subtle",
+          "noteMarker": "brand"
+        },
+        "footnote": {
+          "style": "body-large-regular",
+          "color": "text-neutral-muted",
+          "gap": "space-8"
+        }
+      },
+      "mapping": {
+        "‘THE PLAN’ eyebrow": "removed: title sits on the deck master at 50/50",
+        "TASA Bold 62 title": "Display Small 48 Semibold (deck master title style)",
+        "#F4F8FF cards": "bg-grey (colour role: quiet panel on White)",
+        "#CBD5E2 card border": "border-light (colour role)",
+        "radius 12 · border 1.5": "radius-large (8) · border-width-thicker (2, deck default)",
+        "card padding 30 · gap 8": "space-9 (32) · space-4 (8)",
+        "Inter Bold 20 numbers": "Body Large 16 Bold, Brand, tracking 0.12em",
+        "TASA Bold 30/28 card headlines": "Heading XLarge 32 Semibold",
+        "Inter 22 detail · 18 footnote": "Body Large 16 Regular, neutral-700",
+        "#00A251 · #1655F2 · #5A8DF7 · #B8D0FD segments": "accent-700 · brand-500 · brand-400 · brand-200",
+        "figures": "placeholders (the deck's run-rate, raise and plant numbers are confidential and not stored)"
+      },
+      "rules": [
+        "White layout on the deck master: logo top-right, title at 50/50, no eyebrow.",
+        "Left: one chart from the data-viz library, rendered with its own reference; right: up to three numbered cards on Brand 50.",
+        "Numbers 01–03 in Brand caps; each card has one headline, optional detail and optional segmented bar.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ]
+    },
+    {
+      "id": "deck-product-stack-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Product: platform stack, layer list and how agents run it",
+      "surface": "dark",
+      "renderer": "product-stack",
+      "source": "Figma · Deck oct 2026 · 0:9396 (eyebrow and SOC 2 / ISO badges removed; Faclon logo in its usual place)",
+      "whenToUse": "Explain the Faclon platform: the product-stack illustration, each layer with its role, and the message on how agents and the marketplace multiply it.",
+      "slots": {
+        "title": "Headline on the deck master; {phrase} highlights in Accent",
+        "rail": "{ top, bottom } labels on the vertical Brand bar",
+        "context": "{ name, tag } for the top bar (Bruce Neuron)",
+        "layers": "Five: { name, tag, body } top to bottom",
+        "card": "{ heading, items: [{ title, body }] } (≤4)"
+      },
+      "sample": {
+        "title": "We built {the harness} - every capability\nplane battle tested, scaled by AI agents",
+        "rail": {
+          "top": "AI Agents | Builder + Claw",
+          "bottom": "Marketplace"
+        },
+        "context": {
+          "name": "Bruce Neuron",
+          "tag": "Engineering context ecosystem"
+        },
+        "layers": [
+          {
+            "name": "I/O Sense",
+            "tag": "Interface",
+            "body": "AI-powered dashboards, reports and workflows - no-code blocks, industry-tailored"
+          },
+          {
+            "name": "Bruce AI",
+            "tag": "AI intelligence",
+            "body": "AI agent studio · knowledge graph & context managers · natural-language copilot"
+          },
+          {
+            "name": "DeepSense",
+            "tag": "ML intelligence",
+            "body": "Workbenches & bundled AI apps · MLOps · low-code ModelOps · prebuilt models"
+          },
+          {
+            "name": "I/O Connect",
+            "tag": "Data fabric",
+            "body": "Plugs into any gateway, sensor or data pool - 100+ proprietary connectors"
+          },
+          {
+            "name": "Forge & Foundry",
+            "tag": "Orchestration",
+            "body": "Infra & DevOps - cloud, on-prem, hybrid; build, manage and scale every stack"
+          }
+        ],
+        "card": {
+          "heading": "AI agents run every layer, marketplace force multiplies",
+          "items": [
+            {
+              "title": "Bruce Neuron - the context",
+              "body": "Hundreds of deployments with engineering context: connectors & protocol maps, solution archetypes, baselines, failure modes."
+            },
+            {
+              "title": "The AI Plumbing - the hands/harness",
+              "body": "Agents plan the work and call every platform capability as a tool"
+            },
+            {
+              "title": "Four jobs, end to end.",
+              "body": "Solutioning drafted from prior builds · configuration by no-code + agent-written engineering · delivery in weeks · operations that watch, heal and improve"
+            },
+            {
+              "title": "Marketplace, build once use forever",
+              "body": "Applications, data tooling, engineering concepts, solution archetypes and everything that is **Reusable IP**, publish once, and re-purpose it forever"
+            }
+          ]
+        }
+      },
+      "productStack": {
+        "illustration": "brand/assets/illustrations/faclon-product-stack.svg",
+        "stackWidth": 406,
+        "stackHeight": 712,
+        "padLeft": "space-11",
+        "stackGap": "space-11",
+        "railWidth": 54,
+        "railGap": "space-6",
+        "layersWidth": 482,
+        "cardWidth": 564,
+        "rail": {
+          "background": "bg-brand",
+          "radius": "radius-large",
+          "style": "heading-large-semibold",
+          "color": "text-on-dark-normal",
+          "pad": "space-8"
+        },
+        "context": {
+          "from": "accent-700",
+          "to": "accent-400",
+          "radius": "radius-large",
+          "padY": "space-6",
+          "padX": "space-6",
+          "nameStyle": "heading-large-semibold",
+          "tagStyle": "body-medium-bold",
+          "color": "text-on-dark-normal",
+          "tracking": 0.1,
+          "gap": "space-6"
+        },
+        "layer": {
+          "border": "border-dark",
+          "borderWidth": "border-width-thicker",
+          "pad": "space-6",
+          "nameStyle": "heading-large-semibold",
+          "nameColor": "text-on-dark-normal",
+          "tagStyle": "body-large-bold",
+          "tagColor": "brand-200",
+          "tracking": 0.1,
+          "bodyStyle": "body-large-regular",
+          "bodyColor": "text-on-dark-muted",
+          "gap": "space-2"
+        },
+        "card": {
+          "background": "bg-dark",
+          "border": "border-dark",
+          "borderWidth": "border-width-thicker",
+          "radius": "radius-large",
+          "pad": "space-10",
+          "headingStyle": "heading-large-semibold",
+          "headingColor": "accent",
+          "tracking": 0.07,
+          "headingGap": "space-6",
+          "itemPad": "space-7",
+          "divider": "border-dark",
+          "titleStyle": "heading-large-semibold",
+          "titleColor": "text-on-dark-normal",
+          "bodyStyle": "heading-small-regular",
+          "bodyColor": "text-on-dark-subtle",
+          "itemGap": "space-3"
+        }
+      },
+      "mapping": {
+        "‘THE PRODUCT’ eyebrow": "removed; title on the deck master (Display Small 48)",
+        "SOC 2 / ISO badges": "removed; Faclon logo top-right as on every slide",
+        "#132335 background": "bg-dark",
+        "#1655F2 rail": "bg-brand",
+        "Bruce Neuron green gradient": "accent-700 → accent-400",
+        "white @12% row lines": "border-dark (2px)",
+        "#87BEFF tags": "brand-200",
+        "Inter SemiBold 24 layer names": "Heading Large 24 Semibold",
+        "Inter Bold 15 tags": "Body Large 16 Bold caps",
+        "Inter 16 @50% body": "Body Large 16, text-on-dark-muted",
+        "green outlined card (black 20% + green 5%)": "bg-dark with border-dark 2px (card borders come from the border roles); emphasis stays in the Accent heading",
+        "Inter Bold 26 caps heading": "Heading Large 24 Semibold caps, Accent",
+        "TASA Bold 27 item titles": "Heading Large 24 Semibold",
+        "Inter 18 item body": "Heading Small 18, text-on-dark-subtle",
+        "card padding 40 · item padding 25": "space-10 · space-7 (20, tightened to fit the master content area)",
+        "illustration": "Faclon product stack (Illustration library)"
+      },
+      "rules": [
+        "Dark layout on the deck master: no eyebrow, no certification badges; the Faclon logo stays top-right.",
+        "Left: the Faclon product stack illustration exactly as in the library; the five layers listed top to bottom in the same order.",
+        "Right: one outlined card (border-dark) with an Accent heading and up to four points.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ]
+    },
+    {
+      "id": "deck-key-numbers-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Key numbers: six-stat grid",
+      "surface": "light",
+      "renderer": "blocks",
+      "source": "Figma · 440:1080 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Show the scale of the business in six numbers with icons; one highlighted.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Brand)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "block": {
+                "id": "stats",
+                "type": "statGrid",
+                "columns": 3,
+                "items": [
+                  {
+                    "value": "X,XXX",
+                    "label": "Daily platform users",
+                    "icon": "monitor"
+                  },
+                  {
+                    "value": "XXX",
+                    "label": "Sites where Faclon works on uptime, yield or throughput",
+                    "icon": "shield-check"
+                  },
+                  {
+                    "value": "XXX,XXX",
+                    "label": "People working on those sites",
+                    "icon": "users"
+                  },
+                  {
+                    "value": "₹ X,XXX cr",
+                    "label": "Gross value influenced, a year",
+                    "icon": "landmark"
+                  },
+                  {
+                    "value": "XX.X×",
+                    "label": "Attributable value per ₹1 of revenue",
+                    "icon": "trending-up"
+                  },
+                  {
+                    "value": "$ XX.Xbn",
+                    "label": "Annual output of touched sites",
+                    "icon": "chart-column",
+                    "highlight": true
+                  }
+                ]
+              },
+              "align": "center"
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "{$XXXM of annual value unlock,}\nassisting XX,XXX decisions a day"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Six numbers max; icons from the brand icon set in Neutral; one cell may be highlighted in Brand.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      }
+    },
+    {
+      "id": "deck-problem-split-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Problem: bracket chart + headline number + message bar",
+      "surface": "light",
+      "renderer": "blocks",
+      "source": "Figma · 440:1162 (eyebrow removed; title on the deck master)",
+      "whenToUse": "State a problem with evidence: a chart on the left, one headline number and two supporting numbers on the right, a dark message bar under both.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Brand)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "block": {
+                "id": "chart",
+                "type": "chart",
+                "reference": "bracket-columns-01",
+                "title": "$XXXB going into new factories that cannot be staffed",
+                "titleStyle": "lead",
+                "typography": {
+                  "value": "heading-2xlarge-semibold",
+                  "inner": "heading-xlarge-semibold",
+                  "innerSub": "heading-medium-regular",
+                  "label": "heading-medium-regular",
+                  "labelStrong": "heading-medium-semibold",
+                  "bracket": "heading-small-semibold"
+                }
+              }
+            },
+            {
+              "block": {
+                "id": "numbers",
+                "type": "statColumn",
+                "hero": {
+                  "value": "X.XM",
+                  "chip": "Forecast",
+                  "label": "manufacturing jobs could go unfilled by 20XX"
+                },
+                "items": [
+                  {
+                    "value": "XXX,XXX",
+                    "label": "open manufacturing jobs today"
+                  },
+                  {
+                    "value": "1 in X",
+                    "label": "manufacturing workers is 55 or older"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "block": {
+                "id": "banner",
+                "type": "banner",
+                "tone": "ink",
+                "text": "**America built the factories. Now it needs people to run them.** Construction spending tripled at its peak and still runs at twice the earlier rate."
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "Aging plants, a retiring workforce\ntaking its know-how with it"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Left: one chart from the data-viz library; right: hero number with chip and two supporting numbers.",
+        "Message bar in Neutral 1300 with the lead sentence in bold.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      },
+      "space": {
+        "row": "space-12"
+      }
+    },
+    {
+      "id": "deck-market-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Market: growth chart + facts card + brand bar",
+      "surface": "light",
+      "renderer": "blocks",
+      "source": "Figma · 440:1221 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Size a market and show who is buying in: growth chart, a card of three facts with logos, and a Brand message bar.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Brand)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "width": 1.7,
+              "block": {
+                "id": "chart",
+                "type": "chart",
+                "reference": "growth-flow-01",
+                "typography": {
+                  "totalTo": "display-medium-semibold",
+                  "totalFrom": "display-medium-semibold",
+                  "growthNote": "heading-large-semibold",
+                  "yearFrom": "heading-xlarge-regular",
+                  "yearTo": "heading-xlarge-semibold",
+                  "chip": "heading-small-semibold",
+                  "legendName": "body-large-bold",
+                  "legendDetail": "body-medium-regular"
+                }
+              }
+            },
+            {
+              "width": 1,
+              "block": {
+                "id": "facts",
+                "type": "factStack",
+                "items": [
+                  {
+                    "value": "$XX.XB",
+                    "chip": "Announced",
+                    "body": "what Company A agreed to pay for Company B",
+                    "logo": null
+                  },
+                  {
+                    "value": "XXx",
+                    "chip": "Announced",
+                    "body": "recurring revenue: the price Company A agreed for Company C"
+                  },
+                  {
+                    "value": "$XX.XB",
+                    "body": "raised by Company D, AI for engineering and manufacturing"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "block": {
+                "id": "banner",
+                "type": "banner",
+                "tone": "brand",
+                "text": "The market **grows XX% a year.** What a plant can buy without a programme **grows about XX% a year.**"
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "Industrial AI is heading past $XXXB,\n{and the giants are buying in.}"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Chart from the library (growth flow); facts card on Brand 50 with optional partner logos; message bar in Brand.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      }
+    },
+    {
+      "id": "deck-motion-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Motion: compounding line + three numbered cards + tagged bar",
+      "surface": "grey",
+      "renderer": "blocks",
+      "source": "Figma · 440:1312 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Explain how a model compounds: a line chart with milestones on the left, three numbered cards on the right, and a summary bar with a tag.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Brand)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "width": 1.6,
+              "block": {
+                "id": "chart",
+                "type": "chart",
+                "reference": "line-area-01",
+                "typography": {
+                  "endValue": "display-large-semibold",
+                  "tick": "body-large-bold",
+                  "markerTitle": "heading-medium-semibold",
+                  "markerBody": "body-large-regular",
+                  "endLabel": "body-large-bold"
+                }
+              }
+            },
+            {
+              "width": 1,
+              "block": {
+                "id": "cards",
+                "type": "cards",
+                "columns": 1,
+                "items": [
+                  {
+                    "kicker": "01 · AI does the delivery",
+                    "title": "Software margins on a services moat",
+                    "body": "XX–XX% of every deployment machine-built.",
+                    "small": true
+                  },
+                  {
+                    "kicker": "02 · AI runs the GTM",
+                    "title": "X× the motion at a fraction of the cost",
+                    "body": "Every stage from MQL to execution, enriched.",
+                    "small": true
+                  },
+                  {
+                    "kicker": "03 · Compounding",
+                    "title": "Every unit of scale lowers the cost of the next",
+                    "body": "Deployment #1 cost XXX; #XXX costs XX.",
+                    "small": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "block": {
+                "id": "banner",
+                "type": "banner",
+                "tone": "ink",
+                "tag": "Delivery · GTM · Neuron",
+                "text": "**Same team. Ten times the output.** A services company grows with headcount; an AI-native one grows with context."
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "We are a {10x company,} the AI-native motion\npowered by common context thread"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Grey layout. Chart left, numbered cards right; bar in Neutral 1300 with an Accent tag.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      },
+      "space": {
+        "row": "space-12",
+        "card": "space-9",
+        "inner": "space-6"
+      }
+    },
+    {
+      "id": "deck-numbered-list-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Numbered list: big outcomes",
+      "surface": "light",
+      "renderer": "blocks",
+      "source": "Figma · 440:1387 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Land a short list of outcomes (up to five) in large caps.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Brand)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "block": {
+                "id": "list",
+                "type": "numberedList",
+                "items": [
+                  "Complexity flattened",
+                  "Faster implementation",
+                  "Depth of customizations and buildouts",
+                  "Expanded expertise and domain intelligence"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "It all leads to:"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Up to five items, caps, numbered 01–05 in Neutral 700, divided by thin rules.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      }
+    },
+    {
+      "id": "deck-chasm-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Chasm: adoption curve + two callouts",
+      "surface": "dark",
+      "renderer": "blocks",
+      "source": "Figma · 440:802 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Explain a market gap on a Dark slide: the chasm chart, then how it was served vs how it must be served.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Accent)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "block": {
+                "id": "chart",
+                "type": "chart",
+                "reference": "chasm-01",
+                "typography": {
+                  "value": "display-medium-semibold",
+                  "caption": "heading-medium-regular",
+                  "chasmTitle": "heading-small-semibold",
+                  "chasmSub": "heading-medium-regular"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "block": {
+                "id": "callouts",
+                "type": "callouts",
+                "items": [
+                  {
+                    "icon": "wrench",
+                    "label": "How the first $XXB was served",
+                    "text": "Bespoke programs, $XM+ and months to go live, for the few who could afford them."
+                  },
+                  {
+                    "icon": "repeat",
+                    "label": "How the next $XXXB must be served",
+                    "text": "Repeatable, from $XXK and live in weeks, {yet still bespoke for every plant.}",
+                    "emphasis": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "Industrial AI will need to be served very differently\n{for its next $XXXB of adoption.}"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Dark layout; chart from the library (chasm); second callout emphasised in Brand 200.",
+        "Titles must fit two lines at the master size (Display Small 48, 1413 px wide); the Figma headline was shortened in the sample for that reason.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      },
+      "space": {
+        "row": "space-8"
+      }
+    },
+    {
+      "id": "deck-before-after-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Breakthrough: three before → after cards",
+      "surface": "dark",
+      "renderer": "blocks",
+      "source": "Figma · 440:860 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Show what changed, three ways: each card has an icon, a claim, and a before → with-Faclon pair.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Accent)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "block": {
+                "id": "cards",
+                "type": "cards",
+                "numbered": true,
+                "items": [
+                  {
+                    "icon": "zap",
+                    "title": "We cut time-to-live by more than XX%.",
+                    "body": "From connected data to a live application.",
+                    "before": {
+                      "label": "Before",
+                      "value": "X months"
+                    },
+                    "after": {
+                      "label": "With Faclon",
+                      "value": "X weeks"
+                    }
+                  },
+                  {
+                    "icon": "graduation-cap",
+                    "title": "We broke the dependency on scarce domain experts.",
+                    "body": "The know-how now lives in the product.",
+                    "before": {
+                      "label": "Before",
+                      "value": "A few experts per project"
+                    },
+                    "after": {
+                      "label": "With Faclon",
+                      "value": "Built into the product"
+                    }
+                  },
+                  {
+                    "icon": "sliders-horizontal",
+                    "title": "We handed control to the plant.",
+                    "body": "Any technician can run it, and extend it.",
+                    "before": {
+                      "label": "Before",
+                      "value": "Vendor-run"
+                    },
+                    "after": {
+                      "label": "With Faclon",
+                      "value": "Self-serve"
+                    }
+                  }
+                ],
+                "numberSize": "large"
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "So we {reimagined industrial AI:}\nXXx lower cost to own, faster ROI, from just $XXK."
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Dark layout; after values in Accent; before values muted.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      },
+      "space": {
+        "cardsGap": "space-9"
+      }
+    },
+    {
+      "id": "deck-launch-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Launch: photo + growth line, partner logos + ways in",
+      "surface": "light",
+      "renderer": "blocks",
+      "source": "Figma · 440:700 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Announce a launch with proof: event photo and a cumulative line on the left; partner logos and four ways in on the right.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Brand)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "blocks": [
+                {
+                  "id": "photo",
+                  "type": "image",
+                  "src": null,
+                  "caption": "Launched on stage · event, month 20XX",
+                  "grow": true
+                },
+                {
+                  "id": "chart",
+                  "type": "chart",
+                  "reference": "line-area-01",
+                  "title": "Customer and partner conversations, cumulative",
+                  "grow": true,
+                  "data": {
+                    "series": [
+                      0,
+                      4,
+                      10,
+                      16,
+                      22,
+                      30,
+                      40,
+                      52,
+                      64,
+                      76,
+                      88,
+                      100,
+                      110,
+                      118,
+                      124,
+                      130,
+                      136,
+                      142,
+                      150
+                    ],
+                    "xTicks": [
+                      {
+                        "index": 0,
+                        "label": "Week 1"
+                      },
+                      {
+                        "index": 6,
+                        "label": "Week 6"
+                      },
+                      {
+                        "index": 12,
+                        "label": "Week 12"
+                      },
+                      {
+                        "index": 18,
+                        "label": "Week 18"
+                      }
+                    ],
+                    "endDot": true,
+                    "headline": {
+                      "value": "XXX",
+                      "label": "conversations in\nXX weeks"
+                    }
+                  },
+                  "layout": {
+                    "width": 860,
+                    "height": 330,
+                    "plotLeft": 10,
+                    "plotRight": 850,
+                    "plotTop": 90,
+                    "baseline": 290
+                  },
+                  "typography": {
+                    "headValue": "display-xlarge-semibold",
+                    "headLabel": "heading-large-regular",
+                    "tick": "body-large-regular"
+                  },
+                  "titleStyle": "label"
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "id": "partners",
+                  "type": "logoGrid",
+                  "title": "Partners already selling us",
+                  "columns": 3,
+                  "logos": [
+                    {
+                      "name": "AWS",
+                      "file": "brand/assets/partners/aws.svg"
+                    },
+                    {
+                      "name": "HPE",
+                      "file": "brand/assets/partners/hpe.svg"
+                    },
+                    {
+                      "name": "Microsoft Azure",
+                      "file": "brand/assets/partners/azure.svg"
+                    },
+                    {
+                      "name": "Accenture",
+                      "file": "brand/assets/partners/accenture.svg"
+                    },
+                    {
+                      "name": "Partner"
+                    },
+                    {
+                      "name": "Partner"
+                    }
+                  ],
+                  "note": "~XX engaged partners · marketplaces live"
+                },
+                {
+                  "id": "ways",
+                  "type": "miniCards",
+                  "title": "Four ways in",
+                  "columns": 2,
+                  "items": [
+                    {
+                      "icon": "target",
+                      "title": "Mid-market, direct",
+                      "body": "~XX new qualified deals a month"
+                    },
+                    {
+                      "icon": "factory",
+                      "title": "Industrial PE firms",
+                      "body": "One intro, a portfolio of plants"
+                    },
+                    {
+                      "icon": "handshake",
+                      "title": "Channel partners",
+                      "body": "They earn on every deployment"
+                    },
+                    {
+                      "icon": "users",
+                      "title": "Alumni networks",
+                      "body": "Warm intros to plant leaders"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "We launched in the US six months ago,\n{and demand is exploding.}"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Photo with a Brand caption chip; line chart from the library with a headline number; partner logos from the partner library.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      },
+      "space": {
+        "column": "space-11",
+        "stack": "space-10"
+      }
+    },
+    {
+      "id": "deck-big-number-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Deal: big number with progress + why it matters",
+      "surface": "dark",
+      "renderer": "blocks",
+      "source": "Figma · 440:951 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Make one deal the hero: big value with a segmented progress bar (guaranteed share), and a side card on why it matters.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Accent)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": 580,
+          "columns": [
+            {
+              "width": 1.9,
+              "block": {
+                "id": "deal",
+                "type": "bigNumber",
+                "value": "$XM",
+                "title": "to license our IP for five years",
+                "subtitle": "$XM guaranteed in the first XX months",
+                "segments": {
+                  "count": 5,
+                  "filled": 2,
+                  "filledLabel": "$XM guaranteed",
+                  "filledSub": "first XX months",
+                  "totalLabel": "$XM",
+                  "totalSub": "five years"
+                }
+              }
+            },
+            {
+              "width": 1,
+              "block": {
+                "id": "why",
+                "type": "note",
+                "icon": "shield",
+                "label": "Why it matters",
+                "text": "A deep-tech buyer chose our harness and context engine after a day-long technical review by its CTO.",
+                "quote": "“[Quote, if cleared]”"
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "A leading US defense-tech company\n{chose to license our IP.}"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Dark layout; guaranteed share in Accent, remaining segments in Neutral 1000.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      },
+      "space": {
+        "card": "space-12"
+      }
+    },
+    {
+      "id": "deck-four-cards-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Why we win: four numbered cards + deep bar",
+      "surface": "dark",
+      "renderer": "blocks",
+      "source": "Figma · 440:1005 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Give four reasons with proof: each card has an icon, a claim and a proof line; a deep Brand bar lands the message.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Accent)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": 460,
+          "columns": [
+            {
+              "block": {
+                "id": "cards",
+                "type": "cards",
+                "numbered": true,
+                "items": [
+                  {
+                    "icon": "plug",
+                    "title": "Easiest stack and context engine to deploy",
+                    "footer": "Live in **X weeks**, on any vendor’s equipment"
+                  },
+                  {
+                    "icon": "trending-up",
+                    "title": "Best economics to adopt and scale",
+                    "footer": "**XXx** lower cost to own; **X days** per deployment"
+                  },
+                  {
+                    "icon": "handshake",
+                    "title": "Obsessed with customer delight",
+                    "footer": "**XX%** repeat revenue, **XXX%** net revenue retention"
+                  },
+                  {
+                    "icon": "factory",
+                    "title": "Proven at scale and complexity",
+                    "footer": "**XXX** deployments, in **XX** Forbes Global 2000 companies"
+                  }
+                ],
+                "titleSize": "large"
+              }
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "block": {
+                "id": "banner",
+                "type": "banner",
+                "tone": "deep",
+                "text": "We may not be the most distributed yet. {We are the most deployable.}",
+                "size": "large"
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "We’re the best bet on the next $XXXB,\n{because we’re built for exactly what it needs.}"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Dark layout; four cards with Brand 200 icons; bar in Brand 900 with the payoff in Accent.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      }
+    },
+    {
+      "id": "deck-quotes-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Market voices: three quote cards",
+      "surface": "dark",
+      "renderer": "blocks",
+      "source": "Figma · 440:1419 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Let the market speak: three quotes with source lines.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Accent)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "block": {
+                "id": "quotes",
+                "type": "quotes",
+                "items": [
+                  {
+                    "quote": "“Quote from a credible market voice, two to four lines.”",
+                    "source": "Name, Title, Company, “Source”, date."
+                  },
+                  {
+                    "quote": "“Quote from a credible market voice, two to four lines.”",
+                    "source": "Name, Title, Company, “Source”, date."
+                  },
+                  {
+                    "quote": "“Quote from a credible market voice, two to four lines.”",
+                    "source": "Name, Title, Company, “Source”, date."
+                  }
+                ],
+                "height": 560,
+                "maxWidth": 1507
+              },
+              "align": "center"
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "What the market is saying"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Dark layout; quotes on Neutral 1100 with an Accent rule; always cite the source.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines.",
+        "The Accent bar under each quote card is a decorative rule and stays Accent (approved); card outlines use border-dark."
+      ],
+      "mapping": {
+        "Inter Medium 24–26 quote text": "Heading Large 24 Medium (nearest step; Inter stops at 16)",
+        "Inter Medium 18 source": "Body Medium 14",
+        "Inter Bold 22 numbers": "Body Small Bold, caps",
+        "#68DD68 bottom rule": "accent-500",
+        "card fill": "bg-dark + border-dark (outlined card)",
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type",
+        "card radius": "radius-medium (4)"
+      },
+      "layoutNote": "Quote row is 1507 px wide, centred (Figma)."
+    },
+    {
+      "id": "deck-three-panels-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Problem in three panels + numbered points",
+      "surface": "light",
+      "renderer": "blocks",
+      "source": "Figma · 440:1456 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Explain a problem with three small visuals (a grid of pilots, a list of differences, a cost stack) and three numbered points below.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Brand)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": 380,
+          "columns": [
+            {
+              "block": {
+                "id": "pilots",
+                "type": "dotGrid",
+                "title": "An ocean of pilots",
+                "columns": 10,
+                "rows": 4,
+                "filled": [
+                  1,
+                  36
+                ],
+                "caption": "**X in XX** make it to scale. The rest were proven on one line and never rolled out."
+              }
+            },
+            {
+              "block": {
+                "id": "different",
+                "type": "chipList",
+                "title": "No two alike",
+                "items": [
+                  {
+                    "icon": "cpu",
+                    "label": "Mixed-vendor machines"
+                  },
+                  {
+                    "icon": "server",
+                    "label": "Decades-old PLCs and SCADA"
+                  },
+                  {
+                    "icon": "user-round",
+                    "label": "A different buyer every time"
+                  }
+                ]
+              }
+            },
+            {
+              "block": {
+                "id": "cost",
+                "type": "costStack",
+                "title": "A typical $XM project",
+                "segments": [
+                  {
+                    "label": "Software · $XXXK",
+                    "value": 15,
+                    "tone": "accent"
+                  },
+                  {
+                    "label": "$XXXK of integration, customisation and upkeep, rebuilt for every plant",
+                    "big": "XX% services",
+                    "value": 70,
+                    "tone": "negative"
+                  },
+                  {
+                    "label": "Hardware · $XXXK",
+                    "value": 15,
+                    "tone": "neutral"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "columns": [
+            {
+              "block": {
+                "id": "points",
+                "type": "points",
+                "items": [
+                  {
+                    "title": "XX% of industrial companies are still stuck in pilots.",
+                    "body": "Proven on one line, never rolled out."
+                  },
+                  {
+                    "title": "Every project starts from scratch.",
+                    "body": "No two plants are alike, and no two buyers want it delivered the same way."
+                  },
+                  {
+                    "title": "So XX% of the cost goes to services.",
+                    "body": "Scaling is infeasible. Only prestige projects survive."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "Because every plant is different,\n{every deployment is bespoke and expensive.}"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Three visual panels on Brand 50, numbered points below in Brand caps numbers.",
+        "Services cost in Red 500; filled pilots in Accent 700.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      },
+      "space": {
+        "row": "space-12"
+      }
+    },
+    {
+      "id": "deck-comparison-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Competition: comparison table with Faclon row",
+      "surface": "light",
+      "renderer": "blocks",
+      "source": "Figma · 440:1584 (eyebrow removed; title on the deck master)",
+      "whenToUse": "Compare types of competitor on why they struggle and what customers live with; the Faclon row is highlighted last.",
+      "slots": {
+        "title": "Headline on the deck master, no eyebrow; {phrase} highlights (Brand)",
+        "blocks": "Per-block content keyed by block id (see rows); only change what the user gives",
+        "footnote": "Optional source line; leave empty unless the user gives a source"
+      },
+      "rows": [
+        {
+          "height": "fill",
+          "columns": [
+            {
+              "block": {
+                "id": "table",
+                "type": "table",
+                "lead": "**Scaling it takes:** bespoke for every plant · live in weeks · cheaper with every site · run by the plant’s own team",
+                "columns": [
+                  "Who sells it today",
+                  "Why they struggle to scale",
+                  "What their customers live with"
+                ],
+                "widths": [
+                  1.1,
+                  1.2,
+                  1.2
+                ],
+                "lastColumnTone": "negative",
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "text": "AI software programs",
+                        "sub": "Company · Company · Company"
+                      },
+                      "A new program for every plant",
+                      "$XM+ programs, payback past five years"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      {
+                        "text": "Automation majors",
+                        "sub": "Company · Company · Company"
+                      },
+                      "AI built around their own equipment",
+                      "Mixed-vendor plants left half covered"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      {
+                        "text": "Point solutions",
+                        "sub": "Company · Company"
+                      },
+                      "One use case at a time",
+                      "A different vendor for every problem"
+                    ]
+                  },
+                  {
+                    "cells": [
+                      {
+                        "text": "Systems integrators",
+                        "sub": "Billing by the hour"
+                      },
+                      "Every plant starts from scratch",
+                      "Costs that rise with every site"
+                    ]
+                  },
+                  {
+                    "highlight": true,
+                    "cells": [
+                      {
+                        "text": "Faclon",
+                        "sub": "Built for the next $XXXB"
+                      },
+                      "Live in X weeks, from $XX–XXXK a plant, on any vendor’s equipment",
+                      "Bespoke, cheaper with every site, run by their own team"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "sample": {
+        "title": "And the players who sold the first $XXB\n{weren’t built to scale it.}"
+      },
+      "rules": [
+        "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
+        "Header row in caps Neutral 700; last column in Red 500; the Faclon row on Brand 50 with a Brand border.",
+        "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
+      ],
+      "mapping": {
+        "type sizes": "Matched text by text to Figma, nearest scale step (ties round up); see deck.blocks.type"
+      }
+    },
+    {
+      "family": "document",
+      "kind": "report",
+      "renderer": "document",
+      "id": "doc-report-cover",
+      "page": "cover",
+      "title": "Report · Cover",
+      "surface": "dark",
+      "whenToUse": "First page of a report or memo.",
+      "slots": {
+        "eyebrow": "Document type, e.g. Report",
+        "title": "Document title",
+        "subtitle": "One-line description",
+        "label": "Top-right label, e.g. category · month year",
+        "meta": "Up to 3 { label, value } pairs, e.g. Date, Basis",
+        "note": "Bottom-right note, e.g. confidentiality"
+      },
+      "sample": {
+        "eyebrow": "Report",
+        "title": "Document title",
+        "subtitle": "A one-line description of what this document covers and who it is for",
+        "label": "Category · Month Year",
+        "meta": [
+          {
+            "label": "Date",
+            "value": "Month Year"
+          },
+          {
+            "label": "Basis",
+            "value": "Reporting basis"
+          }
+        ],
+        "note": "Confidential · Not for distribution"
+      },
+      "rules": [
+        "Dark background with the white logo top-left.",
+        "Title block sits at the bottom, above the meta row.",
+        "Title Display / Medium / Semibold (TASA Orbiter); one-line description Body / Large / Semibold (Inter) in Brand 100.",
+        "Eyebrow and meta labels in Accent; meta values in Brand 100."
+      ]
+    },
+    {
+      "family": "document",
+      "kind": "report",
+      "renderer": "document",
+      "id": "doc-report-contents",
+      "page": "contents",
+      "title": "Report · Contents",
+      "surface": "light",
+      "whenToUse": "Contents page listing each part and its sections with page numbers.",
+      "slots": {
+        "header": "Header label",
+        "title": "Page title",
+        "parts": "List of { number, title, page?, items: [{ page, title }] }, flowing into two columns",
+        "note": "Optional note under the contents",
+        "page": "Page number"
+      },
+      "sample": {
+        "header": "Report",
+        "title": "Contents",
+        "page": 2,
+        "parts": [
+          {
+            "number": "I",
+            "title": "Part title",
+            "items": [
+              {
+                "page": "03",
+                "title": "Section title"
+              },
+              {
+                "page": "04",
+                "title": "Section title"
+              },
+              {
+                "page": "05",
+                "title": "Section title"
+              },
+              {
+                "page": "06",
+                "title": "Section title"
+              }
+            ]
+          },
+          {
+            "number": "II",
+            "title": "Part title",
+            "page": "07",
+            "items": [
+              {
+                "page": "08",
+                "title": "Section title"
+              },
+              {
+                "page": "09",
+                "title": "Section title"
+              },
+              {
+                "page": "10",
+                "title": "Section title"
+              }
+            ]
+          },
+          {
+            "number": "III",
+            "title": "Part title",
+            "page": "11",
+            "items": [
+              {
+                "page": "12",
+                "title": "Section title"
+              },
+              {
+                "page": "13",
+                "title": "Section title"
+              },
+              {
+                "page": "14",
+                "title": "Section title"
+              },
+              {
+                "page": "15",
+                "title": "Section title"
+              }
+            ]
+          },
+          {
+            "number": "IV",
+            "title": "Annexure",
+            "page": "16",
+            "items": [
+              {
+                "page": "17",
+                "title": "Section title"
+              },
+              {
+                "page": "18",
+                "title": "Section title"
+              }
+            ]
+          }
+        ],
+        "note": "A short note on how figures and page numbers in this document should be read."
+      },
+      "rules": [
+        "Two columns, 326 px each with a 28 px gap.",
+        "Part headings in Brand uppercase, with the part's divider page number on the right.",
+        "Each section row: page number, title, thin rule below.",
+        "No eyebrow above the title — the header already names the section; the title keeps its position (space reserved)."
+      ]
+    },
+    {
+      "family": "document",
+      "kind": "report",
+      "renderer": "document",
+      "id": "doc-report-divider",
+      "page": "divider",
+      "title": "Report · Part divider",
+      "surface": "dark",
+      "whenToUse": "Opens each part of a long report.",
+      "slots": {
+        "header": "Header label",
+        "part": "Part label, e.g. Part II",
+        "title": "Part title",
+        "lead": "One or two sentences on what the part covers",
+        "items": "Sections in this part: [{ page, title }]",
+        "page": "Page number"
+      },
+      "sample": {
+        "header": "Report",
+        "part": "Part II",
+        "title": "Part title",
+        "page": 7,
+        "lead": "Two or three lines describing what this part of the document covers and why it matters to the reader.",
+        "items": [
+          {
+            "page": "08",
+            "title": "Section title"
+          },
+          {
+            "page": "09",
+            "title": "Section title"
+          },
+          {
+            "page": "10",
+            "title": "Section title"
+          }
+        ]
+      },
+      "rules": [
+        "Dark background; title Display / Medium / Semibold in white.",
+        "Accent rule under the title; section numbers in Accent.",
+        "Same header and footer as every page, in white at low opacity."
+      ]
+    },
+    {
+      "family": "document",
+      "kind": "report",
+      "renderer": "document",
+      "id": "doc-report-content",
+      "page": "content",
+      "title": "Report · Content page",
+      "surface": "light",
+      "whenToUse": "Standard report page: heading, lead, key figures, two columns of detail and a logo or image strip.",
+      "slots": {
+        "header": "Header label (section name)",
+        "title": "Page title",
+        "lead": "Intro paragraph",
+        "stats": "Up to 5 { value, label }",
+        "columns": "Two columns: { heading, paragraphs?: [{ strong?, text }], bullets?: [text] }",
+        "section": "Optional full-width { heading, text }",
+        "logos": "Optional { label, items: [image URL] } grid",
+        "page": "Page number"
+      },
+      "sample": {
+        "header": "Section name",
+        "title": "Page title that states the point of the page",
+        "page": 3,
+        "lead": "An introductory paragraph that sets up the page in two or three lines. It explains the context and what the reader will find in the figures and columns below.",
+        "stats": [
+          {
+            "value": "00+",
+            "label": "Metric label"
+          },
+          {
+            "value": "00 → 0",
+            "label": "Metric label"
+          },
+          {
+            "value": "00K+",
+            "label": "Metric label"
+          },
+          {
+            "value": "00B+",
+            "label": "Metric label"
+          },
+          {
+            "value": "00+",
+            "label": "Metric label"
+          }
+        ],
+        "columns": [
+          {
+            "heading": "Column heading",
+            "paragraphs": [
+              {
+                "strong": "Lead-in.",
+                "text": "Supporting detail in one or two sentences that explains this point."
+              },
+              {
+                "strong": "Lead-in.",
+                "text": "Supporting detail in one or two sentences that explains this point."
+              },
+              {
+                "strong": "Lead-in.",
+                "text": "Supporting detail in one or two sentences that explains this point."
+              }
+            ]
+          },
+          {
+            "heading": "Column heading",
+            "bullets": [
+              "A single point stated in one line.",
+              "A second point that may run over two lines when it needs more detail.",
+              "A third point stated in one line.",
+              "A fourth point that may run over two lines when it needs more detail."
+            ]
+          }
+        ],
+        "section": {
+          "heading": "Full-width heading",
+          "text": "A full-width paragraph for a closing point or summary that spans both columns of the page."
+        },
+        "logos": {
+          "label": "Logos",
+          "items": []
+        }
+      },
+      "rules": [
+        "Header: section label left, logo right, thin rule below. Footer: note left, page number right.",
+        "Up to 5 stat cards in a row (Grey background, value in Brand).",
+        "Two 330 px columns with a 20 px gap; bullets use a small Brand square.",
+        "Logo tiles 109 × 42 with a light border, six per row.",
+        "No eyebrow above the title — the header already names the section; the title keeps its position (space reserved)."
+      ]
+    },
+    {
+      "id": "doc-report-back-cover",
+      "family": "document",
+      "kind": "report",
+      "renderer": "document",
+      "page": "back-cover",
+      "title": "Report · Back cover",
+      "surface": "dark",
+      "whenToUse": "Last page of a report or document: offices, phone, email and a QR code to the website.",
+      "slots": {
+        "contacts": "Rows of { icon: map-pin | phone | mail | globe, items: [text], strong? }",
+        "qr": "{ url, caption } — QR code in a white card with a caption below"
+      },
+      "sample": {
+        "contacts": [
+          {
+            "icon": "map-pin",
+            "items": [
+              "Palo Alto",
+              "Mumbai",
+              "Bangalore"
+            ]
+          },
+          {
+            "icon": "phone",
+            "items": [
+              "+00 00000 00000",
+              "+00 00000 00000"
+            ],
+            "strong": true
+          },
+          {
+            "icon": "mail",
+            "items": [
+              "name@faclon.com",
+              "name@faclon.com"
+            ],
+            "strong": true
+          }
+        ],
+        "qr": {
+          "url": "https://www.faclon.com",
+          "caption": "www.faclon.com"
+        }
+      },
+      "end": {
+        "icons": {
+          "map-pin": [
+            [
+              "path",
+              {
+                "d": "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+              }
+            ],
+            [
+              "circle",
+              {
+                "cx": "12",
+                "cy": "10",
+                "r": "3"
+              }
+            ]
+          ],
+          "phone": [
+            [
+              "path",
+              {
+                "d": "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
+              }
+            ]
+          ],
+          "mail": [
+            [
+              "path",
+              {
+                "d": "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"
+              }
+            ],
+            [
+              "rect",
+              {
+                "x": "2",
+                "y": "4",
+                "width": "20",
+                "height": "16",
+                "rx": "2"
+              }
+            ]
+          ],
+          "globe": [
+            [
+              "circle",
+              {
+                "cx": "12",
+                "cy": "12",
+                "r": "10"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"
+              }
+            ],
+            [
+              "path",
+              {
+                "d": "M2 12h20"
+              }
+            ]
+          ]
+        },
+        "row": {
+          "style": "body-large-regular",
+          "strongStyle": "body-large-semibold",
+          "color": "neutral-0",
+          "gap": "space-5",
+          "iconSize": 22,
+          "separatorOpacity": 0.45,
+          "iconStroke": 1.5
+        },
+        "qr": {
+          "size": 150,
+          "pad": "space-4",
+          "radius": "radius-large",
+          "background": "neutral-0",
+          "dark": "neutral-1300",
+          "caption": {
+            "style": "body-medium-medium",
+            "color": "neutral-0"
+          },
+          "matchCaptionWidth": true
+        }
+      },
+      "rules": [
+        "Flat Dark background — no gradient — with the white logo top-left.",
+        "Contact rows bottom-left, 12 px apart: Lucide icon (1.5 px stroke), then items separated by a thin vertical rule; phone and email in Semibold.",
+        "QR code bottom-right in a white card exactly as wide as its caption; caption 14 px (Body / Medium / Medium) in white."
+      ]
+    }
+  ]
+}

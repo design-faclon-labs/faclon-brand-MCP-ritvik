@@ -1,0 +1,114 @@
+{
+  "id": "bracket-columns-01",
+  "title": "Bracket columns: a reference column vs later peaks, with multiples",
+  "category": "comparison",
+  "type": "bracket-columns",
+  "source": "Figma · Design-MCP-ritvik · 440:1162",
+  "whenToUse": "Compare two or three values against a reference (e.g. a baseline year) and call out the multiple with brackets and inside labels.",
+  "notFor": "Many categories or a continuous time series.",
+  "keywords": [
+    "vs baseline",
+    "multiple",
+    "peak",
+    "compared to",
+    "x times",
+    "spending",
+    "before after",
+    "reference"
+  ],
+  "dataShape": {
+    "bars": "[{ label, value, display, inner?: { value, sub }, strong? }] first bar is the reference",
+    "brackets": "[{ from: 0, to, label }]"
+  },
+  "sample": {
+    "bars": [
+      {
+        "label": "Reference period",
+        "value": 80,
+        "display": "$XX.XB"
+      },
+      {
+        "label": "Peak",
+        "value": 249,
+        "display": "$XXX.XB",
+        "inner": {
+          "value": "X.XX×",
+          "sub": "vs reference"
+        }
+      },
+      {
+        "label": "Today",
+        "value": 168,
+        "display": "$XXX.XB",
+        "inner": {
+          "value": "X.XX×",
+          "sub": "vs reference"
+        },
+        "strong": true
+      }
+    ],
+    "brackets": [
+      {
+        "from": 0,
+        "to": 1,
+        "label": "X.XX× at the peak"
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "label": "X.XX× today"
+      }
+    ]
+  },
+  "typography": {
+    "value": "heading-xlarge-semibold",
+    "inner": "heading-large-semibold",
+    "innerSub": "body-large-regular",
+    "label": "body-large-regular",
+    "labelStrong": "body-large-semibold",
+    "bracket": "body-large-regular"
+  },
+  "colors": {
+    "referenceBar": "neutral-400",
+    "bar": "brand",
+    "referenceText": "neutral-700",
+    "valueText": "brand",
+    "innerText": "neutral-0",
+    "innerSub": "brand-100",
+    "label": "neutral-700",
+    "labelStrong": "neutral-1300",
+    "bracket": "neutral-700",
+    "reference": "neutral-400",
+    "axis": "neutral-200"
+  },
+  "layout": {
+    "width": 900,
+    "height": 560,
+    "plotTop": 200,
+    "baseline": 500,
+    "barRatio": 0.58,
+    "valueGap": "space-5",
+    "innerTop": "space-6",
+    "labelGap": "space-5",
+    "bracketTop": 40,
+    "bracketStep": -36,
+    "bracketWidth": "border-width-thick",
+    "bracketLabelPad": "space-4",
+    "referenceWidth": "border-width-thick",
+    "referenceDash": "4 6",
+    "axisWidth": "border-width-thin"
+  },
+  "mapping": {
+    "#B4BCD3 reference bar": "neutral-400",
+    "#1655F2": "brand-500",
+    "TASA Bold 36 values": "Heading XLarge 32 Semibold",
+    "TASA 29 inner": "Heading Large 24 Semibold",
+    "Inter 18–22 labels": "Body Large 16",
+    "values": "placeholders"
+  },
+  "rules": [
+    "First column is the reference in Neutral 400; later columns in Brand with the multiple inside.",
+    "Brackets start at the reference and end above each later column; nearest target sits lowest.",
+    "A dashed line at the reference height helps the eye compare."
+  ]
+}

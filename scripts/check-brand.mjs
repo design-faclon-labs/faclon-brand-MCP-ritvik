@@ -1,0 +1,158 @@
+// Brand consistency check: every colour/type reference used by the site and the MCP
+// must resolve against brand/. Run: npm run check  (also runs before every build).
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { validate, typeStyles, resolveColorSection, tokensCss, resolveFoundations, resolveTokens } from "@brand/core";
+import { chartContext, renderChart } from "@brand/core/charts";
+import { validateLayouts, renderSlide, renderDocPage } from "@brand/core/layouts";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const json = (f) => JSON.parse(readFileSync(join(root, "brand", f), "utf8"));
+const typo = json("typography.json");
+const color = json("color.json");
+
+// Collect what the website uses.
+const files = [];
+const walk = (d) => readdirSync(d).forEach((n) => { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : /\.(tsx?|css)$/.test(n) && files.push(p); });
+walk(join(root, "apps/site/src"));
+const src = files.map((f) => readFileSync(f, "utf8")).join("\n");
+
+const weights = Object.values(typo.weightNames).map((w) => w.toLowerCase()).join("|");
+const usedStyles = [...new Set([...src.matchAll(new RegExp(`type-([a-z0-9]+-[a-z0-9]+-(?:${weights}))\\b`, "g"))].map((m) => m[1]))];
+const usedRoles = [...new Set([...src.matchAll(/var\(--font-([a-z]+)\)/g)].map((m) => m[1]))].filter((r) => r !== "mono");
+const themeBlock = readFileSync(join(root, "apps/site/src/brand.ts"), "utf8").match(/siteThemeRefs[^{]*\{([^}]*)\}/)?.[1] ?? "";
+const usedColors = [...themeBlock.matchAll(/:\s*"([a-z0-9-]+)"/g)].map((m) => m[1]);
+
+const logo = json("logo.json");
+const iconography = json("iconography.json");
+const errs = validate(typo, color, { colors: usedColors, typeStyles: usedStyles, fontRoles: usedRoles, logo, iconography });
+try { resolveColorSection(color); tokensCss(typo, color); } catch (e) { errs.push(e.message); }
+
+// Every chart reference must render with the live palette + type scale.
+const dataviz = json("data-viz.json");
+let charts = 0;
+try {
+  const foundations = json("foundations.json");
+  const ctx = chartContext({ color, typo, dataviz, foundations });
+  for (const id of dataviz.references) {
+    try { renderChart(json(`data-viz/${id}.json`), null, ctx); charts++; } catch (e) { errs.push(`chart ${id}: ${e.message}`); }
+  }
+} catch (e) { errs.push(`data-viz roles: ${e.message}`); }
+
+// Every infographic must render, and every file it references must exist.
+let infos = 0;
+try {
+  const { renderInfographic, infographicFiles } = await import("@brand/core/infographics");
+  const ctx = chartContext({ color, typo, dataviz, foundations: json("foundations.json") });
+  for (const id of json("infographics.json").references) {
+    try {
+      const ref = json(`infographics/${id}.json`);
+      renderInfographic(ref, null, ctx);
+      for (const f of infographicFiles(ref.sample)) if (!existsSync(join(root, f))) errs.push(`infographic ${id}: missing ${f}`);
+      infos++;
+    } catch (e) { errs.push(`infographic ${id}: ${e.message}`); }
+  }
+} catch (e) { errs.push(`infographics: ${e.message}`); }
+
+const layoutsJ = json("layouts.json");
+// Deck text sizes: every type style used on a deck slide (master, blocks, templates, charts on slides) is at or above the minimum.
+{
+  const sizes = Object.fromEntries(typeStyles(typo).map((x) => [x.name, x.size]));
+  const deckF = layoutsJ.families.find((f) => f.id === "deck");
+  const min = deckF.typography?.minimum?.size ?? 14;
+  for (const r of deckF.typography?.roles ?? []) if (sizes[r.style] === undefined) errs.push(`deck text sizes: role "${r.role}" uses unknown style ${r.style}`);
+  const bad = [];
+  const walk = (o, path) => { if (!o || typeof o !== "object") return; for (const [k, v] of Object.entries(o)) { if (typeof v === "string" && sizes[v] !== undefined) { if (sizes[v] < min) bad.push(`${path.concat(k).join(".")} = ${v} (${sizes[v]} px)`); } else walk(v, path.concat(k)); } };
+  walk({ master: deckF.master, blocks: { type: deckF.blocks?.type } }, ["deck"]);
+  for (const t of layoutsJ.templates.filter((t) => t.family === "deck")) {
+    walk({ ...t, sample: undefined }, [t.id]);
+    // Charts placed on slides: reference type styles after the block's overrides.
+    const charts = [];
+    const find = (o) => { if (!o || typeof o !== "object") return; if (o.type === "chart" && o.reference) charts.push(o); for (const v of Object.values(o)) find(v); };
+    find(t.rows); if (t.sample?.chart?.reference) charts.push(t.sample.chart);
+    for (const b of charts) { const ref = json(`data-viz/${b.reference}.json`); walk({ typography: { ...ref.typography, ...(b.typography ?? {}) } }, [t.id, `chart:${b.reference}`]); }
+  }
+  for (const x of bad) errs.push(`deck text sizes: ${x} is below the ${min} px minimum`);
+}
+
+// Slides use colour roles only (colour roles on slides): backgrounds, borders and text come from color.usage.
+{
+  const roles = new Set(Object.values(color.usage ?? {}).flatMap((g) => [...(g.items ?? []), ...(g.light ?? []), ...(g.dark ?? [])]).map((x) => x.token));
+  const deckF = layoutsJ.families.find((f) => f.id === "deck");
+  const R = deckF.blocks?.roles;
+  for (const [surface, tone] of Object.entries(deckF.blocks?.tones ?? {})) {
+    for (const k of R?.mustBeRole ?? []) {
+      const v = tone[k];
+      if (v === undefined) continue;
+      if (!roles.has(v) && !(R.pending?.[surface] ?? []).includes(k)) errs.push(`deck ${surface} slides: "${k}" uses ${v}; use a colour role (${[...roles].join(", ")})`);
+    }
+  }
+  for (const s of layoutsJ.general.surfaces) for (const k of ["background"]) if (!roles.has(s[k])) errs.push(`surface ${s.id}: ${k} ${s[k]} is not a colour role`);
+  // Every deck template: any "background" or "border" colour (cards, tiles, boxes, chips) must be a role.
+  const walk = (o, path, tid) => {
+    if (!o || typeof o !== "object") return;
+    for (const [k, v] of Object.entries(o)) {
+      if (path.includes("photoPlaceholder")) continue;
+      if ((k === "background" || k === "border") && typeof v === "string" && !roles.has(v)) errs.push(`deck template ${tid}: ${[...path, k].join(".")} uses ${v}; use a colour role (bg-* / border-*)`);
+      walk(v, [...path, k], tid);
+    }
+  };
+  for (const t of layoutsJ.templates.filter((t) => t.family === "deck")) walk({ ...t, sample: undefined, rows: undefined }, [], t.id);
+}
+
+errs.push(...validateLayouts(layoutsJ, color, logo));
+const deckFam = layoutsJ.families.find((f) => f.id === "deck");
+for (const id of deckFam?.master?.generic?.layouts ?? [])
+  try { renderSlide(layoutsJ, null, null, { color, typo, logo, foundations: json("foundations.json") }, { surface: id }); if (!layoutsJ.general.surfaces.some((s) => s.id === id)) throw new Error("no such layout"); } catch (e) { errs.push(`deck generic layout ${id}: ${e.message}`); }
+for (const t of layoutsJ.templates.filter((t) => t.family === "document"))
+  try { renderDocPage(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json") }); } catch (e) { errs.push(`document template ${t.id}: ${e.message}`); }
+const chartsBrand = { dataviz, refs: Object.fromEntries(dataviz.references.map((id) => [id, json(`data-viz/${id}.json`)])) };
+for (const t of layoutsJ.templates.filter((t) => t.family === "deck"))
+  try { renderSlide(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json"), charts: chartsBrand, people: json("people.json"), illustrations: { items: json("illustration.json").items, geometry: { globe: json("assets/illustrations/globe-dots.json") } } }); } catch (e) { errs.push(`deck template ${t.id}: ${e.message}`); }
+
+// Off-palette check: any hex written into the brand data must be a palette colour.
+const paletteHex = new Set((color.groups ?? []).flatMap((g) => Object.values(g.ramp).map((h) => h.toUpperCase())));
+const dataFiles = readdirSync(join(root, "brand")).filter((f) => f.endsWith(".json") && f !== "color.json")
+  .concat(readdirSync(join(root, "brand/data-viz")).filter((f) => f.endsWith(".json")).map((f) => `data-viz/${f}`));
+for (const f of dataFiles) {
+  const walkJson = (v, path) => {
+    if (typeof v === "string") { if (/^#[0-9a-f]{6}$/i.test(v) && !paletteHex.has(v.toUpperCase())) errs.push(`off-palette colour ${v} in ${f} at ${path}`); }
+    else if (Array.isArray(v)) v.forEach((x, i) => walkJson(x, `${path}[${i}]`));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walkJson(x, path ? `${path}.${k}` : k);
+  };
+  walkJson(json(f), "");
+}
+
+try { resolveFoundations(json("foundations.json"), color); } catch (e) { errs.push(`foundations: ${e.message}`); }
+// Every token name used in templates and charts must exist in foundations.json.
+let tokenRefs = 0;
+for (const f of dataFiles.filter((x) => x !== "foundations.json")) {
+  try { resolveTokens(json(f), json("foundations.json")); tokenRefs += (JSON.stringify(json(f)).match(/"(space|radius|border-width)-[a-z0-9]+"/g) ?? []).length; }
+  catch (e) { errs.push(`${f}: ${e.message}`); }
+}
+
+// Spacing guard: gaps, margins and padding must come from spacing tokens, never raw numbers.
+const SPACING_KEYS = /^(gap|gapX|gapY|textGap|pad|padX|padY|margin|metaPad|metaGap)$/;
+for (const f of ["layouts.json", "logo.json", ...readdirSync(join(root, "brand/data-viz")).map((x) => `data-viz/${x}`)]) {
+  const walkSp = (v, path) => {
+    if (Array.isArray(v)) v.forEach((x, i) => walkSp(x, `${path}[${i}]`));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) {
+      if (SPACING_KEYS.test(k) && typeof x === "number" && x !== 0) errs.push(`raw spacing ${x} in ${f} at ${path ? path + "." : ""}${k} — use a space-* token`);
+      walkSp(x, path ? `${path}.${k}` : k);
+    }
+  };
+  walkSp(json(f), "");
+}
+for (const f of ["packages/core/layouts.js", "packages/core/charts.js"]) {
+  const src = readFileSync(join(root, f), "utf8");
+  for (const m of src.matchAll(/(?:gap|padding(?:-top|-bottom|-left|-right)?|margin(?:-top|-bottom|-left|-right)?):([1-9][0-9.]*)px/g))
+    errs.push(`raw spacing ${m[0]} in ${f} — use sp("space-*")`);
+}
+
+const n = typeStyles(typo).length;
+if (errs.length) {
+  console.error(`✗ Brand check failed (${errs.length}):\n  - ${errs.join("\n  - ")}`);
+  process.exit(1);
+}
+console.log(`✓ Brand check passed: ${n} type styles, ${usedStyles.length} used by site; ${usedColors.length} site colours, ${usedRoles.length} font roles resolve; ${charts} chart reference(s) and ${infos} infographic(s) render; ${tokenRefs} spacing/radius/border token references resolve.`);

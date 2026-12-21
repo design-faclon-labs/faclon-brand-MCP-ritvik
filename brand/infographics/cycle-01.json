@@ -1,0 +1,308 @@
+{
+  "id": "cycle-01",
+  "title": "Cycle: four steps around an engine",
+  "category": "process",
+  "type": "cycle",
+  "source": "Figma · Design-MCP-ritvik · 449:17969",
+  "whenToUse": "Show a loop that compounds: four steps that feed each other around one central engine (e.g. deploy → learn → distil → reuse).",
+  "notFor": "Linear processes (use a timeline) or more than four steps.",
+  "keywords": [
+    "cycle",
+    "loop",
+    "flywheel",
+    "process",
+    "compounding",
+    "learn",
+    "reuse",
+    "engine",
+    "context"
+  ],
+  "dataShape": {
+    "core": "{ title (\\n ok), sub }",
+    "steps": "four, clockwise from top right: { label, icon, title, body? }"
+  },
+  "sample": {
+    "core": {
+      "title": "Bruce\nNeuron",
+      "sub": "Context engine"
+    },
+    "steps": [
+      {
+        "label": "Deploy",
+        "icon": "rocket",
+        "title": "We go live at a new plant"
+      },
+      {
+        "label": "Learn",
+        "icon": "eye",
+        "title": "Bruce Neuron captures how it runs"
+      },
+      {
+        "label": "Distil",
+        "icon": "layers",
+        "title": "We turn it into reusable recipes",
+        "body": "Archetypes, fault catalogues, protocol maps"
+      },
+      {
+        "label": "Reuse",
+        "icon": "repeat",
+        "title": "The next plant starts further ahead",
+        "body": "Faster and cheaper, every time"
+      }
+    ]
+  },
+  "typography": {
+    "coreTitle": "heading-xlarge-semibold",
+    "coreSub": "heading-small-semibold",
+    "step": "heading-small-semibold",
+    "title": "heading-large-semibold",
+    "body": "heading-small-regular"
+  },
+  "style": {
+    "ring": "brand-200",
+    "ringWidth": 3,
+    "ringDash": "10 10",
+    "halo": "brand-50",
+    "core": "bg-brand",
+    "coreText": "text-on-dark-normal",
+    "coreSub": "text-on-dark-subtle",
+    "tracking": 0.12,
+    "arrowFill": "bg-white",
+    "arrowStroke": "brand",
+    "strokeWidth": "border-width-thicker",
+    "iconStroke": 2,
+    "card": "bg-grey",
+    "border": "border-light",
+    "radius": "radius-large",
+    "pad": "space-8",
+    "gap": "space-6",
+    "bodyGap": "space-3",
+    "labelGap": "space-5",
+    "tile": "bg-dark",
+    "tileRadius": "radius-large",
+    "tileIcon": "text-on-dark-normal",
+    "step": "brand",
+    "title": "text-neutral-normal",
+    "body": "text-neutral-subtle"
+  },
+  "layout": {
+    "width": 1030,
+    "height": 611,
+    "ring": {
+      "cx": 515,
+      "cy": 306,
+      "r": 262
+    },
+    "haloR": 150,
+    "coreR": 118,
+    "arrowR": 20,
+    "arrowIcon": 20,
+    "iconTile": 40,
+    "icon": 22,
+    "arrows": [
+      [
+        515,
+        44,
+        "arrow-right"
+      ],
+      [
+        777,
+        306,
+        "arrow-down"
+      ],
+      [
+        515,
+        568,
+        "arrow-left"
+      ],
+      [
+        253,
+        306,
+        "arrow-up"
+      ]
+    ],
+    "cards": [
+      {
+        "x": 665,
+        "y": 21,
+        "w": 336
+      },
+      {
+        "x": 665,
+        "y": 590,
+        "w": 336,
+        "anchor": "bottom"
+      },
+      {
+        "x": 0,
+        "y": 611,
+        "w": 336,
+        "anchor": "bottom"
+      },
+      {
+        "x": 26,
+        "y": 0,
+        "w": 336
+      }
+    ]
+  },
+  "icons": {
+    "rocket": [
+      [
+        "path",
+        {
+          "d": "M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"
+        }
+      ]
+    ],
+    "eye": [
+      [
+        "path",
+        {
+          "d": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+        }
+      ],
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "3"
+        }
+      ]
+    ],
+    "layers": [
+      [
+        "path",
+        {
+          "d": "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+        }
+      ]
+    ],
+    "repeat": [
+      [
+        "path",
+        {
+          "d": "m17 2 4 4-4 4"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M3 11v-1a4 4 0 0 1 4-4h14"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m7 22-4-4 4-4"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M21 13v1a4 4 0 0 1-4 4H3"
+        }
+      ]
+    ],
+    "arrow-right": [
+      [
+        "path",
+        {
+          "d": "M5 12h14"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m12 5 7 7-7 7"
+        }
+      ]
+    ],
+    "arrow-down": [
+      [
+        "path",
+        {
+          "d": "M12 5v14"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m19 12-7 7-7-7"
+        }
+      ]
+    ],
+    "arrow-left": [
+      [
+        "path",
+        {
+          "d": "m12 19-7-7 7-7"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M19 12H5"
+        }
+      ]
+    ],
+    "arrow-up": [
+      [
+        "path",
+        {
+          "d": "m5 12 7-7 7 7"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M12 19V5"
+        }
+      ]
+    ]
+  },
+  "mapping": {
+    "#9CBAFA dashed ring": "brand-200",
+    "#EAF0FE halo · #1655F2 core": "brand-50 · bg-brand",
+    "white cards · #CBD5E2 1.5": "bg-grey cards · border-light 2px (cards on White are Grey)",
+    "#2F4255 icon tiles": "bg-dark",
+    "Inter Bold 18 step labels": "Heading Small 18 Semibold caps, Brand",
+    "TASA Bold 24 titles · Inter 18 body": "Heading Large 24 · Heading Small 18",
+    "TASA Bold 32 core": "Heading XLarge 32"
+  },
+  "rules": [
+    "Four steps, clockwise from top right; arrows on the ring show the direction.",
+    "The engine sits in the middle in Brand; cards are Grey on White."
+  ]
+}

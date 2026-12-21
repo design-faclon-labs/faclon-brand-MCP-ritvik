@@ -1,0 +1,721 @@
+{
+  "$status": "ready",
+  "$note": "Client logos from Figma (Design-MCP \u00b7 Client logos), grouped by industry. Raster (PNG/JPEG) logos are tagged.",
+  "approval": "Approval for external use not recorded yet",
+  "industries": [
+    {
+      "id": "automobile",
+      "title": "Automobile & ancillary"
+    },
+    {
+      "id": "metals",
+      "title": "Metals"
+    },
+    {
+      "id": "cement",
+      "title": "Cement"
+    },
+    {
+      "id": "pharma",
+      "title": "Pharma"
+    },
+    {
+      "id": "consumer-durables",
+      "title": "Consumer durables"
+    },
+    {
+      "id": "commercial-infra",
+      "title": "Commercial infra"
+    },
+    {
+      "id": "energy",
+      "title": "Energy, oil & gas"
+    },
+    {
+      "id": "chemicals",
+      "title": "Chemicals"
+    },
+    {
+      "id": "plastics",
+      "title": "Plastics"
+    },
+    {
+      "id": "food-fmcg",
+      "title": "Food & FMCG"
+    },
+    {
+      "id": "pulp-paper",
+      "title": "Pulp and paper"
+    },
+    {
+      "id": "textile",
+      "title": "Textile"
+    },
+    {
+      "id": "airports-commercial",
+      "title": "Airports, buildings & commercial"
+    }
+  ],
+  "logos": [
+    {
+      "name": "Toyoda Gosei",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/toyoda-gosei.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Kubota",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/kubota.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Eicher",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/eicher.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Uno Minda",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/uno-minda.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Tata Hitachi",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/tata-hitachi.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Maruti Suzuki",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/maruti-suzuki.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "PPAP",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/ppap.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "VE Commercial Vehicles",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/ve-commercial-vehicles.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Mahindra Rise",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/mahindra-rise.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Bridgestone",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/bridgestone.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "HMEL",
+      "industry": "automobile",
+      "file": "brand/assets/clients/automobile/hmel.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Tata",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/tata.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Vedanta",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/vedanta.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "JSW",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/jsw.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Tata Steel",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/tata-steel.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "JSW Steel",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/jsw-steel.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Jindal Steel",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/jindal-steel.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Hindalco",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/hindalco.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Hindustan Zinc",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/hindustan-zinc.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "CMR",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/cmr.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "CMR Green Technologies",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/cmr-green-technologies.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "BMM Ispat",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/bmm-ispat.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "POSCO",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/posco.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Super Shakti",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/super-shakti.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Welspun World",
+      "industry": "metals",
+      "file": "brand/assets/clients/metals/welspun-world.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "UltraTech Cement",
+      "industry": "cement",
+      "file": "brand/assets/clients/cement/ultratech-cement.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "JSW Cement",
+      "industry": "cement",
+      "file": "brand/assets/clients/cement/jsw-cement.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "JK Lakshmi Cement",
+      "industry": "cement",
+      "file": "brand/assets/clients/cement/jk-lakshmi-cement.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Dalmia Bharat",
+      "industry": "cement",
+      "file": "brand/assets/clients/cement/dalmia-bharat.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Zydus",
+      "industry": "pharma",
+      "file": "brand/assets/clients/pharma/zydus.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Mankind Pharma",
+      "industry": "pharma",
+      "file": "brand/assets/clients/pharma/mankind-pharma.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "KEC",
+      "industry": "pharma",
+      "file": "brand/assets/clients/pharma/kec.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Kingfa",
+      "industry": "pharma",
+      "file": "brand/assets/clients/pharma/kingfa.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "JQY",
+      "industry": "pharma",
+      "file": "brand/assets/clients/pharma/jqy.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Havells",
+      "industry": "consumer-durables",
+      "file": "brand/assets/clients/consumer-durables/havells.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Kansai Nerolac",
+      "industry": "consumer-durables",
+      "file": "brand/assets/clients/consumer-durables/kansai-nerolac.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Supreme",
+      "industry": "consumer-durables",
+      "file": "brand/assets/clients/consumer-durables/supreme.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Aditya Birla Group",
+      "industry": "consumer-durables",
+      "file": "brand/assets/clients/consumer-durables/aditya-birla-group.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Ashirvad",
+      "industry": "consumer-durables",
+      "file": "brand/assets/clients/consumer-durables/ashirvad.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Unidentified emblem",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/unidentified-emblem.svg",
+      "format": "svg",
+      "tag": null,
+      "note": "Name to confirm"
+    },
+    {
+      "name": "Flipkart",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/flipkart.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Adani Ports and Logistics",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/adani-ports-and-logistics.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "DLF",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/dlf.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Chhatrapati Shivaji Maharaj International Airport",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/chhatrapati-shivaji-maharaj-international-airport.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "ICICI Lombard",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/icici-lombard.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "IDEMIA",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/idemia.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "GMR",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/gmr.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Kempegowda International Airport",
+      "industry": "commercial-infra",
+      "file": "brand/assets/clients/commercial-infra/kempegowda-international-airport.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "IndianOil",
+      "industry": "energy",
+      "file": "brand/assets/clients/energy/indianoil.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Cairn",
+      "industry": "energy",
+      "file": "brand/assets/clients/energy/cairn.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Haldia Petrochemicals",
+      "industry": "energy",
+      "file": "brand/assets/clients/energy/haldia-petrochemicals.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "JSW Energy",
+      "industry": "energy",
+      "file": "brand/assets/clients/energy/jsw-energy.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Tata Power",
+      "industry": "energy",
+      "file": "brand/assets/clients/energy/tata-power.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Savita",
+      "industry": "energy",
+      "file": "brand/assets/clients/energy/savita.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "HMEL",
+      "industry": "energy",
+      "file": "brand/assets/clients/energy/hmel.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "BASF",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/basf.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "SRF",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/srf.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Godrej",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/godrej.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "APAR Industries",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/apar-industries.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Apcotex",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/apcotex.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Coromandel",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/coromandel.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "IOL Chemicals",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/iol-chemicals.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Kansai Paint",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/kansai-paint.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Eveready",
+      "industry": "chemicals",
+      "file": "brand/assets/clients/chemicals/eveready.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Supreme",
+      "industry": "plastics",
+      "file": "brand/assets/clients/plastics/supreme.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Ashirvad by Aliaxis",
+      "industry": "plastics",
+      "file": "brand/assets/clients/plastics/ashirvad-by-aliaxis.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Haldia Petrochemicals",
+      "industry": "plastics",
+      "file": "brand/assets/clients/plastics/haldia-petrochemicals.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "APAR Industries",
+      "industry": "plastics",
+      "file": "brand/assets/clients/plastics/apar-industries.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Sood Poly",
+      "industry": "plastics",
+      "file": "brand/assets/clients/plastics/sood-poly.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Hamilton",
+      "industry": "plastics",
+      "file": "brand/assets/clients/plastics/hamilton.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "ITC",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/itc.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Marico",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/marico.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Dabur",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/dabur.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Coca-Cola",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/coca-cola.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Mondelez International",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/mondelez-international.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Bira 91",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/bira-91.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Pernod Ricard",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/pernod-ricard.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Amrit Bottlers",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/amrit-bottlers.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "SLMG Beverages",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/slmg-beverages.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Unidentified logo",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/unidentified-logo.png",
+      "format": "png",
+      "tag": "PNG",
+      "note": "Name to confirm"
+    },
+    {
+      "name": "V-Guard",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/v-guard.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Bunge",
+      "industry": "food-fmcg",
+      "file": "brand/assets/clients/food-fmcg/bunge.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "Aditya Birla Group",
+      "industry": "pulp-paper",
+      "file": "brand/assets/clients/pulp-paper/aditya-birla-group.jpg",
+      "format": "jpeg",
+      "tag": "JPEG"
+    },
+    {
+      "name": "Seshasayee Paper and Boards",
+      "industry": "pulp-paper",
+      "file": "brand/assets/clients/pulp-paper/seshasayee-paper-and-boards.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Polyhose",
+      "industry": "pulp-paper",
+      "file": "brand/assets/clients/pulp-paper/polyhose.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Aditya Birla Group",
+      "industry": "textile",
+      "file": "brand/assets/clients/textile/aditya-birla-group.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "ABY",
+      "industry": "textile",
+      "file": "brand/assets/clients/textile/aby.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Luminous",
+      "industry": "textile",
+      "file": "brand/assets/clients/textile/luminous.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "NCC",
+      "industry": "airports-commercial",
+      "file": "brand/assets/clients/airports-commercial/ncc.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Adani Ports",
+      "industry": "airports-commercial",
+      "file": "brand/assets/clients/airports-commercial/adani-ports.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Bengaluru Airport",
+      "industry": "airports-commercial",
+      "file": "brand/assets/clients/airports-commercial/bengaluru-airport.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "Mumbai Airport",
+      "industry": "airports-commercial",
+      "file": "brand/assets/clients/airports-commercial/mumbai-airport.png",
+      "format": "png",
+      "tag": "PNG"
+    },
+    {
+      "name": "GMR Group",
+      "industry": "airports-commercial",
+      "file": "brand/assets/clients/airports-commercial/gmr-group.svg",
+      "format": "svg",
+      "tag": null
+    },
+    {
+      "name": "DLF",
+      "industry": "airports-commercial",
+      "file": "brand/assets/clients/airports-commercial/dlf.svg",
+      "format": "svg",
+      "tag": null
+    }
+  ]
+}

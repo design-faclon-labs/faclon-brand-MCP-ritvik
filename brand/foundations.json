@@ -1,0 +1,166 @@
+{
+  "$status": "ready",
+  "$note": "Spacing, corner radius, border width and elevation, from the Flask Design System variables (global-tokens). Elevation colours point to the palette.",
+  "source": "Figma \u00b7 Flask Design System \u00b7 global-tokens / _theme-tokens",
+  "spacing": {
+    "unit": "px",
+    "use": "Gaps, padding and margins. Use only these steps.",
+    "steps": [
+      {
+        "token": "space-0",
+        "value": 0
+      },
+      {
+        "token": "space-1",
+        "value": 2
+      },
+      {
+        "token": "space-2",
+        "value": 4
+      },
+      {
+        "token": "space-3",
+        "value": 6
+      },
+      {
+        "token": "space-4",
+        "value": 8
+      },
+      {
+        "token": "space-5",
+        "value": 12
+      },
+      {
+        "token": "space-6",
+        "value": 16
+      },
+      {
+        "token": "space-7",
+        "value": 20
+      },
+      {
+        "token": "space-8",
+        "value": 24
+      },
+      {
+        "token": "space-9",
+        "value": 32
+      },
+      {
+        "token": "space-10",
+        "value": 40
+      },
+      {
+        "token": "space-11",
+        "value": 48
+      },
+      {
+        "token": "space-12",
+        "value": 56
+      }
+    ]
+  },
+  "radius": {
+    "unit": "px",
+    "use": "Corner radius for cards, chips, buttons and images.",
+    "steps": [
+      {
+        "token": "radius-none",
+        "value": 0
+      },
+      {
+        "token": "radius-small",
+        "value": 2
+      },
+      {
+        "token": "radius-medium",
+        "value": 4
+      },
+      {
+        "token": "radius-large",
+        "value": 8
+      },
+      {
+        "token": "radius-2xlarge",
+        "value": 16
+      },
+      {
+        "token": "radius-max",
+        "value": 1000,
+        "note": "Fully rounded (pills, avatars)"
+      }
+    ]
+  },
+  "borderWidth": {
+    "unit": "px",
+    "use": "Stroke width for borders, dividers and outlines.",
+    "steps": [
+      {
+        "token": "border-width-none",
+        "value": 0
+      },
+      {
+        "token": "border-width-thinner",
+        "value": 0.5
+      },
+      {
+        "token": "border-width-thin",
+        "value": 1
+      },
+      {
+        "token": "border-width-thick",
+        "value": 1.5
+      },
+      {
+        "token": "border-width-thicker",
+        "value": 2
+      }
+    ]
+  },
+  "elevation": {
+    "use": "Drop shadows for raised surfaces: low for cards, mid for menus and popovers, high for dialogs.",
+    "color": {
+      "light": {
+        "ref": "neutral-1100",
+        "opacity": 0.06
+      },
+      "dark": {
+        "ref": "neutral-1300",
+        "opacity": 0.4
+      }
+    },
+    "levels": [
+      {
+        "token": "elevation-low-raised",
+        "name": "Low raised",
+        "x": 0,
+        "y": 2,
+        "blur": 16,
+        "spread": 0,
+        "use": "Cards and tiles"
+      },
+      {
+        "token": "elevation-mid-raised",
+        "name": "Mid raised",
+        "x": 0,
+        "y": 8,
+        "blur": 24,
+        "spread": 0,
+        "use": "Menus, popovers, dropdowns"
+      },
+      {
+        "token": "elevation-high-raised",
+        "name": "High raised",
+        "x": 0,
+        "y": 16,
+        "blur": 48,
+        "spread": -4,
+        "use": "Dialogs and modals"
+      }
+    ]
+  },
+  "rules": [
+    "Use only these spacing steps for gaps, padding and margins; do not create in-between values.",
+    "Shadows use the elevation colour for the background: Neutral 1100 at 6% on White and Grey, Neutral 1300 at 40% on Dark."
+  ]
+}

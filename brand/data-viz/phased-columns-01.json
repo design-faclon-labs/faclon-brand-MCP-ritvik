@@ -1,0 +1,175 @@
+{
+  "id": "phased-columns-01",
+  "title": "Phased columns: growth per period, split into two eras",
+  "category": "change-over-time",
+  "type": "phased-columns",
+  "source": "Figma · Deck oct 2026 · 437:2415",
+  "whenToUse": "Show a count per period (quarter, month) that accelerates after a change of strategy or market, with each era named and explained above its bars.",
+  "notFor": "More than two eras, more than ~24 periods, or comparing categories (use a bar chart).",
+  "keywords": [
+    "growth",
+    "per quarter",
+    "deployments",
+    "traction",
+    "acceleration",
+    "before after",
+    "two phases",
+    "era",
+    "mid-market",
+    "enterprise",
+    "columns",
+    "bar over time"
+  ],
+  "dataShape": {
+    "periods": "[{ label, value }] in order",
+    "split": "index of the first period of era 2",
+    "ticks": "[index] periods that show their label",
+    "eras": "[{ eyebrow, headline }] two items",
+    "footnote": "optional caption under the axis"
+  },
+  "sample": {
+    "periods": [
+      {
+        "label": "Q4 ’22",
+        "value": 5
+      },
+      {
+        "label": "Q1 ’23",
+        "value": 6
+      },
+      {
+        "label": "Q2 ’23",
+        "value": 8
+      },
+      {
+        "label": "Q3 ’23",
+        "value": 10
+      },
+      {
+        "label": "Q4 ’23",
+        "value": 12
+      },
+      {
+        "label": "Q1 ’24",
+        "value": 15
+      },
+      {
+        "label": "Q2 ’24",
+        "value": 18
+      },
+      {
+        "label": "Q3 ’24",
+        "value": 22
+      },
+      {
+        "label": "Q4 ’24",
+        "value": 26
+      },
+      {
+        "label": "Q1 ’25",
+        "value": 31
+      },
+      {
+        "label": "Q2 ’25",
+        "value": 38
+      },
+      {
+        "label": "Q3 ’25",
+        "value": 46
+      },
+      {
+        "label": "Q4 ’25",
+        "value": 55
+      },
+      {
+        "label": "Q1 ’26",
+        "value": 66
+      },
+      {
+        "label": "Q2 ’26",
+        "value": 79
+      },
+      {
+        "label": "Q3 ’26",
+        "value": 95
+      }
+    ],
+    "split": 10,
+    "ticks": [
+      0,
+      4,
+      8,
+      12,
+      15
+    ],
+    "eras": [
+      {
+        "eyebrow": "First 2.5 years · Mid-market",
+        "headline": "Any customer, any use case,\nat Indian prices"
+      },
+      {
+        "eyebrow": "Last 18 months · Enterprise",
+        "headline": "Forbes 2000 groups,\nplant after plant"
+      }
+    ],
+    "footnote": "Deployments per quarter · sample values"
+  },
+  "typography": {
+    "eyebrow": "body-large-bold",
+    "headline": "heading-large-medium",
+    "value": "body-large-semibold",
+    "tick": "body-large-medium",
+    "footnote": "body-large-bold"
+  },
+  "colors": {
+    "panelBefore": "neutral-50",
+    "panelAfter": "brand-50",
+    "barBefore": "neutral-400",
+    "barAfter": "brand",
+    "textBefore": "neutral-700",
+    "textAfter": "brand",
+    "headline": "neutral-1300",
+    "tick": "neutral-700",
+    "axis": "neutral-1300"
+  },
+  "layout": {
+    "width": 1290,
+    "height": 677,
+    "plotLeft": 10,
+    "plotRight": 1290,
+    "panelTop": 10,
+    "baseline": 580,
+    "barWidth": 50,
+    "barRadius": "radius-small",
+    "panelRadius": "radius-large",
+    "axisWidth": "border-width-thicker",
+    "tracking": 0.12,
+    "textInset": "space-8",
+    "eyebrowTop": "space-8",
+    "eyebrowToHeadline": "space-4",
+    "valueGap": "space-4",
+    "tickGap": "space-5",
+    "footnoteGap": "space-8",
+    "plotTopFromHeadline": "space-9"
+  },
+  "mapping": {
+    "#F3F5F9 era 1 panel": "neutral-50",
+    "#EAF0FF era 2 panel": "brand-50",
+    "#A9B8D6 era 1 bars": "neutral-400",
+    "#1655F2": "brand-500 (exact)",
+    "#64758D labels": "neutral-700",
+    "#192839 headline · axis": "neutral-1300",
+    "Inter Bold 18/17 caps": "Body Large 16 Bold, tracking 0.12em",
+    "Inter Medium 24": "Heading Large 24 Medium (TASA)",
+    "Inter 18 values · ticks": "Body Large 16 Semibold / Medium",
+    "2px axis": "border-width-thicker",
+    "inset 24px": "space-8 (24)",
+    "values": "sample numbers (the deck's quarterly counts are not stored)"
+  },
+  "rules": [
+    "Two eras only: era 1 bars in Neutral 400 on Neutral 50, era 2 bars in Brand on Brand 50.",
+    "Every bar gets its value on top, in the era's text colour; show only a few period labels.",
+    "Name each era above its bars: caps eyebrow in the era colour, then a two-line headline.",
+    "One baseline, no gridlines, no Y axis."
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "$status": "in-progress",
+  "$note": "Chart rules plus a library of reference charts. Reference images show layout and structure only; every colour is converted to the Faclon palette through the roles below.",
+  "principles": {
+    "colorRoles": [
+      {
+        "role": "hero",
+        "label": "Hero",
+        "ref": "accent",
+        "use": "The one series the story is about."
+      },
+      {
+        "role": "focus",
+        "label": "Focus",
+        "ref": "brand",
+        "use": "A second series worth attention, and the headline result number."
+      },
+      {
+        "role": "context-strong",
+        "label": "Context",
+        "ref": "neutral-600",
+        "use": "Supporting series."
+      },
+      {
+        "role": "context",
+        "label": "Background",
+        "ref": "neutral-300",
+        "use": "Series that only give scale or context."
+      }
+    ],
+    "bandOpacity": {
+      "hero": 0.28,
+      "focus": 0.15,
+      "context-strong": 0.3,
+      "context": 0.3
+    },
+    "text": {
+      "ink": "neutral-1300",
+      "muted": "neutral-700",
+      "strong": "neutral-700"
+    },
+    "axis": "neutral-200",
+    "chip": {
+      "background": "neutral-100",
+      "border": "neutral-200",
+      "text": "neutral-900"
+    },
+    "background": "neutral-0",
+    "rules": [
+      "Use only Faclon palette colours, assigned by role. Reference images show layout, never colours.",
+      "Colour shows importance, not category: one Hero series (Accent), at most one Focus series (Brand), everything else in Neutrals.",
+      "Put the headline numbers on the chart: the result in Brand, the starting point in a dark Neutral.",
+      "No gridlines. One thin baseline. Label series directly or with a legend in the same order as the stack.",
+      "Text that labels the Hero (Accent) series uses Accent 700, not the Green status family."
+    ]
+  },
+  "categories": [
+    {
+      "id": "comparison",
+      "title": "Comparison",
+      "question": "How do these items compare?",
+      "types": [
+        "bar",
+        "grouped-bar",
+        "milestone-bars"
+      ]
+    },
+    {
+      "id": "change-over-time",
+      "title": "Change over time",
+      "question": "How did it change over time?",
+      "types": [
+        "line",
+        "area",
+        "slope",
+        "crossover",
+        "phased-columns"
+      ]
+    },
+    {
+      "id": "part-to-whole",
+      "title": "Part of a whole",
+      "question": "What is it made of?",
+      "types": [
+        "stacked-bar",
+        "pie",
+        "donut",
+        "treemap",
+        "market-size"
+      ]
+    },
+    {
+      "id": "growth-flow",
+      "title": "Growth & flow",
+      "question": "How did it grow, and what drove it?",
+      "types": [
+        "growth-flow",
+        "waterfall",
+        "sankey"
+      ]
+    },
+    {
+      "id": "ranking",
+      "title": "Ranking",
+      "question": "Which is biggest or best?",
+      "types": [
+        "sorted-bar",
+        "lollipop"
+      ]
+    },
+    {
+      "id": "distribution",
+      "title": "Distribution & relationship",
+      "question": "How are values spread or related?",
+      "types": [
+        "histogram",
+        "scatter"
+      ]
+    },
+    {
+      "id": "key-numbers",
+      "title": "Key numbers",
+      "question": "What are the headline figures?",
+      "types": [
+        "stat",
+        "scorecard",
+        "table"
+      ]
+    }
+  ],
+  "references": [
+    "growth-flow-01",
+    "market-size-01",
+    "crossover-01",
+    "phased-columns-01",
+    "milestone-bars-01",
+    "bracket-columns-01",
+    "line-area-01",
+    "chasm-01"
+  ]
+}

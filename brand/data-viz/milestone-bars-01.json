@@ -1,0 +1,131 @@
+{
+  "id": "milestone-bars-01",
+  "title": "Milestone bars: expected vs plan, ending on a hero target",
+  "category": "comparison",
+  "type": "milestone-bars",
+  "source": "Figma · Deck oct 2026 · 436:13732",
+  "whenToUse": "Show a few milestones (years, stages) where the first is expected or done, the middle ones are plan, and the last is the headline target; optional multiplier chip between two bars.",
+  "notFor": "Long series, exact comparisons between many categories, or values without a clear target.",
+  "keywords": [
+    "target",
+    "plan",
+    "forecast",
+    "milestones",
+    "run-rate",
+    "fiscal year",
+    "goal",
+    "expected vs plan",
+    "ambition",
+    "multiplier",
+    "growth target"
+  ],
+  "dataShape": {
+    "title": "caps caption top-left",
+    "legend": "{ expected, plan } labels",
+    "bars": "[{ label, value: number for height, display: text above bar, status: 'expected' | 'plan' | 'hero' }]",
+    "chip": "optional { bar: index, text } shown above that bar's value"
+  },
+  "sample": {
+    "title": "Revenue run-rate at fiscal year end",
+    "legend": {
+      "expected": "Expected",
+      "plan": "Plan"
+    },
+    "bars": [
+      {
+        "label": "FY1",
+        "value": 10,
+        "display": "~$XM",
+        "status": "expected"
+      },
+      {
+        "label": "FY2",
+        "value": 30,
+        "display": "$XX–XXM",
+        "status": "plan"
+      },
+      {
+        "label": "FY3",
+        "value": 58,
+        "display": "$XX–XXM",
+        "status": "plan"
+      },
+      {
+        "label": "FY4",
+        "value": 100,
+        "display": "$XXXM+",
+        "status": "hero"
+      }
+    ],
+    "chip": {
+      "bar": 1,
+      "text": "Nx"
+    }
+  },
+  "typography": {
+    "title": "body-large-bold",
+    "legend": "body-large-regular",
+    "heroValue": "display-small-semibold",
+    "value": "heading-xlarge-semibold",
+    "chip": "body-large-bold",
+    "label": "heading-medium-semibold"
+  },
+  "colors": {
+    "expected": "accent-700",
+    "planFill": "accent-100",
+    "planStroke": "accent-700",
+    "hero": "brand",
+    "expectedText": "accent-700",
+    "planText": "neutral-1300",
+    "heroText": "brand",
+    "chip": "accent",
+    "chipText": "neutral-1300",
+    "title": "neutral-700",
+    "legend": "neutral-700",
+    "label": "neutral-1300",
+    "axis": "neutral-1300"
+  },
+  "layout": {
+    "width": 1008,
+    "height": 686,
+    "plotTop": 36,
+    "baseline": 644,
+    "barWidth": 157,
+    "barRadius": "radius-medium",
+    "planDash": "6 4",
+    "planStrokeWidth": "border-width-thicker",
+    "axisWidth": "border-width-thicker",
+    "tracking": 0.12,
+    "legendSwatch": 18,
+    "legendSwatchRadius": "radius-small",
+    "legendGap": "space-4",
+    "legendItemGap": "space-8",
+    "valueGap": "space-5",
+    "chipGap": "space-5",
+    "chipPadX": "space-4",
+    "chipPadY": "space-2",
+    "chipRadius": "radius-medium",
+    "labelGap": "space-5",
+    "maxBarHeight": 440
+  },
+  "mapping": {
+    "#00A251 expected bar · text": "accent-700",
+    "#DAF5E8 plan fill": "accent-100",
+    "#00A251 dashed plan border": "accent-700, border-width-thicker, dash 6 4",
+    "#1655F2 hero": "brand-500 (exact)",
+    "#68DD68 chip": "accent-500 (exact)",
+    "#192839": "neutral-1300",
+    "#64758D": "neutral-700",
+    "TASA ExtraBold 44 hero value": "Display Small 48 Semibold (TASA has no Bold/ExtraBold)",
+    "TASA Bold 30 values": "Heading XLarge 32 Semibold",
+    "Inter Bold 22 labels": "Heading Medium 20 Semibold",
+    "Inter Bold 18 caption · chip": "Body Large 16 Bold",
+    "values": "placeholders $XM / $XX–XXM / $XXXM+ (the deck's revenue plan is confidential and not stored)"
+  },
+  "rules": [
+    "First bar is expected (solid Accent 700), middle bars are plan (Accent 100 fill, dashed Accent 700 border), the last is the hero target in Brand with the largest value.",
+    "Value above every bar; the hero value one size up in Brand, and its label in Brand too.",
+    "Optional multiplier chip in Accent above the step it describes.",
+    "Legend top-right explains solid vs dashed; one baseline, no Y axis."
+  ]
+}

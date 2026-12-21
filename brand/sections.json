@@ -1,0 +1,345 @@
+[
+  {
+    "id": "introduction",
+    "title": "Introduction",
+    "kind": "page",
+    "status": "ready",
+    "summary": "Logos, colors, type, textures and rules for writing about and designing for the brand. Copy any value or download any file.",
+    "subsections": []
+  },
+  {
+    "id": "messaging",
+    "title": "Messaging",
+    "status": "pending",
+    "summary": "How the brand sounds: voice, tone, naming and approved boilerplate.",
+    "subsections": [
+      [
+        "voice",
+        "Voice"
+      ],
+      [
+        "tone",
+        "Tone"
+      ],
+      [
+        "naming",
+        "Naming"
+      ],
+      [
+        "boilerplate",
+        "Boilerplate"
+      ]
+    ]
+  },
+  {
+    "id": "logo",
+    "title": "Logo",
+    "status": "in-progress",
+    "summary": "Logo, mark, icon, construction and favicon.",
+    "subsections": [
+      [
+        "logo",
+        "Logo"
+      ],
+      [
+        "mark",
+        "Mark"
+      ],
+      [
+        "cobrand",
+        "Co-branding"
+      ],
+      [
+        "icon",
+        "Icon"
+      ],
+      [
+        "construction",
+        "Construction"
+      ],
+      [
+        "favicon",
+        "Favicon"
+      ]
+    ]
+  },
+  {
+    "id": "clients",
+    "title": "Client & Partner Logos",
+    "status": "ready",
+    "summary": "Client logos by industry, and partner logos for co-branding. Use them as provided.",
+    "subsections": [
+      [
+        "library",
+        "Client logos"
+      ],
+      [
+        "partners",
+        "Partner logos"
+      ],
+      [
+        "usage",
+        "Usage"
+      ]
+    ]
+  },
+  {
+    "id": "color",
+    "title": "Color",
+    "status": "in-progress",
+    "summary": "Global color ramps: brand, accent, status colors and neutrals.",
+    "subsections": [
+      [
+        "palette",
+        "Palette"
+      ],
+      [
+        "values",
+        "Color values"
+      ],
+      [
+        "background-colors",
+        "Background colours"
+      ],
+      [
+        "text-colors",
+        "Text colours"
+      ],
+      [
+        "border-colors",
+        "Border colours"
+      ],
+      [
+        "brand",
+        "Brand"
+      ],
+      [
+        "accent",
+        "Accent"
+      ],
+      [
+        "green",
+        "Green"
+      ],
+      [
+        "red",
+        "Red"
+      ],
+      [
+        "orange",
+        "Orange"
+      ],
+      [
+        "neutral",
+        "Neutrals"
+      ],
+      [
+        "usage",
+        "Usage"
+      ]
+    ]
+  },
+  {
+    "id": "typography",
+    "title": "Typography",
+    "status": "in-progress",
+    "summary": "Typefaces, type scale, variants and usage in every format.",
+    "subsections": [
+      [
+        "typefaces",
+        "Typefaces"
+      ],
+      [
+        "scale",
+        "Type scale"
+      ],
+      [
+        "formats",
+        "By format"
+      ],
+      [
+        "rules",
+        "Rules"
+      ]
+    ]
+  },
+  {
+    "id": "foundations",
+    "title": "Spacing & Elevation",
+    "status": "ready",
+    "summary": "Spacing scale, corner radius, border width and elevation (shadows).",
+    "subsections": [
+      [
+        "spacing",
+        "Spacing"
+      ],
+      [
+        "radius",
+        "Corner radius"
+      ],
+      [
+        "border-width",
+        "Border width"
+      ],
+      [
+        "elevation",
+        "Elevation"
+      ]
+    ]
+  },
+  {
+    "id": "textures",
+    "title": "Textures & Gradients",
+    "status": "pending",
+    "summary": "Brand textures, gradients and patterns, and where each may be used.",
+    "subsections": [
+      [
+        "textures",
+        "Textures"
+      ],
+      [
+        "gradients",
+        "Gradients"
+      ],
+      [
+        "patterns",
+        "Patterns"
+      ]
+    ]
+  },
+  {
+    "id": "iconography",
+    "title": "Iconography",
+    "status": "in-progress",
+    "summary": "Every icon comes from the Lucide library.",
+    "subsections": [
+      [
+        "library",
+        "Icon library"
+      ],
+      [
+        "usage",
+        "Usage"
+      ]
+    ]
+  },
+  {
+    "id": "illustration",
+    "title": "Illustration",
+    "status": "in-progress",
+    "summary": "Brand illustrations, starting with the Faclon product stack.",
+    "subsections": [
+      [
+        "library",
+        "Library"
+      ],
+      [
+        "usage",
+        "Usage"
+      ]
+    ]
+  },
+  {
+    "id": "data-viz",
+    "title": "Data Visualization",
+    "status": "in-progress",
+    "summary": "Chart rules and a library of reference charts that people and AI tools can reuse.",
+    "subsections": [
+      [
+        "principles",
+        "Principles"
+      ],
+      [
+        "gallery",
+        "Reference library"
+      ]
+    ]
+  },
+  {
+    "id": "infographics",
+    "title": "Infographics",
+    "status": "in-progress",
+    "summary": "Story graphics built from Faclon tokens: roadmaps, phases and partner grids.",
+    "subsections": [
+      [
+        "library",
+        "Library"
+      ],
+      [
+        "rules",
+        "Rules"
+      ]
+    ]
+  },
+  {
+    "id": "imagery",
+    "title": "Imagery",
+    "status": "pending",
+    "summary": "Photography direction, treatment and library.",
+    "subsections": [
+      [
+        "people",
+        "People"
+      ],
+      [
+        "direction",
+        "Direction"
+      ],
+      [
+        "treatment",
+        "Treatment"
+      ]
+    ]
+  },
+  {
+    "id": "layouts",
+    "title": "Layouts",
+    "status": "in-progress",
+    "summary": "General layout rules, plus ready-made templates for decks and A4 documents.",
+    "subsections": [
+      [
+        "general",
+        "General rules"
+      ],
+      [
+        "deck",
+        "Deck",
+        "page"
+      ],
+      [
+        "document",
+        "A4 documents",
+        "page"
+      ]
+    ]
+  },
+  {
+    "id": "ai-guidelines",
+    "title": "AI Guidelines",
+    "kind": "page",
+    "status": "ready",
+    "summary": "Connect the brand MCP so any AI tool designs on-brand, and the rules agents follow.",
+    "subsections": [
+      [
+        "connect",
+        "Connect"
+      ],
+      [
+        "tools",
+        "Tools"
+      ],
+      [
+        "rules",
+        "Rules for agents"
+      ]
+    ]
+  },
+  {
+    "id": "exports",
+    "title": "Exports",
+    "kind": "page",
+    "status": "ready",
+    "summary": "Design tokens and brand files, ready to download.",
+    "subsections": []
+  }
+]

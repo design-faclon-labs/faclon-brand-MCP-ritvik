@@ -1,0 +1,9 @@
+node_modules
+apps/site/dist
+packages/mcp/dist
+.claude
+*.log
+creatives
+apps/site/tsconfig.tsbuildinfo
+# original reference image still shows company plan figures — keep it local only
+brand/assets/data-viz/market-size-01.webp

@@ -1,0 +1,117 @@
+{
+  "id": "growth-flow-01",
+  "title": "Growth flow: two stacked bars joined by bands",
+  "category": "growth-flow",
+  "type": "growth-flow",
+  "image": "/brand-assets/data-viz/growth-flow-01.png",
+  "whenToUse": "Show how a total grows between two points in time and which segments drive that growth, including how the mix shifts.",
+  "notFor": "More than two time points (use a line or stacked area chart) or more than five segments.",
+  "keywords": [
+    "growth",
+    "market size",
+    "forecast",
+    "cagr",
+    "segments",
+    "mix shift",
+    "from to",
+    "before after",
+    "tam"
+  ],
+  "dataShape": {
+    "from": {
+      "label": "string, e.g. 2024",
+      "year": "number, for growth per year"
+    },
+    "to": {
+      "label": "string, e.g. 2030",
+      "year": "number",
+      "tag": "optional chip text, e.g. Forecast"
+    },
+    "unit": {
+      "prefix": "e.g. $",
+      "suffix": "e.g. B",
+      "decimals": "number"
+    },
+    "shareLabel": "text after share change, e.g. of spend",
+    "segments": "top-to-bottom list: { name, from, to, role: hero | focus | context-strong | context, note? }"
+  },
+  "sample": {
+    "from": {
+      "label": "2024",
+      "year": 2024
+    },
+    "to": {
+      "label": "2030",
+      "year": 2030,
+      "tag": "Forecast"
+    },
+    "unit": {
+      "prefix": "$",
+      "suffix": "B",
+      "decimals": 1
+    },
+    "shareLabel": "of spend",
+    "segments": [
+      {
+        "name": "Run & adoption subscriptions \u00b7 the activated segment",
+        "from": 0.6,
+        "to": 42.0,
+        "role": "hero",
+        "note": "from near zero"
+      },
+      {
+        "name": "Software platforms & applications",
+        "from": 9.6,
+        "to": 30.0,
+        "role": "focus"
+      },
+      {
+        "name": "Consulting & system integration",
+        "from": 17.4,
+        "to": 33.9,
+        "role": "context-strong"
+      },
+      {
+        "name": "Devices, automation & infrastructure",
+        "from": 16.0,
+        "to": 48.0,
+        "role": "context"
+      }
+    ]
+  },
+  "typography": {
+    "totalTo": "display-small-semibold",
+    "totalFrom": "heading-2xlarge-semibold",
+    "growthNote": "body-large-semibold",
+    "yearFrom": "heading-large-regular",
+    "yearTo": "heading-large-semibold",
+    "chip": "body-xsmall-semibold",
+    "legendName": "body-medium-semibold",
+    "legendDetail": "body-small-regular"
+  },
+  "layout": {
+    "width": 1000,
+    "height": 580,
+    "baseline": 495,
+    "plotTop": 97,
+    "barWidth": 110,
+    "barFromX": 63,
+    "barToX": 425,
+    "segmentGap": "space-2",
+    "radius": "radius-medium",
+    "legendX": 565,
+    "legendTextWidth": 320,
+    "axisFrom": 25,
+    "axisTo": 970,
+    "axisWidth": "border-width-thick",
+    "chipRadius": "radius-medium"
+  },
+  "rules": [
+    "Stack segments with the Hero on top and context at the bottom; the legend follows the same order.",
+    "Join each segment's two bars with a band in the same colour at low opacity, drawn behind the bars.",
+    "Result total above the right bar in Brand; starting total above the left bar in a dark Neutral.",
+    "Place the overall growth rate (about N% a year) above the bands, halfway between the bars.",
+    "Legend: colour square, segment name, then one detail line: start \u2192 end \u00b7 growth a year \u00b7 share start \u2192 share end.",
+    "Mark projected values with a chip next to the year (e.g. FORECAST)."
+  ]
+}

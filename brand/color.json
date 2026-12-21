@@ -1,0 +1,435 @@
+{
+  "$status": "in-progress",
+  "$note": "Global colors (from Apple Flask Design System). Base = default color of each ramp. Usage and proportion rules still to come.",
+  "$refNote": "palette and values hold references, not copies. 'brand' = the Brand family's base step; 'neutral-100' = one step. HEX, RGB and CMYK are calculated from the ramps.",
+  "$cmykNote": "CMYK values are a direct mathematical conversion from RGB, not a print-profile conversion. Confirm with the printer for exact matches.",
+  "$usageNote": "Usage colours say which colour to use for text, backgrounds and borders on light (White, Grey) and dark layouts. Each points to a palette step.",
+  "palette": [
+    {
+      "name": "Cobalt Pulse",
+      "ref": "brand"
+    },
+    {
+      "name": "Neon Fern",
+      "ref": "accent"
+    },
+    {
+      "name": "Cloud Mist",
+      "ref": "neutral-100"
+    },
+    {
+      "name": "Midnight Ink",
+      "ref": "neutral-1300"
+    }
+  ],
+  "values": [
+    {
+      "name": "Cobalt Pulse",
+      "ref": "brand"
+    },
+    {
+      "name": "Neon Fern",
+      "ref": "accent"
+    },
+    {
+      "name": "Deep Forest",
+      "ref": "green"
+    },
+    {
+      "name": "Ember Red",
+      "ref": "red"
+    },
+    {
+      "name": "Solar Amber",
+      "ref": "orange"
+    },
+    {
+      "name": "Pure White",
+      "ref": "neutral-0"
+    },
+    {
+      "name": "Cloud Mist",
+      "ref": "neutral-100"
+    },
+    {
+      "name": "Midnight Ink",
+      "ref": "neutral-1300"
+    }
+  ],
+  "usage": {
+    "text": {
+      "summary": "Each colour family has three text colours: Normal for most text, Subtle for supporting text and Muted for small details. One set for White and Grey, one for Dark (also used for text on Brand).",
+      "light": [
+        {
+          "token": "text-neutral-normal",
+          "ref": "neutral-1300",
+          "family": "neutral",
+          "level": "normal",
+          "name": "Normal",
+          "use": "Titles, headings and body text."
+        },
+        {
+          "token": "text-neutral-subtle",
+          "ref": "neutral-700",
+          "family": "neutral",
+          "level": "subtle",
+          "name": "Subtle",
+          "use": "Supporting text: labels, captions, descriptions and stat labels."
+        },
+        {
+          "token": "text-neutral-muted",
+          "ref": "neutral-500",
+          "family": "neutral",
+          "level": "muted",
+          "name": "Muted",
+          "use": "Small details: credentials, footnotes and metadata."
+        }
+      ],
+      "dark": [
+        {
+          "token": "text-on-dark-normal",
+          "ref": "neutral-0",
+          "family": "neutral",
+          "level": "normal",
+          "name": "Normal",
+          "use": "Titles, headings and body text on Dark and Brand."
+        },
+        {
+          "token": "text-on-dark-subtle",
+          "ref": "neutral-300",
+          "family": "neutral",
+          "level": "subtle",
+          "name": "Subtle",
+          "use": "Supporting text on Dark: labels, captions, descriptions and stat labels."
+        },
+        {
+          "token": "text-on-dark-muted",
+          "ref": "neutral-500",
+          "family": "neutral",
+          "level": "muted",
+          "name": "Muted",
+          "use": "Small details on Dark: credentials, footnotes and metadata."
+        }
+      ],
+      "families": [
+        "neutral",
+        "brand",
+        "accent",
+        "green",
+        "red",
+        "orange"
+      ]
+    },
+    "background": {
+      "summary": "The four backgrounds every slide and page is built on.",
+      "items": [
+        {
+          "token": "bg-white",
+          "ref": "neutral-0",
+          "name": "White",
+          "use": "White slides and pages; cards on Grey."
+        },
+        {
+          "token": "bg-grey",
+          "ref": "neutral-100",
+          "name": "Grey",
+          "use": "Grey slides and pages; quiet panels on White."
+        },
+        {
+          "token": "bg-dark",
+          "ref": "neutral-1300",
+          "name": "Dark",
+          "use": "Dark slides and pages, covers."
+        },
+        {
+          "token": "bg-brand",
+          "ref": "brand",
+          "name": "Brand",
+          "use": "Chips, buttons and labels that must stand out."
+        }
+      ]
+    },
+    "border": {
+      "summary": "One border colour per background: for card outlines, stat boxes, logo panels, table lines and dividers.",
+      "light": [
+        {
+          "token": "border-light",
+          "ref": "neutral-200",
+          "name": "Border",
+          "use": "Cards, stat boxes, logo panels, table lines and dividers on White and Grey."
+        }
+      ],
+      "dark": [
+        {
+          "token": "border-dark",
+          "ref": "neutral-1000",
+          "name": "Border",
+          "use": "Cards, table lines and dividers on Dark."
+        }
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "brand",
+      "title": "Brand",
+      "base": "500",
+      "ramp": {
+        "50": "#F5F9FE",
+        "100": "#D5E3FF",
+        "200": "#A6C4FF",
+        "300": "#72A3FF",
+        "400": "#407DFF",
+        "500": "#1655F2",
+        "600": "#1147CE",
+        "700": "#0D3AAB",
+        "800": "#082D89",
+        "900": "#052161",
+        "1000": "#021031"
+      },
+      "alpha": {
+        "a50": {
+          "of": "#1655F2",
+          "opacity": 0.08
+        },
+        "a100": {
+          "of": "#1655F2",
+          "opacity": 0.24
+        },
+        "a150": {
+          "of": "#1655F2",
+          "opacity": 0.32
+        },
+        "a200": {
+          "of": "#1655F2",
+          "opacity": 0.4
+        },
+        "a400": {
+          "of": "#1655F2",
+          "opacity": 0.64
+        }
+      }
+    },
+    {
+      "id": "accent",
+      "title": "Accent",
+      "base": "500",
+      "ramp": {
+        "50": "#FAFEF9",
+        "100": "#E7FAE6",
+        "200": "#CBF4C8",
+        "300": "#AEEDA6",
+        "400": "#88E683",
+        "500": "#68DD68",
+        "600": "#52B752",
+        "700": "#3E923E",
+        "800": "#2B6F2B",
+        "900": "#1A4918",
+        "1000": "#051A03"
+      },
+      "alpha": {
+        "a50": {
+          "of": "#68DD68",
+          "opacity": 0.08
+        },
+        "a100": {
+          "of": "#68DD68",
+          "opacity": 0.24
+        },
+        "a150": {
+          "of": "#68DD68",
+          "opacity": 0.32
+        },
+        "a200": {
+          "of": "#68DD68",
+          "opacity": 0.4
+        },
+        "a400": {
+          "of": "#68DD68",
+          "opacity": 0.64
+        }
+      }
+    },
+    {
+      "id": "green",
+      "title": "Green",
+      "base": "700",
+      "ramp": {
+        "50": "#F0FDF4",
+        "100": "#DCFCE7",
+        "200": "#BBF7D0",
+        "300": "#86EFAC",
+        "400": "#4ADE80",
+        "500": "#22C55E",
+        "600": "#16A34A",
+        "700": "#15803D",
+        "800": "#166534",
+        "900": "#14532D",
+        "1000": "#052E16"
+      },
+      "alpha": {
+        "a50": {
+          "of": "#15803D",
+          "opacity": 0.08
+        },
+        "a100": {
+          "of": "#15803D",
+          "opacity": 0.24
+        },
+        "a150": {
+          "of": "#15803D",
+          "opacity": 0.32
+        },
+        "a200": {
+          "of": "#15803D",
+          "opacity": 0.4
+        },
+        "a400": {
+          "of": "#15803D",
+          "opacity": 0.64
+        },
+        "a500": {
+          "of": "#15803D",
+          "opacity": 0.72
+        },
+        "a600": {
+          "of": "#15803D",
+          "opacity": 0.8
+        },
+        "a700": {
+          "of": "#15803D",
+          "opacity": 0.88
+        }
+      }
+    },
+    {
+      "id": "red",
+      "title": "Red",
+      "base": "600",
+      "ramp": {
+        "50": "#FEF2F2",
+        "100": "#FEE2E2",
+        "200": "#FECACA",
+        "300": "#FCA5A5",
+        "400": "#F87171",
+        "500": "#EF4444",
+        "600": "#DC2626",
+        "700": "#B91C1C",
+        "800": "#991B1B",
+        "900": "#7F1D1D",
+        "1000": "#450A0A"
+      },
+      "alpha": {
+        "a50": {
+          "of": "#DC2626",
+          "opacity": 0.08
+        },
+        "a100": {
+          "of": "#DC2626",
+          "opacity": 0.24
+        },
+        "a150": {
+          "of": "#DC2626",
+          "opacity": 0.32
+        },
+        "a200": {
+          "of": "#DC2626",
+          "opacity": 0.4
+        },
+        "a400": {
+          "of": "#DC2626",
+          "opacity": 0.64
+        },
+        "a500": {
+          "of": "#DC2626",
+          "opacity": 0.72
+        },
+        "a600": {
+          "of": "#DC2626",
+          "opacity": 0.8
+        },
+        "a700": {
+          "of": "#DC2626",
+          "opacity": 0.88
+        }
+      }
+    },
+    {
+      "id": "orange",
+      "title": "Orange",
+      "base": "500",
+      "ramp": {
+        "50": "#FFFBEB",
+        "100": "#FEF3C7",
+        "200": "#FDE68A",
+        "300": "#FCD34D",
+        "400": "#FBBF24",
+        "500": "#F59E0B",
+        "600": "#D97706",
+        "700": "#B45309",
+        "800": "#92400E",
+        "900": "#78350F",
+        "1000": "#451A03"
+      },
+      "alpha": {
+        "a50": {
+          "of": "#F59E0B",
+          "opacity": 0.08
+        },
+        "a100": {
+          "of": "#F59E0B",
+          "opacity": 0.24
+        },
+        "a150": {
+          "of": "#F59E0B",
+          "opacity": 0.32
+        },
+        "a200": {
+          "of": "#F59E0B",
+          "opacity": 0.4
+        },
+        "a400": {
+          "of": "#F59E0B",
+          "opacity": 0.64
+        },
+        "a500": {
+          "of": "#F59E0B",
+          "opacity": 0.72
+        },
+        "a600": {
+          "of": "#F59E0B",
+          "opacity": 0.8
+        },
+        "a700": {
+          "of": "#F59E0B",
+          "opacity": 0.88
+        }
+      }
+    },
+    {
+      "id": "neutral",
+      "title": "Neutrals",
+      "ramp": {
+        "0": "#FFFFFF",
+        "50": "#F7F7F7",
+        "100": "#EEF0F1",
+        "200": "#DEE1E3",
+        "300": "#C8CDD0",
+        "400": "#AFB6BB",
+        "500": "#96A0A6",
+        "600": "#7B878E",
+        "700": "#616D75",
+        "800": "#4F585F",
+        "900": "#434B51",
+        "1000": "#373E43",
+        "1100": "#292F32",
+        "1200": "#191D1F",
+        "1300": "#050505"
+      }
+    }
+  ],
+  "rules": [
+    "Each color family has a base step (Brand 500, Accent 500, Green 700, Red 600, Orange 500). Use the base as the default color of that family.",
+    "Alpha steps (a50–a700) are the base color at the stated opacity."
+  ]
+}

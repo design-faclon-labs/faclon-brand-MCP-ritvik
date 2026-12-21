@@ -1,0 +1,41 @@
+export type Rgb = [number, number, number];
+export type ResolvedColor = { ref: string; token: string; hex: string; rgb: number[]; cmyk: number[]; opacity?: number };
+export type ColorGroup = { id: string; title: string; base?: string; ramp: Record<string, string>; alpha?: Record<string, { of: string; opacity: number }> };
+export type UsageColor = { token: string; ref: string; name?: string; use: string; opacity?: number; family?: string; level?: string };
+export type UsageGroup<T = UsageColor> = { summary?: string; items?: T[]; families?: string[]; light: T[]; dark: T[] };
+export type ColorData = { palette?: { name: string; ref: string }[]; values?: { name: string; ref: string }[]; usage?: Record<string, UsageGroup>; groups: ColorGroup[]; rules?: string[] };
+export type Family = { name: string; fallback: string; roles?: string[]; weights: number[]; source?: string; license?: string };
+export type TypeSize = { token: string; label: string; size: number; lineHeight: number };
+export type TypeGroup = { id: string; title: string; family: string; weights: number[]; use?: string; sizes: TypeSize[] };
+export type TypeData = { families: Record<string, Family>; weightNames: Record<string, string>; groups: TypeGroup[]; rules?: string[]; platform?: string };
+export type TypeStyle = { name: string; token: string; role: string; family: string; fontFamily: string; size: number; lineHeight: number; weight: number };
+
+export function hexToRgb(hex: string): Rgb;
+export function rgbToCmyk(rgb: number[]): number[];
+export function resolveColor(color: ColorData, ref: string): ResolvedColor;
+export function baseHex(color: ColorData, id: string): string;
+export function resolveColorSection<T extends ColorData>(color: T): Omit<T, "palette" | "values" | "usage"> & { palette: (ResolvedColor & { name: string })[]; values: (ResolvedColor & { name: string })[]; usage?: Record<string, UsageGroup<UsageColor & { hex: string }>> };
+export function colorTokens(color: ColorData): { name: string; value: string; hex: string; opacity?: number }[];
+export function fontStack(typo: TypeData, key: string): string;
+export function fontRoles(typo: TypeData): Record<string, string>;
+export function typeStyles(typo: TypeData): TypeStyle[];
+export type FoundationStep = { token: string; value: number; note?: string };
+export type FoundationsData = { spacing: { unit: string; use: string; steps: FoundationStep[] }; radius: { unit: string; use: string; steps: FoundationStep[] }; borderWidth: { unit: string; use: string; steps: FoundationStep[] };
+  elevation: { use: string; color: Record<'light' | 'dark', { ref: string; opacity: number }>; levels: { token: string; name: string; x: number; y: number; blur: number; spread: number; use: string }[] }; rules?: string[] };
+export function resolveFoundations(f: FoundationsData, color: ColorData): Omit<FoundationsData, 'elevation'> & { elevation: Omit<FoundationsData['elevation'], 'color' | 'levels'> & { color: Record<'light' | 'dark', { ref: string; opacity: number; hex: string; rgba: string }>; levels: (FoundationsData['elevation']['levels'][number] & { css: string; cssDark: string })[] } };
+export function tokensCss(typo: TypeData, color: ColorData, foundations?: FoundationsData): string;
+export function tokensDtcg(typo: TypeData, color: ColorData, foundations?: FoundationsData): unknown;
+export type LogoVariant = { id: string; label: string; background: string; color: string };
+export type LogoArtwork = { viewBox: string; paths: string[] };
+export type LogoData = { lockup: LogoArtwork; mark: LogoArtwork; source?: string[];
+  logo?: { summary?: string; variants: LogoVariant[] }; markOnly?: { summary?: string; variants: LogoVariant[] }; rules?: string[] };
+type Ref = { ref: string; hex: string };
+export type ResolvedLogoVariant = { id: string; label: string; background: Ref; color: Ref };
+export function resolveLogoSection(logo: LogoData, color: ColorData): Omit<LogoData, "logo" | "markOnly"> & {
+  logo?: { summary?: string; variants: ResolvedLogoVariant[] }; markOnly?: { summary?: string; variants: ResolvedLogoVariant[] } };
+export function validate(typo: TypeData, color: ColorData, uses?: { colors?: string[]; typeStyles?: string[]; fontRoles?: string[]; logo?: LogoData; iconography?: { defaults: { color: string } } }): string[];
+export function checkColor(color: ColorData, hex: string): { hex: string; inPalette: true; tokens: string[] } | { hex: string; inPalette: false; nearest: { token: string; hex: string; distance: number }[] };
+export function foundationTokens(f: FoundationsData | undefined): Record<string, number>;
+export function resolveTokens<T>(obj: T, f: FoundationsData | undefined): T;
+
+export function colorRoles(color: ColorData): Record<string, string>;

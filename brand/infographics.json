@@ -1,0 +1,38 @@
+{
+  "$status": "in-progress",
+  "$note": "Infographic references: layout and structure from Figma, every colour, type style and spacing mapped to Faclon tokens.",
+  "references": [
+    "phase-roadmap-01",
+    "market-size-circles-01",
+    "cycle-01",
+    "timeline-01",
+    "platform-hub-01"
+  ],
+  "categories": [
+    {
+      "id": "roadmap",
+      "title": "Roadmap & phases",
+      "question": "How does it unfold in stages?"
+    },
+    {
+      "id": "market",
+      "title": "Market size",
+      "question": "How big is the opportunity?"
+    },
+    {
+      "id": "process",
+      "title": "Process & cycles",
+      "question": "How does it work, step by step?"
+    },
+    {
+      "id": "platform",
+      "title": "Platform & capabilities",
+      "question": "What does the platform cover?"
+    }
+  ],
+  "rules": [
+    "Infographics explain a story with structure (stages, flows, grids); charts show numbers. Use a chart reference for data.",
+    "Faclon palette, type scale and spacing tokens only; reference images give layout only.",
+    "Logos come from the client and partner libraries; never redraw a logo."
+  ]
+}

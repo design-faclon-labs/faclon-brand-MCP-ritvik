@@ -1,0 +1,310 @@
+{
+  "id": "crossover-01",
+  "title": "Crossover: a falling cost curve meets a rising capability curve",
+  "category": "change-over-time",
+  "type": "crossover",
+  "image": "/brand-assets/data-viz/crossover-01.png",
+  "source": "Figma · Deck oct 2026 · 780:1033",
+  "whenToUse": "Show the point where one trend overtakes another as something scales: cost or effort falling while capability or knowledge grows, and how the way of working changes before and after that point.",
+  "notFor": "Exact values (there is no value axis), more than two series, or comparing categories.",
+  "keywords": [
+    "crossover",
+    "crossing",
+    "tipping point",
+    "break-even",
+    "scale",
+    "learning curve",
+    "maturity",
+    "over time",
+    "before after",
+    "phase",
+    "threshold",
+    "cost per deployment",
+    "flywheel"
+  ],
+  "dataShape": {
+    "x": {
+      "min": "number",
+      "max": "number",
+      "ticks": "[{ value, label }]",
+      "title": "axis title, e.g. Cumulative deployments →"
+    },
+    "yTitle": "value-axis title (no numbers shown), e.g. Cost & time per deployment",
+    "falling": {
+      "label": "optional direct label",
+      "points": "[[x, y]] with y on 0–100"
+    },
+    "rising": {
+      "label": "e.g. Context corpus",
+      "points": "[[x, y]] with y on 0–100"
+    },
+    "threshold": {
+      "value": "y on 0–100",
+      "label": "e.g. SME-level context · the best single expert"
+    },
+    "crossing": {
+      "x": "number: where the two curves meet; splits the two phases",
+      "title": "e.g. The crossing",
+      "lines": "[string] up to 3"
+    },
+    "phases": "[{ title, subtitle }] two items: before and after the crossing",
+    "milestone": {
+      "x": "number on the falling curve",
+      "label": "e.g. Faclon’s Maturity"
+    }
+  },
+  "sample": {
+    "x": {
+      "min": 1,
+      "max": 400,
+      "ticks": [
+        {
+          "value": 1,
+          "label": "#1"
+        },
+        {
+          "value": 50,
+          "label": "#50"
+        },
+        {
+          "value": 150,
+          "label": "#150"
+        },
+        {
+          "value": 300,
+          "label": "#300"
+        }
+      ],
+      "title": "Cumulative deployments →"
+    },
+    "yTitle": "Cost & time per deployment",
+    "falling": {
+      "points": [
+        [
+          1,
+          97.6
+        ],
+        [
+          10,
+          87.0
+        ],
+        [
+          25,
+          72.1
+        ],
+        [
+          50,
+          53.1
+        ],
+        [
+          75,
+          39.6
+        ],
+        [
+          100,
+          30.1
+        ],
+        [
+          125,
+          23.4
+        ],
+        [
+          150,
+          18.6
+        ],
+        [
+          175,
+          15.2
+        ],
+        [
+          200,
+          12.8
+        ],
+        [
+          250,
+          9.9
+        ],
+        [
+          300,
+          8.5
+        ],
+        [
+          350,
+          7.7
+        ],
+        [
+          400,
+          7.4
+        ]
+      ]
+    },
+    "rising": {
+      "label": "Context corpus",
+      "points": [
+        [
+          1,
+          0.0
+        ],
+        [
+          10,
+          0.2
+        ],
+        [
+          25,
+          1.0
+        ],
+        [
+          50,
+          3.1
+        ],
+        [
+          75,
+          6.1
+        ],
+        [
+          100,
+          9.7
+        ],
+        [
+          125,
+          13.9
+        ],
+        [
+          150,
+          18.6
+        ],
+        [
+          175,
+          23.8
+        ],
+        [
+          200,
+          29.5
+        ],
+        [
+          250,
+          42.2
+        ],
+        [
+          300,
+          56.6
+        ],
+        [
+          350,
+          72.4
+        ],
+        [
+          400,
+          89.7
+        ]
+      ]
+    },
+    "threshold": {
+      "value": 18.6,
+      "label": "SME-level context · the best single expert"
+    },
+    "crossing": {
+      "x": 150,
+      "title": "The crossing",
+      "lines": [
+        "The corpus outgrows any single SME.",
+        "Agents out-build the expert -humans go from curator to validator."
+      ]
+    },
+    "phases": [
+      {
+        "title": "Humans curate",
+        "subtitle": "engineers author · agents assist"
+      },
+      {
+        "title": "Humans validate",
+        "subtitle": "agents author · engineers approve"
+      }
+    ],
+    "milestone": {
+      "x": 92.7,
+      "label": "Faclon’s Maturity"
+    }
+  },
+  "typography": {
+    "phaseTitle": "body-large-bold",
+    "phaseSubtitle": "body-large-regular",
+    "seriesLabel": "body-large-bold",
+    "crossingTitle": "body-large-bold",
+    "crossingBody": "body-large-regular",
+    "thresholdLabel": "body-large-bold",
+    "milestone": "body-large-semibold",
+    "tick": "body-large-semibold",
+    "axisTitle": "body-large-bold"
+  },
+  "colors": {
+    "falling": "brand",
+    "rising": "accent",
+    "risingText": "accent-700",
+    "ink": "neutral-1300",
+    "body": "neutral-1000",
+    "muted": "neutral-700",
+    "axis": "neutral-1200",
+    "threshold": "neutral-500",
+    "phaseBefore": "neutral-50",
+    "phaseAfter": "accent-50",
+    "area": "accent",
+    "areaFromOpacity": 0.3,
+    "areaToOpacity": 0.04,
+    "halo": "accent-700",
+    "haloOpacity": 0.45,
+    "dotStroke": "neutral-0"
+  },
+  "layout": {
+    "width": 1794,
+    "height": 601,
+    "plotLeft": 63,
+    "plotRight": 1776,
+    "plotTop": 66,
+    "baseline": 534,
+    "curveWidth": 4,
+    "axisWidth": "border-width-thicker",
+    "thresholdWidth": "border-width-thicker",
+    "thresholdDash": "4 7",
+    "dividerWidth": "border-width-thicker",
+    "dividerDash": "10 8",
+    "markerRadius": 10,
+    "markerStroke": 4,
+    "crossingRadius": 12,
+    "haloRadius": 24,
+    "haloStroke": "border-width-thicker",
+    "labelInset": "space-9",
+    "labelInsetRight": "space-6",
+    "milestoneGap": "space-4",
+    "phaseTitleTop": "space-2",
+    "tickGap": "space-6",
+    "axisTitleGap": "space-2",
+    "yTitleX": "space-6",
+    "seriesLabelAbove": "space-6",
+    "thresholdLabelAbove": "space-6",
+    "crossingTextAt": 0.3
+  },
+  "mapping": {
+    "#1655F2": "brand-500 (exact)",
+    "#68DD68": "accent-500 (exact)",
+    "#00A251": "accent-700 (approved 2026-12-19: text that labels the Accent series stays in the Accent family)",
+    "#19283A text": "neutral-1300",
+    "#19283A axis": "neutral-1200",
+    "#2F4255": "neutral-1000",
+    "#64758D": "neutral-700",
+    "#19283A @55% dotted": "neutral-500",
+    "#19283A @4% panel": "neutral-50",
+    "#68DD68 @3% panel": "accent-50",
+    "Inter 16–19px": "body-large (16/24) in Regular, Semibold and Bold",
+    "strokes 2–3px": "border-width-thicker (2)",
+    "label offsets 18/30/31px": "space-6 (16) and space-9 (32)"
+  },
+  "rules": [
+    "Two curves only: the falling one in Brand, the rising one in Accent; the rising curve gets a soft Accent area underneath.",
+    "A dashed vertical line marks the crossing and splits the chart into two phases: before on Neutral 50, after on Accent 50.",
+    "Title each phase above the plot (bold caps + one regular line); the after phase uses Accent 700 text.",
+    "No value numbers on the Y axis: the chart shows shape, not exact values. Label the X axis with a few milestones only.",
+    "Explain the crossing in one bold caps title and up to three short lines next to the divider.",
+    "Optional: a dotted threshold line with its label at the right, and one named milestone dot on the falling curve."
+  ]
+}

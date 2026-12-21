@@ -1,0 +1,30 @@
+{
+  "$status": "ready",
+  "$note": "Partner logos for co-branding (Faclon | partner lockup). Approved for external marketing (Figma: Partner logos, decided 2026-10-27).",
+  "partners": [
+    {
+      "id": "accenture",
+      "name": "Accenture",
+      "light": "brand/assets/partners/accenture.svg",
+      "format": "svg"
+    },
+    {
+      "id": "aws",
+      "name": "AWS",
+      "light": "brand/assets/partners/aws.svg",
+      "format": "svg"
+    },
+    {
+      "id": "azure",
+      "name": "Microsoft Azure",
+      "light": "brand/assets/partners/azure.svg",
+      "format": "svg"
+    },
+    {
+      "id": "hpe",
+      "name": "HPE",
+      "light": "brand/assets/partners/hpe.svg",
+      "format": "svg"
+    }
+  ]
+}
