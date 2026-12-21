@@ -63,7 +63,7 @@
     "line": "brand",
     "lineWidth": "border-width-thicker",
     "pill": "bg-white",
-    "pillText": "text-neutral-subtle",
+    "pillText": "text-grey-subtle",
     "pillCurrent": "bg-brand",
     "pillCurrentText": "text-on-dark-normal",
     "pillPadX": "space-6",
@@ -77,7 +77,7 @@
     "icon": "brand",
     "iconCurrent": "text-on-dark-normal",
     "iconStroke": 2,
-    "label": "text-neutral-subtle",
+    "label": "text-grey-subtle",
     "labelCurrent": "brand",
     "labelInset": "space-5"
   },

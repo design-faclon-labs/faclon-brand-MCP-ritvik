@@ -217,6 +217,11 @@ body { background: var(--color-paper); }
 .usage-tiles.one { grid-template-columns: minmax(0, 1fr); max-width: 33.4%; }
 .border-stage { height: 96px; display: flex; align-items: center; justify-content: center; }
 .border-stage span { width: 55%; height: 52px; border: 1.5px solid; border-radius: 4px; }
+.usage-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--color-line); border-left: 1px solid var(--color-line); }
+.usage-pair > .label { padding: 10px 20px; border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
+.usage-pair > div { display: flex; }
+.usage-pair .usage-tile { flex: 1; }
+.usage-tile.empty { background: transparent; }
 .usage-meta { display: flex; flex-direction: column; gap: 6px; padding: 14px 20px 18px; }
 .usage-meta .mono { font-size: 11px; margin-left: 4px; }
 /* Spacing & elevation */
@@ -307,6 +312,7 @@ body { background: var(--color-paper); }
   .fgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .felev-row { grid-template-columns: 1fr; }
   .usage-tiles, .usage-tiles.four { grid-template-columns: 1fr; }
+  .usage-pair { grid-template-columns: 1fr 1fr; }
   .usage-tiles.one { max-width: none; }
   .chartcard-body { grid-template-columns: 1fr; }
   .icon-detail { grid-template-columns: 1fr; }
@@ -329,3 +335,22 @@ body { background: var(--color-paper); }
 .personart { height: 240px; display: flex; align-items: flex-end; justify-content: center; background: var(--color-panel); border-bottom: 1px solid var(--color-line); }
 .personart img { max-height: 100%; max-width: 100%; object-fit: contain; }
 .personmeta { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 16px; }
+
+/* Colour roles: live previews */
+.role-stage { min-height: 112px; padding: 16px 0; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--color-line); }
+.role-stage.split { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0; height: 112px; }
+.role-stage-half { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 20px; height: 100%; }
+.role-aa { font: 600 28px/1 var(--font-display, inherit); }
+.role-line { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.role-border { width: 55%; height: 52px; border: 1.5px solid; border-radius: 4px; }
+.role-bgdemo { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 80%; }
+.role-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.role-panel { display: flex; gap: 8px; align-items: flex-start; width: 100%; padding: 8px 10px; border: 1px solid; border-radius: 4px; font-size: 12px; line-height: 16px; }
+.role-panel div { display: flex; flex-direction: column; }
+.layer-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.layer-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--color-line); background: var(--color-white); }
+.layer-art { height: 96px; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--color-line); }
+.layer-art.chips-art { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; }
+.layer-art.chips-art > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 12px; }
+.layer-art:not(.chips-art) { align-self: stretch; }
+@media (max-width: 760px) { .layer-cards { grid-template-columns: 1fr; } }

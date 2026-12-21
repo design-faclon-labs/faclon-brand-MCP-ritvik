@@ -1,7 +1,7 @@
 {
   "$status": "ready",
-  "$note": "Spacing, corner radius, border width and elevation, from the Flask Design System variables (global-tokens). Elevation colours point to the palette.",
-  "source": "Figma \u00b7 Flask Design System \u00b7 global-tokens / _theme-tokens",
+  "$note": "Spacing, corner radius, border width and elevation. Elevation colours point to the palette.",
+  "source": "Figma · global-tokens / _theme-tokens",
   "spacing": {
     "unit": "px",
     "use": "Gaps, padding and margins. Use only these steps.",
@@ -121,11 +121,11 @@
     "use": "Drop shadows for raised surfaces: low for cards, mid for menus and popovers, high for dialogs.",
     "color": {
       "light": {
-        "ref": "neutral-1100",
+        "ref": "grey-1100",
         "opacity": 0.06
       },
       "dark": {
-        "ref": "neutral-1300",
+        "ref": "grey-1300",
         "opacity": 0.4
       }
     },
@@ -161,6 +161,6 @@
   },
   "rules": [
     "Use only these spacing steps for gaps, padding and margins; do not create in-between values.",
-    "Shadows use the elevation colour for the background: Neutral 1100 at 6% on White and Grey, Neutral 1300 at 40% on Dark."
+    "Shadows use the elevation colour for the background: Grey 1100 at 6% on White and Grey, Grey 1300 at 40% on Dark."
   ]
 }

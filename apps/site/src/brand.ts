@@ -55,7 +55,7 @@ data.color = colors;
 export const logoData = core.resolveLogoSection(logo as unknown as core.LogoData, colors);
 data.logo = logoData;
 export const iconData = iconography as unknown as icons.IconographyData;
-/** Default icon colour (Neutral), resolved from the palette. */
+/** Default icon colour (Grey), resolved from the palette. */
 export const iconDefaultHex = icons.iconHex(iconData, colors);
 data.iconography = { ...iconData, defaults: { ...iconData.defaults, colorHex: iconDefaultHex } };
 
@@ -64,13 +64,13 @@ data.iconography = { ...iconData, defaults: { ...iconData.defaults, colorHex: ic
  * "brand" means the Brand family's base step, so changing the base (or its hex) re-colours the site and logo.
  */
 export const siteThemeRefs: Record<string, string> = {
-  ink: "neutral-1300",
-  paper: "neutral-50",
-  panel: "neutral-100",
-  mist: "neutral-200",
-  line: "neutral-200",
-  muted: "neutral-700",
-  white: "neutral-0",
+  ink: "grey-1300",
+  paper: "grey-50",
+  panel: "grey-100",
+  mist: "grey-200",
+  line: "grey-200",
+  muted: "grey-700",
+  white: "grey-0",
   accent: "brand",
   "accent-2": "accent",
 };

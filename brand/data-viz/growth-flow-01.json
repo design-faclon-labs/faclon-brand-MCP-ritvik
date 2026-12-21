@@ -109,7 +109,7 @@
   "rules": [
     "Stack segments with the Hero on top and context at the bottom; the legend follows the same order.",
     "Join each segment's two bars with a band in the same colour at low opacity, drawn behind the bars.",
-    "Result total above the right bar in Brand; starting total above the left bar in a dark Neutral.",
+    "Result total above the right bar in Brand; starting total above the left bar in a dark Grey.",
     "Place the overall growth rate (about N% a year) above the bands, halfway between the bars.",
     "Legend: colour square, segment name, then one detail line: start \u2192 end \u00b7 growth a year \u00b7 share start \u2192 share end.",
     "Mark projected values with a chip next to the year (e.g. FORECAST)."

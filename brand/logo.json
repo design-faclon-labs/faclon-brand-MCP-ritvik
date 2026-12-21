@@ -33,20 +33,20 @@
       {
         "id": "light",
         "label": "Light backgrounds",
-        "background": "neutral-0",
+        "background": "grey-0",
         "color": "brand"
       },
       {
         "id": "dark",
         "label": "Dark backgrounds",
-        "background": "neutral-1300",
-        "color": "neutral-0"
+        "background": "grey-1300",
+        "color": "grey-0"
       },
       {
         "id": "brand",
         "label": "Brand background",
         "background": "brand",
-        "color": "neutral-0"
+        "color": "grey-0"
       }
     ]
   },
@@ -56,20 +56,20 @@
       {
         "id": "light",
         "label": "Light backgrounds",
-        "background": "neutral-0",
+        "background": "grey-0",
         "color": "brand"
       },
       {
         "id": "dark",
         "label": "Dark backgrounds",
-        "background": "neutral-1300",
-        "color": "neutral-0"
+        "background": "grey-1300",
+        "color": "grey-0"
       },
       {
         "id": "brand",
         "label": "Brand background",
         "background": "brand",
-        "color": "neutral-0"
+        "color": "grey-0"
       }
     ]
   },

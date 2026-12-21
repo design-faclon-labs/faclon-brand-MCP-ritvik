@@ -222,7 +222,7 @@ export function slideKit() {
   const roles = Object.entries(c.usage ?? {}).flatMap(([group, g]) =>
     [...((g as { items?: { token: string; ref: string; use?: string }[] }).items ?? []), ...((g as { light?: { token: string; ref: string; use?: string }[] }).light ?? []), ...((g as { dark?: { token: string; ref: string; use?: string }[] }).dark ?? [])].map((x) => ({ group, token: x.token, ref: x.ref, hex: core.resolveColor(c, x.ref).hex, use: x.use }))
   );
-  return { textSizes: deck.typography, colourRoles: roles, surfaces: L.general.surfaces, rules: deck.blocks?.rules, roleMapping: deck.blocks?.roles, blocks: deck.blocks?.catalog, icons: Object.keys(deck.blocks?.icons ?? {}) };
+  return { textSizes: deck.typography, colourHierarchy: (c as unknown as { colorHierarchy?: unknown }).colorHierarchy, colourRules: (c as unknown as { rules?: string[] }).rules, colourRoles: roles, surfaces: L.general.surfaces, rules: deck.blocks?.rules, roleMapping: deck.blocks?.roles, blocks: deck.blocks?.catalog, icons: Object.keys(deck.blocks?.icons ?? {}) };
 }
 
 const globeGeometry = () => readJson<illustrationsCore.GlobeGeometry>("assets/illustrations/globe-dots.json");

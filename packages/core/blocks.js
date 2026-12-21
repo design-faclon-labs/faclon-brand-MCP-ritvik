@@ -79,8 +79,8 @@ export function blocksBody(spec, rows, surfaceId, ctx, footnote, spaceOverride =
       const rowsHtml = (b.rows ?? []).map((r) => {
         const cells = r.cells.map((cell, k) => {
           const c0 = typeof cell === "string" ? { text: cell } : cell;
-          const warn = k === cols.length - 1 && b.lastColumnTone === "negative" && !r.highlight;
-          const col = r.highlight ? C.accent : warn ? C.negative : k === 0 ? C.ink : C.muted;
+          const warn = k === cols.length - 1 && (b.lastColumnTone === "red") && !r.highlight;
+          const col = r.highlight ? C.accent : warn ? C.red : k === 0 ? C.ink : C.muted;
           return `<div><div style="${F(k === 0 ? "tableFirst" : warn || r.highlight ? "bodyStrong" : "body")}color:${col}">${rich(c0.text, C.accent)}</div>${c0.sub ? `<div style="${F("small")}color:${r.highlight ? C.accent : C.muted}">${rich(c0.sub, C.accent)}</div>` : ""}</div>`;
         }).join("");
         return `<div style="display:grid;${tpl};gap:${S.block}px;align-items:center;padding:${S.inner + S.tight}px;${r.highlight ? `background:${C.highlightCell};border:${B.thick}px solid ${C.cardBorder};border-radius:${R.card}px;margin-top:${S.tableHighlightGap}px` : `border-top:${B.thin}px solid ${C.line}`}">${cells}</div>`;
@@ -142,7 +142,7 @@ export function blocksBody(spec, rows, surfaceId, ctx, footnote, spaceOverride =
     /** Panel: one stacked bar with labelled parts; the big part is called out. */
     costStack: (b) => {
       const tot = (b.segments ?? []).reduce((a, s) => a + s.value, 0) || 1;
-      const toneCol = (t) => (t === "negative" ? C.negative : t === "accent" ? C.accent : C.faint);
+      const toneCol = (t) => (t === "red" ? C.red : t === "accent" ? C.accent : C.faint);
       const bar = (b.segments ?? []).map((s) => `<div style="flex:${s.value};background:${toneCol(s.tone)}"></div>`).join("");
       const labels = (b.segments ?? []).map((s) => `<div style="flex:${s.value};display:flex;flex-direction:column;justify-content:center;min-height:0">${s.big ? `<div style="${F("costBig")}color:${toneCol(s.tone)}">${rich(s.big, C.accent)}</div>` : ""}<div style="${F(s.big ? "small" : "small")}color:${C.muted}">${rich(s.label, C.accent)}</div></div>`).join("");
       return card(`${label(b.title, C.muted, "labelLarge")}<div style="flex:1;display:flex;gap:${S.inner}px;min-height:0"><div style="width:${spec.stackWidth}px;display:flex;flex-direction:column;gap:${B.thin}px;border-radius:${R.small}px;overflow:hidden">${bar}</div><div style="flex:1;display:flex;flex-direction:column;gap:${S.tight}px">${labels}</div></div>`, `height:100%;--t:${tot}`);

@@ -18,13 +18,13 @@
       {
         "role": "context-strong",
         "label": "Context",
-        "ref": "neutral-600",
+        "ref": "grey-600",
         "use": "Supporting series."
       },
       {
         "role": "context",
         "label": "Background",
-        "ref": "neutral-300",
+        "ref": "grey-300",
         "use": "Series that only give scale or context."
       }
     ],
@@ -35,21 +35,21 @@
       "context": 0.3
     },
     "text": {
-      "ink": "neutral-1300",
-      "muted": "neutral-700",
-      "strong": "neutral-700"
+      "ink": "grey-1300",
+      "muted": "grey-700",
+      "strong": "grey-700"
     },
-    "axis": "neutral-200",
+    "axis": "grey-200",
     "chip": {
-      "background": "neutral-100",
-      "border": "neutral-200",
-      "text": "neutral-900"
+      "background": "grey-100",
+      "border": "grey-200",
+      "text": "grey-900"
     },
-    "background": "neutral-0",
+    "background": "grey-0",
     "rules": [
       "Use only Faclon palette colours, assigned by role. Reference images show layout, never colours.",
-      "Colour shows importance, not category: one Hero series (Accent), at most one Focus series (Brand), everything else in Neutrals.",
-      "Put the headline numbers on the chart: the result in Brand, the starting point in a dark Neutral.",
+      "Colour shows importance, not category: one Hero series (Accent), at most one Focus series (Brand), everything else in Grey.",
+      "Put the headline numbers on the chart: the result in Brand, the starting point in a dark Grey.",
       "No gridlines. One thin baseline. Label series directly or with a legend in the same order as the stack.",
       "Text that labels the Hero (Accent) series uses Accent 700, not the Green status family."
     ]

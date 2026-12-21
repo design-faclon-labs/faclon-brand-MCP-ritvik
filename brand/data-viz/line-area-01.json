@@ -120,13 +120,13 @@
     "area": "brand",
     "areaFrom": 0.2,
     "areaTo": 0.03,
-    "comparison": "neutral-700",
-    "markerFill": "neutral-0",
+    "comparison": "grey-700",
+    "markerFill": "grey-0",
     "markerTitle": "brand",
     "endValue": "brand",
-    "headValue": "neutral-1300",
-    "tick": "neutral-700",
-    "axis": "neutral-200"
+    "headValue": "grey-1300",
+    "tick": "grey-700",
+    "axis": "grey-200"
   },
   "layout": {
     "width": 1000,
@@ -149,15 +149,15 @@
   },
   "mapping": {
     "#1655F2 line · area": "brand-500 (area 20% → 3%)",
-    "#40566D dashed comparison": "neutral-700",
-    "#8FA0AE ticks": "neutral-700",
+    "#40566D dashed comparison": "grey-700",
+    "#8FA0AE ticks": "grey-700",
     "TASA Bold 64 end value": "Display Small 48 Semibold",
     "Inter Bold 22 marker titles": "Heading Medium 20 Semibold",
     "TASA Bold 72 headline (US launch)": "Display Medium 56 Semibold",
     "values": "sample series"
   },
   "rules": [
-    "One Brand line with a soft Brand area; an optional dashed Neutral comparison line.",
+    "One Brand line with a soft Brand area; an optional dashed Grey comparison line.",
     "At most three labelled milestones; end with a callout or put a headline number top-left.",
     "Few X labels; Y labels only when the scale matters."
   ]

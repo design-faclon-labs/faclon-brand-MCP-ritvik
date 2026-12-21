@@ -1,7 +1,7 @@
 export type Rgb = [number, number, number];
 export type ResolvedColor = { ref: string; token: string; hex: string; rgb: number[]; cmyk: number[]; opacity?: number };
 export type ColorGroup = { id: string; title: string; base?: string; ramp: Record<string, string>; alpha?: Record<string, { of: string; opacity: number }> };
-export type UsageColor = { token: string; ref: string; name?: string; use: string; opacity?: number; family?: string; level?: string };
+export type UsageColor = { token: string; ref: string; name?: string; use: string; opacity?: number; family?: string; level?: string; kind?: string };
 export type UsageGroup<T = UsageColor> = { summary?: string; items?: T[]; families?: string[]; light: T[]; dark: T[] };
 export type ColorData = { palette?: { name: string; ref: string }[]; values?: { name: string; ref: string }[]; usage?: Record<string, UsageGroup>; groups: ColorGroup[]; rules?: string[] };
 export type Family = { name: string; fallback: string; roles?: string[]; weights: number[]; source?: string; license?: string };

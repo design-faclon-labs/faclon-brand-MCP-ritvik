@@ -82,8 +82,8 @@
     "tileRadius": "radius-large",
     "tileIcon": "text-on-dark-normal",
     "step": "brand",
-    "title": "text-neutral-normal",
-    "body": "text-neutral-subtle"
+    "title": "text-grey-normal",
+    "body": "text-grey-subtle"
   },
   "layout": {
     "width": 1030,

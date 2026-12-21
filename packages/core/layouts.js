@@ -80,7 +80,7 @@ export function logoOrLockup(logo, color, colorHex, height, partner, dark, found
   const w = (vw / vh) * height;
   const faclon = logoSvg(logo, colorHex, w.toFixed(1), height.toFixed(2));
   if (!partner?.src) return faclon;
-  const cb = logo.cobrand ?? { gapRatio: 0.75, dividerRatio: 0.75, partnerRatio: 0.75, divider: { width: 1, light: "neutral-200", dark: "neutral-1100" } };
+  const cb = logo.cobrand ?? { gapRatio: 0.75, dividerRatio: 0.75, partnerRatio: 0.75, divider: { width: 1, light: "grey-200", dark: "grey-1100" } };
   const dividerColor = resolveColor(color, dark ? cb.divider.dark : cb.divider.light).hex;
   const src = dark && partner.srcDark ? partner.srcDark : partner.src;
   // The gap snaps to the nearest spacing step (the divider and partner heights stay proportional: they are sizes).
@@ -305,7 +305,7 @@ export function renderDocPage(layouts, template, content, brand, options = {}) {
   const c = { ...(template.sample ?? {}), ...(content ?? {}) };
   const dark = template.surface === "dark";
   const D = M.dark;
-  const bg = dark ? hex(D.background) : hex("neutral-0");
+  const bg = dark ? hex(D.background) : hex("grey-0");
   const white = hex(D.text);
   const rgba = (h, o) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${o})`; };
   const lg = (h, colr) => logoOrLockup(logo, color, colr, h, c.partner, dark, brand.foundations);
@@ -387,14 +387,14 @@ export function renderDocPage(layouts, template, content, brand, options = {}) {
     if (template.page === "contents") {
       const partHtml = (pt) =>
         `<div style="display:flex;flex-direction:column">` +
-          `<div style="display:flex;justify-content:space-between;${f({ style: "body-xsmall-bold", uppercase: true, tracking: 1.2 })}color:${hex("brand")}"><span>${esc(pt.number ? `${pt.number} · ${pt.title}` : pt.title)}</span><span style="color:${hex("neutral-500")}">${esc(pt.page ?? "")}</span></div>` +
-          (pt.items ?? []).map((it) => `<div style="display:flex;gap:${M.list.gap}px;align-items:baseline;padding:${M.list.padY}px 0;border-bottom:${M.borderWidth}px solid ${rule}"><span style="width:22px;${f({ style: "body-xsmall-bold" })}color:${hex("neutral-700")}">${esc(it.page)}</span><span style="${f({ style: "body-small-semibold" })}${col(M.title)}">${esc(it.title)}</span></div>`).join("") +
+          `<div style="display:flex;justify-content:space-between;${f({ style: "body-xsmall-bold", uppercase: true, tracking: 1.2 })}color:${hex("brand")}"><span>${esc(pt.number ? `${pt.number} · ${pt.title}` : pt.title)}</span><span style="color:${hex("grey-500")}">${esc(pt.page ?? "")}</span></div>` +
+          (pt.items ?? []).map((it) => `<div style="display:flex;gap:${M.list.gap}px;align-items:baseline;padding:${M.list.padY}px 0;border-bottom:${M.borderWidth}px solid ${rule}"><span style="width:22px;${f({ style: "body-xsmall-bold" })}color:${hex("grey-700")}">${esc(it.page)}</span><span style="${f({ style: "body-small-semibold" })}${col(M.title)}">${esc(it.title)}</span></div>`).join("") +
         `</div>`;
       const ps = c.parts ?? [];
       const half = Math.ceil(ps.length / 2);
       body.push(`<div style="display:flex;gap:${sp("space-8")}px;margin-top:${sp("space-5")}px">` +
         [ps.slice(0, half), ps.slice(half)].map((cl) => `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:${sp("space-6")}px">${cl.map(partHtml).join("")}</div>`).join("") + `</div>`);
-      if (c.note) body.push(`<div style="${f({ style: "body-xsmall-regular" })}color:${hex("neutral-700")};margin-top:${sp("space-4")}px">${esc(c.note)}</div>`);
+      if (c.note) body.push(`<div style="${f({ style: "body-xsmall-regular" })}color:${hex("grey-700")};margin-top:${sp("space-4")}px">${esc(c.note)}</div>`);
     } else {
       if (c.lead) body.push(`<div style="${f(M.lead)}${col(M.lead)}">${esc(c.lead)}</div>`);
       if (c.stats?.length) {
@@ -415,7 +415,7 @@ export function renderDocPage(layouts, template, content, brand, options = {}) {
         const items = c.logos.items?.length ? c.logos.items : Array(18).fill("");
         body.push(`<div style="margin-top:${sp("space-2")}px;${f(M.label)}${col(M.label)}">${esc(c.logos.label ?? "")}</div>` +
           `<div style="display:grid;grid-template-columns:repeat(6,${T.w}px);gap:${T.gap}px">` +
-          items.map((u) => `<div style="height:${T.h}px;border:${M.borderWidth}px solid ${hex(T.border)};border-radius:${T.radius}px;display:flex;align-items:center;justify-content:center">${u ? `<img src="${esc(u)}" alt="" style="max-width:85%;max-height:70%">` : `<span style="${f({ style: "body-xsmall-regular" })}color:${hex("neutral-500")}">Logo</span>`}</div>`).join("") + `</div>`);
+          items.map((u) => `<div style="height:${T.h}px;border:${M.borderWidth}px solid ${hex(T.border)};border-radius:${T.radius}px;display:flex;align-items:center;justify-content:center">${u ? `<img src="${esc(u)}" alt="" style="max-width:85%;max-height:70%">` : `<span style="${f({ style: "body-xsmall-regular" })}color:${hex("grey-500")}">Logo</span>`}</div>`).join("") + `</div>`);
       }
     }
     parts.push(`<div style="position:absolute;left:${m}px;right:${m}px;top:${M.bodyTop}px;bottom:${H - M.footer.top + 6}px;overflow:hidden;display:flex;flex-direction:column;gap:${sp("space-5")}px">${body.join("")}</div>`);
@@ -457,7 +457,7 @@ export function renderClients(layouts, template, content, brand, options = {}) {
       ? logos.map((l) =>
           `<div style="height:${tileH.toFixed(0)}px;box-sizing:border-box;border:${C.borderWidth}px solid ${hex(C.border)};border-radius:${C.radius}px;background:${hex(C.background)};display:flex;align-items:center;justify-content:center;padding:${C.pad}px">` +
             `<img src="${esc(base + "/" + l.file.replace(/^brand\/assets\//, "brand-assets/"))}" alt="${esc(l.name)}" style="max-width:100%;max-height:${C.logoMaxH}px;object-fit:contain"></div>`).join("")
-      : `<div style="grid-column:1/-1;color:${hex("neutral-500")}">No client logos for this industry yet.</div>`) +
+      : `<div style="grid-column:1/-1;color:${hex("grey-500")}">No client logos for this industry yet.</div>`) +
     `</div>`;
   return slide.replace(/<\/div>$/, grid + "</div>");
 }

@@ -21,7 +21,7 @@ function group(color, id) {
   return g;
 }
 
-/** "brand" -> base step of Brand; "neutral-100" -> that step. */
+/** "brand" -> base step of Brand; "grey-100" -> that step. */
 /** Colour roles defined in color.usage (bg-*, border-*, text-*): token → palette ref. */
 export function colorRoles(color) {
   const out = {};

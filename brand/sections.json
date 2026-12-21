@@ -87,55 +87,31 @@
     "id": "color",
     "title": "Color",
     "status": "in-progress",
-    "summary": "Global color ramps: brand, accent, status colors and neutrals.",
+    "summary": "Key colours, how to use them, and the colour roles for backgrounds, text and borders on light and dark.",
     "subsections": [
       [
         "palette",
-        "Palette"
+        "Key colours"
+      ],
+      [
+        "hierarchy",
+        "How to use colour"
+      ],
+      [
+        "roles",
+        "Colour roles"
+      ],
+      [
+        "ramps",
+        "Colour ramps"
       ],
       [
         "values",
-        "Color values"
-      ],
-      [
-        "background-colors",
-        "Background colours"
-      ],
-      [
-        "text-colors",
-        "Text colours"
-      ],
-      [
-        "border-colors",
-        "Border colours"
-      ],
-      [
-        "brand",
-        "Brand"
-      ],
-      [
-        "accent",
-        "Accent"
-      ],
-      [
-        "green",
-        "Green"
-      ],
-      [
-        "red",
-        "Red"
-      ],
-      [
-        "orange",
-        "Orange"
-      ],
-      [
-        "neutral",
-        "Neutrals"
+        "Colour values"
       ],
       [
         "usage",
-        "Usage"
+        "All colour rules"
       ]
     ]
   },

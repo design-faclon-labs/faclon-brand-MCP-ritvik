@@ -1,143 +1,335 @@
 {
   "$status": "in-progress",
-  "$note": "Global colors (from Apple Flask Design System). Base = default color of each ramp. Usage and proportion rules still to come.",
-  "$refNote": "palette and values hold references, not copies. 'brand' = the Brand family's base step; 'neutral-100' = one step. HEX, RGB and CMYK are calculated from the ramps.",
+  "$note": "Global colors. Base = default color of each ramp.",
+  "$refNote": "palette and values hold references, not copies. 'brand' = the Brand family's base step; 'grey-100' = one step. HEX, RGB and CMYK are calculated from the ramps.",
   "$cmykNote": "CMYK values are a direct mathematical conversion from RGB, not a print-profile conversion. Confirm with the printer for exact matches.",
   "$usageNote": "Usage colours say which colour to use for text, backgrounds and borders on light (White, Grey) and dark layouts. Each points to a palette step.",
   "palette": [
     {
-      "name": "Cobalt Pulse",
+      "name": "Brand",
       "ref": "brand"
     },
     {
-      "name": "Neon Fern",
+      "name": "Accent",
       "ref": "accent"
     },
     {
-      "name": "Cloud Mist",
-      "ref": "neutral-100"
+      "name": "Grey 100",
+      "ref": "grey-100"
     },
     {
-      "name": "Midnight Ink",
-      "ref": "neutral-1300"
+      "name": "Grey 1300",
+      "ref": "grey-1300"
     }
   ],
   "values": [
     {
-      "name": "Cobalt Pulse",
+      "name": "Brand",
       "ref": "brand"
     },
     {
-      "name": "Neon Fern",
+      "name": "Accent",
       "ref": "accent"
     },
     {
-      "name": "Deep Forest",
+      "name": "Green",
       "ref": "green"
     },
     {
-      "name": "Ember Red",
+      "name": "Red",
       "ref": "red"
     },
     {
-      "name": "Solar Amber",
+      "name": "Orange",
       "ref": "orange"
     },
     {
-      "name": "Pure White",
-      "ref": "neutral-0"
+      "name": "Grey 0",
+      "ref": "grey-0"
     },
     {
-      "name": "Cloud Mist",
-      "ref": "neutral-100"
+      "name": "Grey 100",
+      "ref": "grey-100"
     },
     {
-      "name": "Midnight Ink",
-      "ref": "neutral-1300"
+      "name": "Grey 1300",
+      "ref": "grey-1300"
     }
   ],
   "usage": {
     "text": {
-      "summary": "Each colour family has three text colours: Normal for most text, Subtle for supporting text and Muted for small details. One set for White and Grey, one for Dark (also used for text on Brand).",
+      "summary": "Each colour family has three text colours: Normal for most text, Subtle for supporting text and Muted for small details. One set for White and Grey, one for Dark (also used for text on Brand). Icons are treated as text: an icon takes the text colour of its family and level (grey icon → grey text, green icon → green text).",
       "light": [
         {
-          "token": "text-neutral-normal",
-          "ref": "neutral-1300",
-          "family": "neutral",
+          "token": "text-grey-normal",
+          "ref": "grey-1300",
+          "family": "grey",
           "level": "normal",
           "name": "Normal",
           "use": "Titles, headings and body text."
         },
         {
-          "token": "text-neutral-subtle",
-          "ref": "neutral-700",
-          "family": "neutral",
+          "token": "text-grey-subtle",
+          "ref": "grey-700",
+          "family": "grey",
           "level": "subtle",
           "name": "Subtle",
           "use": "Supporting text: labels, captions, descriptions and stat labels."
         },
         {
-          "token": "text-neutral-muted",
-          "ref": "neutral-500",
-          "family": "neutral",
+          "token": "text-grey-muted",
+          "ref": "grey-500",
+          "family": "grey",
           "level": "muted",
           "name": "Muted",
           "use": "Small details: credentials, footnotes and metadata."
+        },
+        {
+          "token": "text-brand-normal",
+          "ref": "brand-500",
+          "family": "brand",
+          "level": "normal",
+          "name": "Brand normal",
+          "use": "Default brand text colour (#1655F2): highlighted words, links, key figures, brand icons."
+        },
+        {
+          "token": "text-brand-subtle",
+          "ref": "brand-400",
+          "family": "brand",
+          "level": "subtle",
+          "name": "Brand subtle",
+          "use": "Supporting brand text and icons."
+        },
+        {
+          "token": "text-brand-muted",
+          "ref": "brand-300",
+          "family": "brand",
+          "level": "muted",
+          "name": "Brand muted",
+          "use": "Small brand details and secondary icons."
+        },
+        {
+          "token": "text-green-normal",
+          "ref": "green-700",
+          "family": "green",
+          "level": "normal",
+          "name": "Green normal",
+          "use": "Green text and icons: status labels, positive values, check icons."
+        },
+        {
+          "token": "text-green-subtle",
+          "ref": "green-600",
+          "family": "green",
+          "level": "subtle",
+          "name": "Green subtle",
+          "use": "Supporting green text and icons."
+        },
+        {
+          "token": "text-green-muted",
+          "ref": "green-500",
+          "family": "green",
+          "level": "muted",
+          "name": "Green muted",
+          "use": "Small green details and secondary icons."
+        },
+        {
+          "token": "text-orange-normal",
+          "ref": "orange-700",
+          "family": "orange",
+          "level": "normal",
+          "name": "Orange normal",
+          "use": "Orange text and icons: cautions, at-risk values, orange icons."
+        },
+        {
+          "token": "text-orange-subtle",
+          "ref": "orange-600",
+          "family": "orange",
+          "level": "subtle",
+          "name": "Orange subtle",
+          "use": "Supporting orange text and icons."
+        },
+        {
+          "token": "text-orange-muted",
+          "ref": "orange-400",
+          "family": "orange",
+          "level": "muted",
+          "name": "Orange muted",
+          "use": "Small orange details and secondary icons."
+        },
+        {
+          "token": "text-red-normal",
+          "ref": "red-600",
+          "family": "red",
+          "level": "normal",
+          "name": "Red normal",
+          "use": "Red text and icons: errors, losses, red values, alert icons."
+        },
+        {
+          "token": "text-red-subtle",
+          "ref": "red-500",
+          "family": "red",
+          "level": "subtle",
+          "name": "Red subtle",
+          "use": "Supporting red text and icons."
+        },
+        {
+          "token": "text-red-muted",
+          "ref": "red-400",
+          "family": "red",
+          "level": "muted",
+          "name": "Red muted",
+          "use": "Small red details and secondary icons."
         }
       ],
       "dark": [
         {
           "token": "text-on-dark-normal",
-          "ref": "neutral-0",
-          "family": "neutral",
+          "ref": "grey-0",
+          "family": "grey",
           "level": "normal",
           "name": "Normal",
           "use": "Titles, headings and body text on Dark and Brand."
         },
         {
           "token": "text-on-dark-subtle",
-          "ref": "neutral-300",
-          "family": "neutral",
+          "ref": "grey-300",
+          "family": "grey",
           "level": "subtle",
           "name": "Subtle",
           "use": "Supporting text on Dark: labels, captions, descriptions and stat labels."
         },
         {
           "token": "text-on-dark-muted",
-          "ref": "neutral-500",
-          "family": "neutral",
+          "ref": "grey-500",
+          "family": "grey",
           "level": "muted",
           "name": "Muted",
           "use": "Small details on Dark: credentials, footnotes and metadata."
+        },
+        {
+          "token": "text-on-dark-brand-normal",
+          "ref": "brand-300",
+          "family": "brand",
+          "level": "normal",
+          "name": "Brand normal",
+          "use": "Brand-coloured text and icons on Dark."
+        },
+        {
+          "token": "text-on-dark-brand-subtle",
+          "ref": "brand-400",
+          "family": "brand",
+          "level": "subtle",
+          "name": "Brand subtle",
+          "use": "Supporting brand text and icons on Dark."
+        },
+        {
+          "token": "text-on-dark-brand-muted",
+          "ref": "brand-500",
+          "family": "brand",
+          "level": "muted",
+          "name": "Brand muted",
+          "use": "Small brand details and secondary icons on Dark."
+        },
+        {
+          "token": "text-on-dark-green-normal",
+          "ref": "green-400",
+          "family": "green",
+          "level": "normal",
+          "name": "Green normal",
+          "use": "Green text and icons on Dark."
+        },
+        {
+          "token": "text-on-dark-green-subtle",
+          "ref": "green-500",
+          "family": "green",
+          "level": "subtle",
+          "name": "Green subtle",
+          "use": "Supporting green text and icons on Dark."
+        },
+        {
+          "token": "text-on-dark-green-muted",
+          "ref": "green-700",
+          "family": "green",
+          "level": "muted",
+          "name": "Green muted",
+          "use": "Small green details and secondary icons on Dark."
+        },
+        {
+          "token": "text-on-dark-orange-normal",
+          "ref": "orange-400",
+          "family": "orange",
+          "level": "normal",
+          "name": "Orange normal",
+          "use": "Orange text and icons on Dark."
+        },
+        {
+          "token": "text-on-dark-orange-subtle",
+          "ref": "orange-500",
+          "family": "orange",
+          "level": "subtle",
+          "name": "Orange subtle",
+          "use": "Supporting orange text and icons on Dark."
+        },
+        {
+          "token": "text-on-dark-orange-muted",
+          "ref": "orange-700",
+          "family": "orange",
+          "level": "muted",
+          "name": "Orange muted",
+          "use": "Small orange details and secondary icons on Dark."
+        },
+        {
+          "token": "text-on-dark-red-normal",
+          "ref": "red-400",
+          "family": "red",
+          "level": "normal",
+          "name": "Red normal",
+          "use": "Red text and icons on Dark."
+        },
+        {
+          "token": "text-on-dark-red-subtle",
+          "ref": "red-500",
+          "family": "red",
+          "level": "subtle",
+          "name": "Red subtle",
+          "use": "Supporting red text and icons on Dark."
+        },
+        {
+          "token": "text-on-dark-red-muted",
+          "ref": "red-700",
+          "family": "red",
+          "level": "muted",
+          "name": "Red muted",
+          "use": "Small red details and secondary icons on Dark."
         }
       ],
       "families": [
-        "neutral",
+        "grey",
         "brand",
         "accent",
         "green",
-        "red",
-        "orange"
+        "orange",
+        "red"
       ]
     },
     "background": {
-      "summary": "The four backgrounds every slide and page is built on.",
+      "summary": "The four slide and page backgrounds, plus an Intense and a Subtle background for Brand, Green, Orange and Red, for White and Grey slides and for Dark.",
       "items": [
         {
           "token": "bg-white",
-          "ref": "neutral-0",
+          "ref": "grey-0",
           "name": "White",
           "use": "White slides and pages; cards on Grey."
         },
         {
           "token": "bg-grey",
-          "ref": "neutral-100",
+          "ref": "grey-100",
           "name": "Grey",
           "use": "Grey slides and pages; quiet panels on White."
         },
         {
           "token": "bg-dark",
-          "ref": "neutral-1300",
+          "ref": "grey-1300",
           "name": "Dark",
           "use": "Dark slides and pages, covers."
         },
@@ -147,25 +339,212 @@
           "name": "Brand",
           "use": "Chips, buttons and labels that must stand out."
         }
+      ],
+      "families": [
+        "brand",
+        "green",
+        "orange",
+        "red"
+      ],
+      "light": [
+        {
+          "token": "bg-brand-intense",
+          "ref": "brand-500",
+          "family": "brand",
+          "name": "Brand intense",
+          "use": "Solid brand chips, badges and highlights."
+        },
+        {
+          "token": "bg-brand-subtle",
+          "ref": "brand-a50",
+          "family": "brand",
+          "name": "Brand subtle",
+          "use": "Quiet brand panels, tags and highlighted rows. Text on it: text-brand-normal; outline border-brand."
+        },
+        {
+          "token": "bg-green-intense",
+          "ref": "green-600",
+          "family": "green",
+          "name": "Green intense",
+          "use": "Reserved — not used by default. Status backgrounds use Subtle."
+        },
+        {
+          "token": "bg-green-subtle",
+          "ref": "green-a50",
+          "family": "green",
+          "name": "Green subtle",
+          "use": "Default green background: chips, badges, tags, alert callouts and highlighted rows. Text on it: text-green-normal; outline border-green."
+        },
+        {
+          "token": "bg-orange-intense",
+          "ref": "orange-600",
+          "family": "orange",
+          "name": "Orange intense",
+          "use": "Reserved — not used by default. Status backgrounds use Subtle."
+        },
+        {
+          "token": "bg-orange-subtle",
+          "ref": "orange-a50",
+          "family": "orange",
+          "name": "Orange subtle",
+          "use": "Default orange background: chips, badges, tags, alert callouts and highlighted rows. Text on it: text-orange-normal; outline border-orange."
+        },
+        {
+          "token": "bg-red-intense",
+          "ref": "red-600",
+          "family": "red",
+          "name": "Red intense",
+          "use": "Reserved — not used by default. Status backgrounds use Subtle."
+        },
+        {
+          "token": "bg-red-subtle",
+          "ref": "red-a50",
+          "family": "red",
+          "name": "Red subtle",
+          "use": "Default red background: chips, badges, tags, alert callouts and highlighted rows. Text on it: text-red-normal; outline border-red."
+        }
+      ],
+      "dark": [
+        {
+          "token": "bg-on-dark-brand-intense",
+          "ref": "brand-400",
+          "family": "brand",
+          "name": "Brand intense",
+          "use": "Solid brand chips, badges and highlights on Dark."
+        },
+        {
+          "token": "bg-on-dark-brand-subtle",
+          "ref": "brand-a150",
+          "family": "brand",
+          "name": "Brand subtle",
+          "use": "Quiet brand panels, tags and highlighted rows on Dark. Text on it: text-on-dark-brand-normal; outline border-on-dark-brand."
+        },
+        {
+          "token": "bg-on-dark-green-intense",
+          "ref": "green-600",
+          "family": "green",
+          "name": "Green intense",
+          "use": "Reserved — not used by default. Status backgrounds use Subtle."
+        },
+        {
+          "token": "bg-on-dark-green-subtle",
+          "ref": "green-a200",
+          "family": "green",
+          "name": "Green subtle",
+          "use": "Default green background: chips, badges, tags, alert callouts and highlighted rows on Dark. Text on it: text-on-dark-green-normal; outline border-on-dark-green."
+        },
+        {
+          "token": "bg-on-dark-orange-intense",
+          "ref": "orange-600",
+          "family": "orange",
+          "name": "Orange intense",
+          "use": "Reserved — not used by default. Status backgrounds use Subtle."
+        },
+        {
+          "token": "bg-on-dark-orange-subtle",
+          "ref": "orange-a150",
+          "family": "orange",
+          "name": "Orange subtle",
+          "use": "Default orange background: chips, badges, tags, alert callouts and highlighted rows on Dark. Text on it: text-on-dark-orange-normal; outline border-on-dark-orange."
+        },
+        {
+          "token": "bg-on-dark-red-intense",
+          "ref": "red-600",
+          "family": "red",
+          "name": "Red intense",
+          "use": "Reserved — not used by default. Status backgrounds use Subtle."
+        },
+        {
+          "token": "bg-on-dark-red-subtle",
+          "ref": "red-a150",
+          "family": "red",
+          "name": "Red subtle",
+          "use": "Default red background: chips, badges, tags, alert callouts and highlighted rows on Dark. Text on it: text-on-dark-red-normal; outline border-on-dark-red."
+        }
       ]
     },
     "border": {
-      "summary": "One border colour per background: for card outlines, stat boxes, logo panels, table lines and dividers.",
+      "summary": "One grey border per background (card outlines, stat boxes, logo panels, table lines, dividers), plus one border each for Brand, Green, Orange and Red.",
       "light": [
         {
           "token": "border-light",
-          "ref": "neutral-200",
+          "ref": "grey-200",
           "name": "Border",
-          "use": "Cards, stat boxes, logo panels, table lines and dividers on White and Grey."
+          "use": "Cards, stat boxes, logo panels, table lines and dividers on White and Grey.",
+          "family": "grey"
+        },
+        {
+          "token": "border-brand",
+          "ref": "brand-500",
+          "family": "brand",
+          "name": "Brand border",
+          "use": "Outlines of brand chips, tags, highlighted cards and inputs."
+        },
+        {
+          "token": "border-green",
+          "ref": "green-600",
+          "family": "green",
+          "name": "Green border",
+          "use": "Outlines of green cards, tags and inputs."
+        },
+        {
+          "token": "border-orange",
+          "ref": "orange-600",
+          "family": "orange",
+          "name": "Orange border",
+          "use": "Outlines of orange cards, tags and inputs."
+        },
+        {
+          "token": "border-red",
+          "ref": "red-600",
+          "family": "red",
+          "name": "Red border",
+          "use": "Outlines of red cards, tags and inputs."
         }
       ],
       "dark": [
         {
           "token": "border-dark",
-          "ref": "neutral-1000",
+          "ref": "grey-1000",
           "name": "Border",
-          "use": "Cards, table lines and dividers on Dark."
+          "use": "Cards, table lines and dividers on Dark.",
+          "family": "grey"
+        },
+        {
+          "token": "border-on-dark-brand",
+          "ref": "brand-400",
+          "family": "brand",
+          "name": "Brand border",
+          "use": "Outlines of brand chips, tags, highlighted cards and inputs on Dark."
+        },
+        {
+          "token": "border-on-dark-green",
+          "ref": "green-600",
+          "family": "green",
+          "name": "Green border",
+          "use": "Outlines of green cards, tags and inputs on Dark."
+        },
+        {
+          "token": "border-on-dark-orange",
+          "ref": "orange-600",
+          "family": "orange",
+          "name": "Orange border",
+          "use": "Outlines of orange cards, tags and inputs on Dark."
+        },
+        {
+          "token": "border-on-dark-red",
+          "ref": "red-600",
+          "family": "red",
+          "name": "Red border",
+          "use": "Outlines of red cards, tags and inputs on Dark."
         }
+      ],
+      "families": [
+        "grey",
+        "brand",
+        "green",
+        "orange",
+        "red"
       ]
     }
   },
@@ -407,8 +786,8 @@
       }
     },
     {
-      "id": "neutral",
-      "title": "Neutrals",
+      "id": "grey",
+      "title": "Grey",
       "ramp": {
         "0": "#FFFFFF",
         "50": "#F7F7F7",
@@ -429,7 +808,61 @@
     }
   ],
   "rules": [
-    "Each color family has a base step (Brand 500, Accent 500, Green 700, Red 600, Orange 500). Use the base as the default color of that family.",
-    "Alpha steps (a50–a700) are the base color at the stated opacity."
-  ]
+    "Colour names: Brand, Accent, Green, Red, Orange and Grey. Use only these names; steps are written as family + number (Grey 700, Brand 500).",
+    "Each colour family has a base step (Brand 500, Accent 500, Green 700, Red 600, Orange 500). Use the base as the default colour of that family.",
+    "Alpha steps (a50–a700) are the base colour at the stated opacity.",
+    "Colour hierarchy, Layer 1 (grey): slide and document backgrounds (bg-white, bg-grey, bg-dark, bg-brand), grey cards, grey borders and grey text. This is the default for everything.",
+    "Colour hierarchy, Layer 2 (Green, Orange, Red): only to show an emotion or state (Green = positive, Orange = at risk, Red = wrong) in a few reserved places, such as chips, badges, tags, alert callouts and highlighted values. Never as a slide or page background, and never for decoration.",
+    "Green, Orange and Red backgrounds default to Subtle (bg-<colour>-subtle, bg-on-dark-<colour>-subtle). Do not use the Intense ones for now.",
+    "On a Green, Orange or Red background, text and icons use the same colour's text roles (Normal for labels and titles, Subtle for supporting text), and the outline uses that colour's border. Example, a red chip on White: bg-red-subtle + text-red-normal + border-red. On Dark use the on-dark versions.",
+    "Never mix colours in one element (no green text on a red background).",
+    "Icons are text: colour every icon with the text role of its family and level (grey icons text-grey-* / text-on-dark-*, brand icons text-brand-* / text-on-dark-brand-*, green icons text-green-* / text-on-dark-green-*, orange icons text-orange-* / text-on-dark-orange-*, red icons text-red-* / text-on-dark-red-*). Never give an icon a colour that is not a text role."
+  ],
+  "colorHierarchy": {
+    "summary": "Two layers. Layer 1 is grey and carries every slide, page and card. Layer 2 is Green, Orange and Red, used only to show an emotion or state.",
+    "layers": [
+      {
+        "layer": 1,
+        "name": "Grey",
+        "roles": [
+          "bg-white",
+          "bg-grey",
+          "bg-dark",
+          "bg-brand",
+          "border-light",
+          "border-dark",
+          "text-grey-*",
+          "text-on-dark-*"
+        ],
+        "use": "Backgrounds of slides and documents, and grey cards. The default for everything."
+      },
+      {
+        "layer": 2,
+        "name": "Green, Orange, Red",
+        "roles": [
+          "bg-<colour>-subtle",
+          "border-<colour>",
+          "text-<colour>-*",
+          "and the on-dark versions"
+        ],
+        "use": "Only where something must read as positive (Green), at risk (Orange) or wrong (Red): chips, badges, tags, alert callouts, highlighted rows or values. Sits on top of a Layer 1 background."
+      }
+    ],
+    "recipes": [
+      {
+        "name": "Chip / badge / tag",
+        "light": "bg-<colour>-subtle + text-<colour>-normal (icon too) + border-<colour>",
+        "dark": "bg-on-dark-<colour>-subtle + text-on-dark-<colour>-normal (icon too) + border-on-dark-<colour>",
+        "example": "Red chip on White: bg-red-subtle, text-red-normal, border-red."
+      },
+      {
+        "name": "Callout / panel",
+        "light": "bg-<colour>-subtle + border-<colour>; title text-<colour>-normal, body text-<colour>-subtle or text-grey-normal",
+        "dark": "same with the on-dark roles"
+      }
+    ],
+    "defaults": [
+      "Green, Orange and Red backgrounds use Subtle by default. Do not use the Intense ones for now; they are reserved."
+    ]
+  }
 }

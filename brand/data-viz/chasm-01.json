@@ -45,11 +45,11 @@
     "left": "accent",
     "right": "brand-200",
     "areaOpacity": 0.1,
-    "chasm": "neutral-1100",
+    "chasm": "grey-1100",
     "warning": "red-400",
-    "value": "neutral-0",
-    "caption": "neutral-300",
-    "axis": "neutral-1000"
+    "value": "grey-0",
+    "caption": "grey-300",
+    "axis": "grey-1000"
   },
   "layout": {
     "width": 1780,
@@ -76,11 +76,11 @@
     "tracking": 0.12
   },
   "mapping": {
-    "#132335 background": "Dark surface (neutral-1300)",
+    "#132335 background": "Dark surface (grey-1300)",
     "#68DD68 left curve": "accent-500",
     "#87BEFF right curve": "brand-200",
     "#E58A6A chasm": "red-400",
-    "#A9B8CE captions": "neutral-300",
+    "#A9B8CE captions": "grey-300",
     "TASA Bold 52 values": "Display Small 48 Semibold",
     "values": "placeholders",
     "background": "bg-dark (the chart is drawn on Dark everywhere, including the gallery)"

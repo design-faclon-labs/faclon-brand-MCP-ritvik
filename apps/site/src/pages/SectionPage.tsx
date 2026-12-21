@@ -8,7 +8,8 @@ import { BorderWidthScale, ElevationScale, RadiusScale, SpacingScale } from "../
 import { InfographicGallery } from "../components/InfographicGallery";
 import { ClientLibrary, CobrandExamples, IllustrationLibrary, PartnerLibrary, PeopleLibrary } from "../components/Clients";
 import { DeckMaster, DeckTextSizes, DocMaster, GenericLayouts, SurfaceCards, TemplateGallery } from "../components/Layouts";
-import { Block, CodeBlock, CopyField, Pending, Status, useCopy } from "../components/ui";
+import { Block, CodeBlock, CopyField, Details, Pending, Status, useCopy } from "../components/ui";
+import { ColorHierarchy, ColorRoles, Tabs } from "../components/ColorRoles";
 import { useState } from "react";
 
 type Renderer = (sub: string) => ReactNode | null;
@@ -189,63 +190,13 @@ function ColorValues() {
   );
 }
 
-/** Usage colours for one kind (text / background / border), split by light and dark layouts. */
-function UsageSection({ kind }: { kind: "text" | "background" | "border" }) {
-  const g = colors.usage?.[kind];
-  if (!g) return null;
-  const bgHex = (t: string) => colors.usage?.background.items?.find((x) => x.token === t)?.hex ?? "#fff";
-  const groups: [string, typeof g.light][] = g.items ? [["", g.items]] : [["On White and Grey", g.light], ["On Dark", g.dark]];
+/** Ramps for every colour family, one tab at a time. */
+function ColorRamps() {
+  const [id, setId] = useState(colors.groups[0]?.id ?? "brand");
   return (
     <div className="usage-section">
-      {g.summary && <p className="type-body-medium-regular muted lead">{g.summary}</p>}
-      {groups.map(([label, list]) => (
-        <div key={label} className="usage-group">
-          {label && <span className="label">{label}</span>}
-          {(() => {
-            const tiles = (items: typeof list) => (
-              <div className={`usage-tiles${items.length === 4 ? " four" : items.length === 1 ? " one" : ""}`}>
-                {items.map((u) => (
-                  <div key={u.token} className="usage-tile">
-                    {kind === "border" ? (
-                      <div className="usage-swatch border-stage" style={{ background: bgHex(label === "On Dark" ? "bg-dark" : "bg-white") }}>
-                        <span style={{ borderColor: u.hex }} />
-                      </div>
-                    ) : (
-                      <div className="usage-swatch" style={{ background: u.hex, opacity: u.opacity ?? 1, height: kind === "background" ? 120 : undefined }} />
-                    )}
-                    <div className="usage-meta">
-                      <div><span className="type-body-medium-medium">{u.name ?? u.token}</span> <span className="mono muted">{u.hex}</span></div>
-                      <p className="type-body-small-regular muted">{u.use}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            );
-            const pending = <div className="pending"><p className="type-body-small-regular muted">{label} {kind} colours will appear here.</p></div>;
-            if (!g.families) return list.length ? tiles(list) : pending;
-            const name = (f: string) => colors.groups.find((x) => x.id === f)?.title ?? f;
-            const done = g.families.filter((f) => list.some((u) => u.family === f));
-            const todo = g.families.filter((f) => !done.includes(f));
-            return (
-              <>
-                {done.map((f) => (
-                  <div key={f} className="usage-family">
-                    <span className="type-body-medium-medium">{name(f)}</span>
-                    {tiles(list.filter((u) => u.family === f))}
-                  </div>
-                ))}
-                {todo.length > 0 && (
-                  <div className="pending">
-                    <p className="type-body-small-regular muted">
-                      {todo.map(name).join(", ")} text colours (Normal, Subtle, Muted){done.length ? "" : ` ${label.toLowerCase()}`} will appear here.
-                    </p>
-                  </div>
-                )}
-              </>
-            );
-          })()}
-        </div>
-      ))}
+      <Tabs value={id} onChange={setId} options={colors.groups.map((g) => [g.id, g.title ?? g.id] as [string, string])} />
+      <ColorRamp id={id} />
     </div>
   );
 }
@@ -315,7 +266,7 @@ const tools = [
   ["list_assets", "Logo files and other brand assets."],
   ["check_colour", "Is a hex in the palette? If not, the nearest palette colours."],
   ["search_icons", "Find icons in the Lucide library by meaning."],
-  ["get_icon", "SVG for one icon, Neutral by default."],
+  ["get_icon", "SVG for one icon, Grey by default."],
   ["list_chart_references", "Chart reference library by category."],
   ["suggest_chart", "Recommend a chart for a question or dataset."],
   ["get_chart_reference", "Full chart reference: rules, data shape and a Faclon rendering."],
@@ -345,7 +296,7 @@ const renderers: Record<string, Renderer> = {
       <>
         <p className="type-body-medium-regular muted">
           Every icon comes from <a className="link" href={iconData.library.url} target="_blank" rel="noreferrer">{iconData.library.name}</a>.
-          Icons are Neutral by default. Pick a size and stroke, then copy or download.
+          Icons are Grey by default. Pick a size and stroke, then copy or download.
         </p>
         <IconBrowser />
       </>
@@ -362,7 +313,8 @@ const renderers: Record<string, Renderer> = {
   typography: (sub) =>
     sub === "typefaces" ? <TypefaceCards /> : sub === "scale" ? <TypeScale /> : sub === "rules" ? <Rules rules={type.rules} /> : null,
   color: (sub) =>
-    sub === "palette" ? <KeyPalette /> : sub === "values" ? <ColorValues /> : sub === "text-colors" ? <UsageSection kind="text" /> : sub === "background-colors" ? <UsageSection kind="background" /> : sub === "border-colors" ? <UsageSection kind="border" /> : sub === "usage" ? <Rules rules={colors.rules} /> : <ColorRamp id={sub} />,
+    sub === "palette" ? <KeyPalette /> : sub === "hierarchy" ? <ColorHierarchy /> : sub === "roles" ? <ColorRoles /> : sub === "ramps" ? <ColorRamps /> :
+    sub === "values" ? <Details label="all colour values"><ColorValues /></Details> : sub === "usage" ? <Details label="all colour rules"><Rules rules={colors.rules} /></Details> : null,
   "ai-guidelines": (sub) =>
     sub === "connect" ? <Connect /> :
     sub === "tools" ? (

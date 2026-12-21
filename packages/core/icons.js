@@ -7,7 +7,7 @@ const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 /** "a-arrow-down" -> "AArrowDown" (the lucide-react component name). */
 export const pascalName = (name) => name.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
 
-/** Icon colour: any hex, or a palette ref ("brand", "neutral-600"). Defaults to the brand default (Neutral). */
+/** Icon colour: any hex, or a palette ref ("brand", "grey-600"). Defaults to the brand default (Grey). */
 export function iconHex(iconography, color, value) {
   const v = value || iconography.defaults.color;
   if (/^#[0-9a-f]{6}$/i.test(v)) return v.toUpperCase();

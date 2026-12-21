@@ -211,11 +211,11 @@ export function DocMaster() {
   const rows: [string, string][] = [
     ["Page", `${fam.page.width} × ${fam.page.height} px — A4 proportion, prints to A4`],
     ["Margins", `${M.margin} px on every side`],
-    ["Header", "Section label (Body / XSmall / Semibold, uppercase, Neutral muted) left · logo 19 px tall right · Border light rule below"],
-    ["Footer", "Note left (Body / XSmall / Medium, Neutral muted) · page number right (Body / XSmall / Bold) · rule above"],
+    ["Header", "Section label (Body / XSmall / Semibold, uppercase, Grey muted) left · logo 19 px tall right · Border light rule below"],
+    ["Footer", "Note left (Body / XSmall / Medium, Grey muted) · page number right (Body / XSmall / Bold) · rule above"],
     ["Page heading", "Eyebrow (Body / XSmall / Bold, Brand, uppercase) · title Heading / Large / Semibold · lead Body / Small / Regular"],
     ["Body", "Section heads Body / Medium / Bold · text Body / XSmall / Regular · bullets as small Brand squares"],
-    ["Key figures", "Up to 5 cards on Grey, value Heading / Small / Semibold in Brand, label in Neutral subtle"],
+    ["Key figures", "Up to 5 cards on Grey, value Heading / Small / Semibold in Brand, label in Grey subtle"],
     ["Columns", `Two 330 px columns, ${M.columns.gap} px gap`],
     ["Dark pages", "Cover and part dividers on Dark with the white logo; Accent for labels and rules"],
   ];

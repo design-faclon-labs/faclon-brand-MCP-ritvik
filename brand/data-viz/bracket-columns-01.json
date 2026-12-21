@@ -69,17 +69,17 @@
     "bracket": "body-large-regular"
   },
   "colors": {
-    "referenceBar": "neutral-400",
+    "referenceBar": "grey-400",
     "bar": "brand",
-    "referenceText": "neutral-700",
+    "referenceText": "grey-700",
     "valueText": "brand",
-    "innerText": "neutral-0",
+    "innerText": "grey-0",
     "innerSub": "brand-100",
-    "label": "neutral-700",
-    "labelStrong": "neutral-1300",
-    "bracket": "neutral-700",
-    "reference": "neutral-400",
-    "axis": "neutral-200"
+    "label": "grey-700",
+    "labelStrong": "grey-1300",
+    "bracket": "grey-700",
+    "reference": "grey-400",
+    "axis": "grey-200"
   },
   "layout": {
     "width": 900,
@@ -99,7 +99,7 @@
     "axisWidth": "border-width-thin"
   },
   "mapping": {
-    "#B4BCD3 reference bar": "neutral-400",
+    "#B4BCD3 reference bar": "grey-400",
     "#1655F2": "brand-500",
     "TASA Bold 36 values": "Heading XLarge 32 Semibold",
     "TASA 29 inner": "Heading Large 24 Semibold",
@@ -107,7 +107,7 @@
     "values": "placeholders"
   },
   "rules": [
-    "First column is the reference in Neutral 400; later columns in Brand with the multiple inside.",
+    "First column is the reference in Grey 400; later columns in Brand with the multiple inside.",
     "Brackets start at the reference and end above each later column; nearest target sits lowest.",
     "A dashed line at the reference height helps the eye compare."
   ]

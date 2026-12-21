@@ -89,19 +89,19 @@
       "from": "brand",
       "to": "brand-600",
       "name": "brand-100",
-      "value": "neutral-0"
+      "value": "grey-0"
     },
     "hero": {
       "from": "accent",
       "to": "green-600",
-      "name": "neutral-0",
-      "value": "neutral-0"
+      "name": "grey-0",
+      "value": "grey-0"
     }
   },
   "accents": {
     "growth": "green-600",
     "callout": "green-600",
-    "description": "neutral-700"
+    "description": "grey-700"
   },
   "typography": {
     "name": "heading-medium-semibold",

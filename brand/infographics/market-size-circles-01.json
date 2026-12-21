@@ -18,12 +18,12 @@
     "target"
   ],
   "dataShape": {
-    "tiers": "three, outer to inner: { tone: 'neutral' | 'brand' | 'accent', name, chip?, body (**bold** ok), circle: { label, value, sub? } }"
+    "tiers": "three, outer to inner: { tone: 'grey' | 'brand' | 'accent', name, chip?, body (**bold** ok), circle: { label, value, sub? } }"
   },
   "sample": {
     "tiers": [
       {
-        "tone": "neutral",
+        "tone": "grey",
         "name": "TAM · The ocean",
         "chip": "XX.X% CAGR",
         "body": "All AI spend across global industrial automation - **$XXB today compounding to ~$XXB by 20XX**. Rapidly growing, not just big.",
@@ -57,14 +57,14 @@
     ]
   },
   "tones": {
-    "neutral": {
+    "grey": {
       "fill": "bg-grey",
-      "stroke": "text-neutral-muted",
+      "stroke": "text-grey-muted",
       "dashed": true,
-      "label": "text-neutral-subtle",
-      "value": "text-neutral-normal",
-      "sub": "text-neutral-muted",
-      "bar": "text-neutral-muted",
+      "label": "text-grey-subtle",
+      "value": "text-grey-normal",
+      "sub": "text-grey-muted",
+      "bar": "text-grey-muted",
       "chip": "accent-400",
       "chipText": "accent-1000"
     },
@@ -73,7 +73,7 @@
       "stroke": "brand",
       "label": "brand",
       "value": "brand-700",
-      "sub": "text-neutral-subtle",
+      "sub": "text-grey-subtle",
       "bar": "brand",
       "chip": "brand-50",
       "chipText": "brand"
@@ -116,7 +116,7 @@
     "chipPadX": "space-5",
     "chipPadY": "space-4",
     "chipRadius": "radius-large",
-    "bodyColor": "text-neutral-normal",
+    "bodyColor": "text-grey-normal",
     "connectorWidth": "border-width-thicker",
     "pinRadius": 6,
     "pinFill": "bg-white"
@@ -132,7 +132,7 @@
         "cx": 794,
         "cy": 422,
         "r": 324,
-        "tone": "neutral"
+        "tone": "grey"
       },
       {
         "cx": 794,
@@ -200,12 +200,12 @@
     ]
   },
   "mapping": {
-    "#E5E9EE TAM fill · #A6B1BC dashed": "bg-grey · text-neutral-muted dashed",
+    "#E5E9EE TAM fill · #A6B1BC dashed": "bg-grey · text-grey-muted dashed",
     "#1655F2 SAM": "brand / brand-50 fill",
     "#123FA8 SAM value": "brand-700",
     "#B4FF6B→#68DD68 SOM": "accent-300 → accent-500",
     "#115B29 SOM text": "accent-900",
-    "#7B8B9D / #1655F2 / #2D942D card bars": "text-neutral-muted / brand / accent-700",
+    "#7B8B9D / #1655F2 / #2D942D card bars": "text-grey-muted / brand / accent-700",
     "#B4FF6B CAGR chip": "accent-400",
     "#EAF0FE · #EDFBDC chips": "brand-50 · accent-100",
     "Outfit 17–18 caps labels": "Body Large 16 Bold caps (Outfit is not a brand font)",
@@ -215,7 +215,7 @@
     "figures": "placeholders (market and plan numbers are confidential)"
   },
   "rules": [
-    "Three tiers only: TAM in Neutral (dashed), SAM in Brand, SOM in Accent; each callout repeats the tier colour on its bar.",
+    "Three tiers only: TAM in Grey (dashed), SAM in Brand, SOM in Accent; each callout repeats the tier colour on its bar.",
     "Values in the circles, explanation in the callouts; never invent figures."
   ]
 }

@@ -122,15 +122,15 @@
     "footnote": "body-large-bold"
   },
   "colors": {
-    "panelBefore": "neutral-50",
+    "panelBefore": "grey-50",
     "panelAfter": "brand-50",
-    "barBefore": "neutral-400",
+    "barBefore": "grey-400",
     "barAfter": "brand",
-    "textBefore": "neutral-700",
+    "textBefore": "grey-700",
     "textAfter": "brand",
-    "headline": "neutral-1300",
-    "tick": "neutral-700",
-    "axis": "neutral-1300"
+    "headline": "grey-1300",
+    "tick": "grey-700",
+    "axis": "grey-1300"
   },
   "layout": {
     "width": 1290,
@@ -153,12 +153,12 @@
     "plotTopFromHeadline": "space-9"
   },
   "mapping": {
-    "#F3F5F9 era 1 panel": "neutral-50",
+    "#F3F5F9 era 1 panel": "grey-50",
     "#EAF0FF era 2 panel": "brand-50",
-    "#A9B8D6 era 1 bars": "neutral-400",
+    "#A9B8D6 era 1 bars": "grey-400",
     "#1655F2": "brand-500 (exact)",
-    "#64758D labels": "neutral-700",
-    "#192839 headline · axis": "neutral-1300",
+    "#64758D labels": "grey-700",
+    "#192839 headline · axis": "grey-1300",
     "Inter Bold 18/17 caps": "Body Large 16 Bold, tracking 0.12em",
     "Inter Medium 24": "Heading Large 24 Medium (TASA)",
     "Inter 18 values · ticks": "Body Large 16 Semibold / Medium",
@@ -167,7 +167,7 @@
     "values": "sample numbers (the deck's quarterly counts are not stored)"
   },
   "rules": [
-    "Two eras only: era 1 bars in Neutral 400 on Neutral 50, era 2 bars in Brand on Brand 50.",
+    "Two eras only: era 1 bars in Grey 400 on Grey 50, era 2 bars in Brand on Brand 50.",
     "Every bar gets its value on top, in the era's text colour; show only a few period labels.",
     "Name each era above its bars: caps eyebrow in the era colour, then a two-line headline.",
     "One baseline, no gridlines, no Y axis."

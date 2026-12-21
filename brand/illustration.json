@@ -8,7 +8,7 @@
       "file": "brand/assets/illustrations/faclon-product-stack.svg",
       "format": "svg",
       "source": "Figma · Design-MCP-ritvik · 58:1489",
-      "background": "neutral-1300",
+      "background": "grey-1300",
       "width": 406,
       "height": 713,
       "layers": [
@@ -144,8 +144,8 @@
           "dots": "border-light",
           "pinFill": "bg-white",
           "labelFill": "bg-white",
-          "labelBorder": "text-neutral-subtle",
-          "labelText": "text-neutral-normal",
+          "labelBorder": "text-grey-subtle",
+          "labelText": "text-grey-normal",
           "hq": "brand",
           "charWidth": 0.52,
           "labelGap": "space-4"

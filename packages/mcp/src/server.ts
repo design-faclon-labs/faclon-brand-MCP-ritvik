@@ -14,7 +14,7 @@ export function createServer() {
   const server = new McpServer(
     { name: meta.mcp.serverName, version: meta.version },
     {
-      instructions: `${meta.name} brand system. Before designing anything on-brand (UI, social posts, one-pagers, reports, decks), call get_brand_overview, then get_guidelines for each section you need, then get_tokens for exact values. Never invent colors, fonts or sizes not returned here; check any other colour with check_colour and flag off-palette ones. Every icon must come from search_icons + get_icon (the brand icon library); never draw icons or use another set. For any chart, start from list_chart_references / suggest_chart and follow get_chart_reference; for roadmaps, phases and other story graphics use list_infographics / get_infographic / render_infographic; reference images show layout only — always use Faclon colours. For slides and documents, use list_layout_templates / get_layout_template and the general rules in get_guidelines(\"layouts\"); when no template fits, build a new slide from get_slide_kit (colour roles + blocks) with render_deck rows. Backgrounds, borders and text always use the colour roles (bg-*, border-*, text-*). Text sizes on slides follow the deck text-size roles (get_slide_kit.textSizes): nothing below 14 px, paragraphs 18–24 px. Sections marked "pending" have no approved guidance yet: say so instead of guessing.`,
+      instructions: `${meta.name} brand system. Before designing anything on-brand (UI, social posts, one-pagers, reports, decks), call get_brand_overview, then get_guidelines for each section you need, then get_tokens for exact values. Never invent colors, fonts or sizes not returned here; check any other colour with check_colour and flag off-palette ones. Every icon must come from search_icons + get_icon (the brand icon library); never draw icons or use another set. For any chart, start from list_chart_references / suggest_chart and follow get_chart_reference; for roadmaps, phases and other story graphics use list_infographics / get_infographic / render_infographic; reference images show layout only — always use Faclon colours. For slides and documents, use list_layout_templates / get_layout_template and the general rules in get_guidelines(\"layouts\"); when no template fits, build a new slide from get_slide_kit (colour roles + blocks) with render_deck rows. Backgrounds, borders and text always use the colour roles (bg-*, border-*, text-*). Colour names are Brand, Accent, Green, Red, Orange and Grey only (steps: Grey 700, Brand 500). Icons are text: colour every icon with the text role of its family and level (grey icon → text-grey-* / text-on-dark-*; brand icon → text-brand-* / text-on-dark-brand-*; green → text-green-*; orange → text-orange-*; red → text-red-*, and the on-dark versions on Dark). Colour hierarchy: Layer 1 is grey (slide/page backgrounds, grey cards, grey text and borders) and is the default; Layer 2 is Green (positive), Orange (at risk) and Red (wrong), used only to show an emotion or state in reserved places (chips, badges, tags, alert callouts, highlighted values), never as a slide background or decoration. Their backgrounds default to Subtle; do not use Intense for now. A chip = bg-<colour>-subtle + text-<colour>-normal (icon too) + border-<colour>; on Dark the on-dark versions (bg-on-dark-…, border-on-dark-…, text-on-dark-<colour>-*). Text sizes on slides follow the deck text-size roles (get_slide_kit.textSizes): nothing below 14 px, paragraphs 18–24 px. Sections marked "pending" have no approved guidance yet: say so instead of guessing.`,
     }
   );
 
@@ -70,10 +70,10 @@ export function createServer() {
     "get_icon",
     {
       title: "Get brand icon SVG",
-      description: `SVG for one icon. Colour defaults to the brand default (Neutral); pass any hex (e.g. #1655F2) or palette ref (e.g. brand, neutral-600) to suit where it is used. Sizes ${ico.sizes.join("/")}px, stroke ${ico.strokeWidths.join(" or ")}.`,
+      description: `SVG for one icon. Colour defaults to the brand default (Grey); pass any hex (e.g. #1655F2) or palette ref (e.g. brand, grey-600) to suit where it is used. Sizes ${ico.sizes.join("/")}px, stroke ${ico.strokeWidths.join(" or ")}.`,
       inputSchema: {
         name: z.string().describe("Icon name from search_icons, e.g. house"),
-        color: z.string().optional().describe("Hex (#1655F2) or palette ref (brand, neutral-600). Omit for the default Neutral."),
+        color: z.string().optional().describe("Hex (#1655F2) or palette ref (brand, grey-600). Omit for the default Grey."),
         size: z.number().int().min(8).max(512).optional(),
         strokeWidth: z.number().min(0.5).max(4).optional(),
       },
@@ -289,7 +289,7 @@ export function createServer() {
     "get_slide_kit",
     {
       title: "Slide kit: colour roles + blocks",
-      description: "Everything needed to build a NEW deck slide when no template fits: the text sizes (role → type style, 14 px minimum), the colour roles (bg-*, border-*, text-* with their use), the three slide layouts, the rules, and the catalogue of content blocks with their data shapes. Then call render_deck with { layout, rows, content: { title, footnote } }. Colours are applied from the roles automatically; never pass colours.",
+      description: "Everything needed to build a NEW deck slide when no template fits: the text sizes (role → type style, 14 px minimum), the colour roles (bg-*, border-*, text-* for Grey, Brand, Green, Orange and Red, with their use; icons take text roles), the three slide layouts, the rules, and the catalogue of content blocks with their data shapes. Then call render_deck with { layout, rows, content: { title, footnote } }. Colours are applied from the roles automatically; never pass colours.",
       inputSchema: {},
     },
     async () => text(slideKit())

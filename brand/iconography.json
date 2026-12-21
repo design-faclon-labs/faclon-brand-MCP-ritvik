@@ -1,6 +1,6 @@
 {
   "$status": "in-progress",
-  "$note": "All icons come from Lucide. Icons are Neutral by default; change the colour to suit where the icon is used.",
+  "$note": "All icons come from Lucide. Icons are Grey by default; change the colour to suit where the icon is used.",
   "library": {
     "name": "Lucide",
     "package": "lucide-static",
@@ -10,7 +10,7 @@
     "grid": 24
   },
   "defaults": {
-    "color": "neutral-1200",
+    "color": "grey-1200",
     "size": 24,
     "strokeWidth": 2
   },
@@ -27,7 +27,7 @@
   ],
   "rules": [
     "Use only icons from the Lucide library. Do not draw icons or take them from other icon sets.",
-    "Icons use the default Neutral colour. Change the colour to suit where the icon is used.",
+    "Icons use the default Grey colour. Change the colour to suit where the icon is used.",
     "Keep Lucide's style: outline icons on a 24 \u00d7 24 grid with round caps and joins. Scale icons evenly; never stretch them."
   ]
 }

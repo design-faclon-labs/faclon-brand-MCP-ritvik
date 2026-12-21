@@ -13,8 +13,8 @@
         "id": "light",
         "label": "White",
         "background": "bg-white",
-        "text": "text-neutral-normal",
-        "muted": "text-neutral-subtle",
+        "text": "text-grey-normal",
+        "muted": "text-grey-subtle",
         "accent": "brand",
         "highlight": "brand",
         "logo": "light"
@@ -23,8 +23,8 @@
         "id": "grey",
         "label": "Grey",
         "background": "bg-grey",
-        "text": "text-neutral-normal",
-        "muted": "text-neutral-subtle",
+        "text": "text-grey-normal",
+        "muted": "text-grey-subtle",
         "accent": "brand",
         "highlight": "brand",
         "logo": "light"
@@ -142,10 +142,10 @@
           "light": {
             "line": "border-light",
             "cardBorder": "border-light",
-            "ink": "text-neutral-normal",
-            "muted": "text-neutral-subtle",
-            "faint": "text-neutral-muted",
-            "iconColor": "text-neutral-normal",
+            "ink": "text-grey-normal",
+            "muted": "text-grey-subtle",
+            "faint": "text-grey-muted",
+            "iconColor": "text-grey-normal",
             "segmentEmpty": "bg-white",
             "dotBorder": "border-light",
             "bannerInk": "bg-dark",
@@ -155,7 +155,7 @@
             "tag": "bg-brand",
             "accent": "brand",
             "positive": "accent-700",
-            "negative": "red-500",
+            "red": "red-500",
             "info": "brand",
             "bannerHighlight": "accent",
             "bannerText": "text-on-dark-normal",
@@ -177,10 +177,10 @@
           "grey": {
             "line": "border-light",
             "cardBorder": "border-light",
-            "ink": "text-neutral-normal",
-            "muted": "text-neutral-subtle",
-            "faint": "text-neutral-muted",
-            "iconColor": "text-neutral-normal",
+            "ink": "text-grey-normal",
+            "muted": "text-grey-subtle",
+            "faint": "text-grey-muted",
+            "iconColor": "text-grey-normal",
             "segmentEmpty": "bg-grey",
             "dotBorder": "border-light",
             "bannerInk": "bg-dark",
@@ -190,7 +190,7 @@
             "tag": "bg-brand",
             "accent": "brand",
             "positive": "accent-700",
-            "negative": "red-500",
+            "red": "red-500",
             "info": "brand",
             "bannerHighlight": "accent",
             "bannerText": "text-on-dark-normal",
@@ -225,7 +225,7 @@
             "tag": "bg-brand",
             "accent": "accent",
             "positive": "accent",
-            "negative": "red-400",
+            "red": "red-400",
             "info": "brand-200",
             "bannerHighlight": "accent",
             "bannerText": "text-on-dark-normal",
@@ -923,7 +923,7 @@
           "emphasis": [
             "accent",
             "positive",
-            "negative",
+            "red",
             "info",
             "bannerHighlight"
           ],
@@ -940,7 +940,7 @@
           "numberedList": "Big numbered rows. { type, items: [string] } (≤5)",
           "cards": "Row of cards. { type, columns?, numbered?: boolean, items: [{ icon?, kicker?, title, body?, before?: { label, value }, after?: { label, value }, footer?, small? }] }",
           "quotes": "Quote cards. { type, height?: px, items: [{ quote, source }] } (≤3)",
-          "table": "Comparison table. { type, lead?, columns: [header], widths?: [fr], lastColumnTone?: 'negative', rows: [{ highlight?, cells: [string | { text, sub }] }] }",
+          "table": "Comparison table. { type, lead?, columns: [header], widths?: [fr], lastColumnTone?: 'red', rows: [{ highlight?, cells: [string | { text, sub }] }] }",
           "banner": "Message bar. { type, tone: 'ink' | 'brand' | 'deep', tag?, text } (text: **bold**, {highlight})",
           "statColumn": "Hero number + two supporting numbers. { type, hero: { value, label, chip? }, items: [{ value, label }] }",
           "factStack": "Card of 2–3 facts. { type, items: [{ value, chip?, body, logo?: file }] }",
@@ -953,14 +953,14 @@
           "callouts": "Two or three icon callouts. { type, items: [{ icon?, label, text, emphasis? }] }",
           "dotGrid": "Grid of cells with a few filled. { type, title, columns, rows, filled: [index], caption }",
           "chipList": "Stacked icon chips. { type, title, items: [{ icon, label }] }",
-          "costStack": "One stacked bar with labelled parts. { type, title, segments: [{ label, value, tone: 'accent' | 'negative' | 'neutral', big? }] }",
+          "costStack": "One stacked bar with labelled parts. { type, title, segments: [{ label, value, tone: 'accent' | 'red' | 'grey', big? }] }",
           "points": "Numbered text points in columns. { type, items: [{ title, body }] }",
           "icons": "Icons: any name listed in blocks.icons (Lucide). Ask for more via search_icons; unknown names are skipped."
         },
         "rules": [
           "Pick the layout first: White (light), Grey or Dark. It fixes the colour roles: background, card, border and text.",
           "Cards: on White a Grey panel with border-light; on Grey a White card with border-light; on Dark an outlined card (bg-dark + border-dark).",
-          "Text on White/Grey: text-neutral-normal (titles, values), text-neutral-subtle (labels, body), text-neutral-muted (footnotes). On Dark and Brand: text-on-dark-normal / -subtle / -muted.",
+          "Text on White/Grey: text-grey-normal (titles, values), text-grey-subtle (labels, body), text-grey-muted (footnotes). On Dark and Brand: text-on-dark-normal / -subtle / -muted.",
           "Emphasis only through the surface highlight (Brand on White/Grey, Accent on Dark) and data-viz colours inside charts.",
           "Title on the master: no eyebrow, Display Small 48, two lines max.",
           "Start from the closest template; compose a new slide from blocks only when no template fits.",
@@ -1091,10 +1091,10 @@
         "margin": "space-9",
         "header": {
           "height": 24,
-          "rule": "neutral-200",
+          "rule": "grey-200",
           "label": {
             "style": "body-xsmall-bold",
-            "color": "neutral-500",
+            "color": "grey-500",
             "uppercase": true,
             "tracking": 0.95
           },
@@ -1105,15 +1105,15 @@
         },
         "footer": {
           "top": 977,
-          "rule": "neutral-200",
+          "rule": "grey-200",
           "text": {
             "style": "body-xsmall-medium",
-            "color": "neutral-500",
+            "color": "grey-500",
             "tracking": 0.54
           },
           "page": {
             "style": "body-xsmall-bold",
-            "color": "neutral-1300"
+            "color": "grey-1300"
           }
         },
         "bodyTop": 69,
@@ -1125,29 +1125,29 @@
         },
         "title": {
           "style": "heading-large-semibold",
-          "color": "neutral-1300"
+          "color": "grey-1300"
         },
         "lead": {
           "style": "body-small-regular",
-          "color": "neutral-1300"
+          "color": "grey-1300"
         },
         "h2": {
           "style": "body-medium-bold",
-          "color": "neutral-1300"
+          "color": "grey-1300"
         },
         "body": {
           "style": "body-xsmall-regular",
-          "color": "neutral-1300",
+          "color": "grey-1300",
           "strong": "body-xsmall-semibold"
         },
         "label": {
           "style": "body-xsmall-bold",
-          "color": "neutral-500",
+          "color": "grey-500",
           "uppercase": true,
           "tracking": 1.3
         },
         "stat": {
-          "background": "neutral-100",
+          "background": "grey-100",
           "radius": "radius-large",
           "value": {
             "style": "heading-small-semibold",
@@ -1155,7 +1155,7 @@
           },
           "label": {
             "style": "body-xsmall-medium",
-            "color": "neutral-700"
+            "color": "grey-700"
           },
           "padY": "space-4",
           "padX": "space-5",
@@ -1173,12 +1173,12 @@
           "h": 42,
           "gap": "space-2",
           "radius": "radius-small",
-          "border": "neutral-200"
+          "border": "grey-200"
         },
         "dark": {
-          "background": "neutral-1300",
-          "text": "neutral-0",
-          "rule": "neutral-0",
+          "background": "grey-1300",
+          "text": "grey-0",
+          "rule": "grey-0",
           "ruleOpacity": 0.16,
           "accent": "accent",
           "soft": "brand-100",
@@ -1445,8 +1445,8 @@
           "textGap": "space-6"
         },
         "photoPlaceholder": {
-          "background": "neutral-1100",
-          "icon": "neutral-600"
+          "background": "grey-1100",
+          "icon": "grey-600"
         },
         "name": {
           "style": "heading-large-semibold",
@@ -1455,11 +1455,11 @@
         },
         "role": {
           "style": "body-large-semibold",
-          "color": "neutral-1300"
+          "color": "grey-1300"
         },
         "details": {
           "style": "body-medium-regular",
-          "color": "neutral-500"
+          "color": "grey-500"
         },
         "logos": {
           "height": 36,
@@ -1492,11 +1492,11 @@
           "radius": "radius-medium",
           "value": {
             "style": "heading-2xlarge-semibold",
-            "color": "neutral-1300"
+            "color": "grey-1300"
           },
           "label": {
             "style": "body-large-regular",
-            "color": "neutral-700"
+            "color": "grey-700"
           },
           "borderWidth": "border-width-thicker"
         },
@@ -1639,11 +1639,11 @@
         },
         "headline": {
           "style": "heading-xlarge-semibold",
-          "color": "text-neutral-normal"
+          "color": "text-grey-normal"
         },
         "detail": {
           "style": "heading-medium-regular",
-          "color": "text-neutral-subtle"
+          "color": "text-grey-subtle"
         },
         "segments": {
           "height": "space-12",
@@ -1654,28 +1654,28 @@
           "tones": {
             "hero": [
               "accent-700",
-              "neutral-0"
+              "grey-0"
             ],
             "focus": [
               "brand",
-              "neutral-0"
+              "grey-0"
             ],
             "focus-mid": [
               "brand-400",
-              "neutral-0"
+              "grey-0"
             ],
             "focus-light": [
               "brand-200",
-              "neutral-1300"
+              "grey-1300"
             ]
           },
           "note": "body-large-regular",
-          "noteColor": "text-neutral-subtle",
+          "noteColor": "text-grey-subtle",
           "noteMarker": "brand"
         },
         "footnote": {
           "style": "body-large-regular",
-          "color": "text-neutral-muted",
+          "color": "text-grey-muted",
           "gap": "space-8"
         }
       },
@@ -1688,7 +1688,7 @@
         "card padding 30 · gap 8": "space-9 (32) · space-4 (8)",
         "Inter Bold 20 numbers": "Body Large 16 Bold, Brand, tracking 0.12em",
         "TASA Bold 30/28 card headlines": "Heading XLarge 32 Semibold",
-        "Inter 22 detail · 18 footnote": "Body Large 16 Regular, neutral-700",
+        "Inter 22 detail · 18 footnote": "Body Large 16 Regular, grey-700",
         "#00A251 · #1655F2 · #5A8DF7 · #B8D0FD segments": "accent-700 · brand-500 · brand-400 · brand-200",
         "figures": "placeholders (the deck's run-rate, raise and plant numbers are confidential and not stored)"
       },
@@ -1927,7 +1927,7 @@
       },
       "rules": [
         "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
-        "Six numbers max; icons from the brand icon set in Neutral; one cell may be highlighted in Brand.",
+        "Six numbers max; icons from the brand icon set in Grey; one cell may be highlighted in Brand.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
       ],
       "mapping": {
@@ -2011,7 +2011,7 @@
       "rules": [
         "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
         "Left: one chart from the data-viz library; right: hero number with chip and two supporting numbers.",
-        "Message bar in Neutral 1300 with the lead sentence in bold.",
+        "Message bar in Grey 1300 with the lead sentence in bold.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
       ],
       "mapping": {
@@ -2190,7 +2190,7 @@
       },
       "rules": [
         "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
-        "Grey layout. Chart left, numbered cards right; bar in Neutral 1300 with an Accent tag.",
+        "Grey layout. Chart left, numbered cards right; bar in Grey 1300 with an Accent tag.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
       ],
       "mapping": {
@@ -2240,7 +2240,7 @@
       },
       "rules": [
         "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
-        "Up to five items, caps, numbered 01–05 in Neutral 700, divided by thin rules.",
+        "Up to five items, caps, numbered 01–05 in Grey 700, divided by thin rules.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
       ],
       "mapping": {
@@ -2638,7 +2638,7 @@
       },
       "rules": [
         "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
-        "Dark layout; guaranteed share in Accent, remaining segments in Neutral 1000.",
+        "Dark layout; guaranteed share in Accent, remaining segments in Grey 1000.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
       ],
       "mapping": {
@@ -2773,7 +2773,7 @@
       },
       "rules": [
         "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
-        "Dark layout; quotes on Neutral 1100 with an Accent rule; always cite the source.",
+        "Dark layout; quotes on Grey 1100 with an Accent rule; always cite the source.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines.",
         "The Accent bar under each quote card is a decorative rule and stays Accent (approved); card outlines use border-dark."
       ],
@@ -2856,12 +2856,12 @@
                     "label": "$XXXK of integration, customisation and upkeep, rebuilt for every plant",
                     "big": "XX% services",
                     "value": 70,
-                    "tone": "negative"
+                    "tone": "red"
                   },
                   {
                     "label": "Hardware · $XXXK",
                     "value": 15,
-                    "tone": "neutral"
+                    "tone": "grey"
                   }
                 ]
               }
@@ -2942,7 +2942,7 @@
                   1.2,
                   1.2
                 ],
-                "lastColumnTone": "negative",
+                "lastColumnTone": "red",
                 "rows": [
                   {
                     "cells": [
@@ -3006,7 +3006,7 @@
       },
       "rules": [
         "Deck master: logo top-right, title at 50/50 in Display Small 48, no eyebrow.",
-        "Header row in caps Neutral 700; last column in Red 500; the Faclon row on Brand 50 with a Brand border.",
+        "Header row in caps Grey 700; last column in Red 500; the Faclon row on Brand 50 with a Brand border.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
       ],
       "mapping": {
@@ -3414,7 +3414,7 @@
         "row": {
           "style": "body-large-regular",
           "strongStyle": "body-large-semibold",
-          "color": "neutral-0",
+          "color": "grey-0",
           "gap": "space-5",
           "iconSize": 22,
           "separatorOpacity": 0.45,
@@ -3424,11 +3424,11 @@
           "size": 150,
           "pad": "space-4",
           "radius": "radius-large",
-          "background": "neutral-0",
-          "dark": "neutral-1300",
+          "background": "grey-0",
+          "dark": "grey-1300",
           "caption": {
             "style": "body-medium-medium",
-            "color": "neutral-0"
+            "color": "grey-0"
           },
           "matchCaptionWidth": true
         }
