@@ -1,0 +1,46 @@
+name: Deploy to Vercel
+
+# Every push to main deploys the site + MCP to production.
+# Pull requests get a preview deployment.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Not secret: they only identify the Vercel team and project.
+  VERCEL_ORG_ID: team_cJq7pYNXBpt24kmX146elJL2
+  VERCEL_PROJECT_ID: prj_C09om7JqY8sy6HagghB1NenzjVCU
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check token
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Add the VERCEL_TOKEN secret (repo Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      # Vercel builds remotely (npm run build, including the brand check), same as a CLI deploy.
+      - name: Deploy (production)
+        if: github.event_name != 'pull_request'
+        run: npx --yes vercel@latest deploy --prod --yes --token "${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Deploy (preview)
+        if: github.event_name == 'pull_request'
+        run: npx --yes vercel@latest deploy --yes --token "${{ secrets.VERCEL_TOKEN }}"
