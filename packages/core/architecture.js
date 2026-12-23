@@ -404,10 +404,10 @@ function placeLabels(links, solid, borders, S) {
 // ---------- drawing ----------
 
 /** Draws single elements at given positions in one theme and size. Real diagrams and the guide's figures share it. */
-export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard", step, align = "center" } = {}) {
+export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard", step, align = "center", zoom = 1 } = {}) {
   spec = resolveTokens(spec, ctx.foundations);
   if (step) step = resolveTokens(step, ctx.foundations);
-  const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = (ref) => ctx.solid(ref, T.canvas), L = spec.layout, st = step ? spec.slide.stroke : spec.stroke, out = [];
+  const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = (ref) => ctx.solid(ref, T.canvas), L = spec.layout, lineWidth = step ? spec.slide.stroke : spec.stroke, st = { ...lineWidth, outline: lineWidth.outline / zoom, connector: lineWidth.connector / zoom, badge: lineWidth.badge / zoom }, out = [];
   const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
   const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], align };
@@ -698,6 +698,20 @@ function fill(root, w, h, maxGap) {
 }
 
 /**
+ * Draw a planned diagram as large as the area allows: scaled as a whole until it meets the full width or the full height,
+ * then centred. Boxes keep hugging their content; only the gaps between the main parts open up in the direction that has room left.
+ */
+function drawToFit(pen, data, body, { spec, ctx, icons, step }, x, y, w, h) {
+  const { root } = body, zoom = Math.max(1, Math.min(spec.slide.maxScale, w / root.w, h / root.h)), snap = (v) => Math.floor(v / zoom / G + 1e-6) * G, W = snap(w), H = snap(h);
+  // Outlines and connectors keep their width at every scale.
+  const big = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size, step, align: data.align, zoom });
+  fill(root, W, H, spec.slide.maxGap);
+  drawArchitecture(big, body, 0, 0, W, H);
+  const n = (v) => Math.round(v * 1e4) / 1e4;
+  pen.out.push(`<g transform="translate(${n(x + (w - W * zoom) / 2)},${n(y + (data.align === "top" ? 0 : (h - H * zoom) / 2))})${zoom > 1 ? ` scale(${n(zoom)})` : ""}">${big.out.join("")}</g>`);
+}
+
+/**
  * The diagram and its legend for one deck slide, exactly w × h, without title: { svg (inner markup) }.
  * Tries the steps in spec.slide from roomy to compact, then the same turned sideways. Text never goes below the deck minimum.
  */
@@ -712,10 +726,7 @@ export function fitArchitecture(spec, data, ctx, w, h, { icons } = {}) {
     const ly = h - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * (Math.max(S.legend.lineHeight, 16) + L.legendRowGap);
     const W = Math.floor((w - edge * 2) / G) * G, H = Math.floor((ly - L.legendTop - L.headerGap - edge) / G) * G;
     if (body.root.w > W || body.root.h > H) { need ??= [body.root.w, body.root.h, W, H]; continue; }
-    fill(body.root, W, H, spec.slide.maxGap);
-    pen.out.push(`<g transform="translate(${(w - W) / 2},${edge})">`);
-    drawArchitecture(pen, body, 0, 0, W, H);
-    pen.out.push("</g>");
+    drawToFit(pen, d, body, { spec, ctx, icons, step }, edge, edge, w - edge * 2, H);
     drawLegend(pen, legend, spots, ly, 0, w);
     return { svg: pen.out.join(""), step: step.id };
   }
@@ -740,20 +751,22 @@ export function renderArchitecture(spec, data, ctx, { icons } = {}) {
     return { W, titleLines, descLines, top, spots, H: up(up(top + root.h + L.headerGap) + L.legendTop + row * rowH + S.legend.lineHeight + M) };
   };
   // Without an artboard the canvas fits the diagram; with one, use the smallest standard size that holds it.
-  let fit = layoutAt(up(Math.max(root.w + M * 2, L.minWidth))), shift = 0;
+  let fit = layoutAt(up(Math.max(root.w + M * 2, L.minWidth)));
   if (data.artboard) {
     const ratio = data.ratio ? spec.artboards.ratios[data.ratio] : 0, widths = data.artboard === "auto" ? spec.artboards.widths : [Number(data.artboard)];
     const ok = widths.filter((w) => w >= root.w + M * 2).sort((a, b) => a - b).map(layoutAt).find((f) => !ratio || f.H <= f.W / ratio);
     if (!ok) throw new Error(`Diagram does not fit: it needs ${fit.W} × ${fit.H} px, more than artboard ${data.artboard}${data.ratio ? ` at ${data.ratio}` : ""}. Use a larger artboard, another ratio, or split the diagram.`);
     fit = ok;
-    if (ratio) { const H = Math.round(fit.W / ratio); shift = Math.floor((H - fit.H) / 2 / G) * G; fit.H = H; }
+    if (ratio) fit.H = Math.round(fit.W / ratio);
   }
   const { W, H, titleLines, descLines, top, spots } = fit;
   const y = pen.lines(titleLines, S.heading, T.text, M, M);
   if (descLines.length) pen.lines(descLines, S.description, T.muted, M, y + L.descriptionGap);
   const bottom = up(top + root.h + L.headerGap);
-  drawArchitecture(pen, body, data.artboard ? Math.floor((W - root.w) / 2 / G) * G : M, top + shift, W, bottom + shift);
   const ly = data.artboard ? H - M - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * rowH : bottom + L.legendTop;
+  // An artboard with a fixed ratio is filled like a slide; any other canvas follows the diagram.
+  if (data.ratio) drawToFit(pen, data, body, { spec, ctx, icons }, M, top, W - M * 2, ly - L.legendTop - L.headerGap - top);
+  else drawArchitecture(pen, body, data.artboard ? Math.floor((W - root.w) / 2 / G) * G : M, top, W, bottom);
   drawLegend(pen, legend, spots, ly, M, W - M);
   return pen.svg(W, H, data.title);
 }

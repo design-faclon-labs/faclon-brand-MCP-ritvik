@@ -358,7 +358,7 @@ export function createServer() {
         title: z.string().describe("Diagram type and scope, e.g. 'Deployment architecture: hybrid plant and cloud'"),
         description: z.string().optional(),
         theme: z.enum(["light", "dark"]).optional(),
-        size: z.enum(["standard", "slide"]).optional().describe("standard for documents and web; slide = full 16:9 deck slide with title and logo (no description, artboard or ratio)"),
+        size: z.enum(["standard", "slide"]).optional().describe("standard for documents and web; slide = full 16:9 deck slide with title and logo; the diagram is scaled automatically to the full width or height (no description, artboard or ratio)"),
         layout: z.enum(["row", "column"]).optional().describe("Direction of the top level. Default row (left to right)."),
         align: z.enum(["center", "top"]).optional().describe("Vertical alignment of the flow. Default center; top only when the user asks for it."),
         children: z.array(z.record(z.string(), z.any())).describe("Groups (with children) and nodes; every one needs id and title. A group hugs its content; give it height: 'full' only when the user asks for full height. An illustration is { id, title, illustration, points: { a: label }, faclon: [parts Faclon installs, e.g. its cameras; drawn in Brand] }"),

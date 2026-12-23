@@ -199,6 +199,8 @@ export const architectureFigures = {
   "size-stretched": { draw: (b) => flowFigure(b, { stretched: true }) },
   "size-top": { draw: (b) => flowFigure(b, { align: "top" }) },
   "size-full": { draw: (b) => flowFigure(b, { full: true }) },
+  "fit-full": { draw: (b) => fitFigure(b) },
+  "fit-small": { draw: (b) => fitFigure(b, 0.5) },
   "ill-iso-steps": { w: WIDE, h: 344, draw: stepsFigure("storage-tank", [{ box: [0, 0, 0], size: [180, 160, 14] }, { box: [30, 20, 14], size: [120, 120, 170] }, { box: [150, 70, 74], size: [68, 20, 20] }], [3, 10, 11], ["Block out the parts", "Give them their real shape", "Add supports and movement", "Add what Faclon installs"]) },
   "ill-2d-steps": { w: WIDE, h: 320, draw: stepsFigure("pressure-vessel", [{ rect: [60, 240, 320, 10] }, { rect: [55, 100, 330, 100] }, { rect: [120, 200, 36, 40] }, { rect: [284, 200, 36, 40] }], [2, 9, 11], ["Block out the parts", "Round the body", "Add supports and a cutaway", "Add what Faclon installs"]) },
   "ill-iso-grid": { draw: (b) => {
@@ -263,6 +265,20 @@ export const architectureFigures = {
   "vocab-zone": { h: 192, draw: (b) => b.put(node("OT network", { kind: "zone", icon: "security", children: [child("Element")] }), W / 2, 96) },
   "vocab-subsystem": { h: 192, draw: (b) => b.put(node("Subsystem", { kind: "subsystem", icon: "orchestration", children: [child("Element")] }), W / 2, 104) },
 };
+
+/** The same flow in a 16:9 slide, at the given size or fitted to the space. */
+function fitFigure(b, scale) {
+  const { pen } = b, { T } = pen, w = 480, h = 270, x = (W - w) / 2, y = (H - h) / 2;
+  pen.rect(x, y, w, h, T.canvas, T.divider, null, 0);
+  pen.rect(x + 16, y + 16, 144, 12, T.text, null, null, 2);
+  const small = (id, title, o) => node(title, { id, width: 144, ...o });
+  const plan = planArchitecture(pen, { layout: "row", children: [node("Plant", { id: "p", children: [small("a", "Machines"), small("b", "PLCs")] }), node("Edge", { id: "e", children: [small("g", "Gateway", { kind: "faclon" })] })], connectors: [{ from: "a", to: "g" }] });
+  const { root } = plan, area = { x: x + 16, y: y + 40, w: w - 32, h: h - 56 }, k = scale ?? Math.min(area.w / root.w, area.h / root.h);
+  pen.out.push(`<g transform="translate(${area.x + (area.w - root.w * k) / 2},${area.y + (area.h - root.h * k) / 2}) scale(${k})">`);
+  drawArchitecture(pen, plan, 0, 0, root.w, root.h);
+  pen.out.push("</g>");
+  b.frame(area.x, area.y, area.w, area.h);
+}
 
 /** Two groups of different height in the same flow. stretched: the "don't" example, with both taller than their content. */
 function flowFigure(b, { align = "center", full, stretched } = {}) {

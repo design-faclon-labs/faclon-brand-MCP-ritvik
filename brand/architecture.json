@@ -935,8 +935,9 @@
     ]
   },
   "slide": {
-    "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram fills the area below the title.",
+    "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram is scaled as a whole until it meets the full width or the full height of the area below the title.",
     "maxGap": 160,
+    "maxScale": 2,
     "stroke": {
       "outline": "border-width-thicker",
       "connector": "border-width-thicker",
@@ -1001,6 +1002,7 @@
     "Read left to right: plant, edge, platform, apps, people. Use top to bottom only when a layered view explains it better.",
     "Use groups for real boundaries (location, network zone, platform), at most three levels deep. Never group for decoration.",
     "Every element hugs its content. Never stretch a box to fill empty space, whatever the canvas or slide size. The flow is centred in the height by default; align it to the top, or make a group full height, only when asked.",
+    "Fit the diagram to the available space. On a slide or a fixed-ratio canvas such as 16:9, scale the whole diagram up until it meets the full width or the full height, whichever comes first, to at most twice its size. Outlines keep their width. Never leave a small diagram in the middle of an empty slide.",
     "Keep names short, in sentence case. Put long explanations outside the diagram.",
     "Aim for 15 nodes or fewer. Split a larger system into an overview and detail diagrams.",
     "Show repeated elements once with instances; the number is added to the name.",
@@ -1687,7 +1689,7 @@
         {
           "title": "Size and alignment",
           "text": [
-            "Every box hugs its content: it is only as tall and as wide as the elements inside it need. When the canvas or slide has more room, the room stays around the diagram; no box is stretched to fill it."
+            "Every box hugs its content: it is only as tall and as wide as the elements inside it need. No box is stretched to fill empty space."
           ],
           "points": [
             "Center is the default. Align to the top only when the user asks for it.",
@@ -1712,6 +1714,30 @@
             {
               "id": "size-full",
               "caption": "On request: one box takes the full height"
+            }
+          ]
+        },
+        {
+          "title": "Fit to the available space",
+          "text": [
+            "On a slide or a fixed-ratio canvas such as 16:9, the whole diagram is scaled up until it meets the full width or the full height, whichever comes first."
+          ],
+          "points": [
+            "Everything scales together: boxes, text, icons and gaps. Outlines and connectors keep their width.",
+            "The limit is twice the normal size, so the text stays smaller than the slide title.",
+            "Space that is left in the other direction stays empty. The gaps between the main parts can open up a little, but no box is stretched.",
+            "A document without a fixed ratio does the opposite: the canvas follows the diagram."
+          ],
+          "figures": [
+            {
+              "id": "fit-full",
+              "caption": "Scale the whole diagram until it meets the width or the height.",
+              "kind": "do"
+            },
+            {
+              "id": "fit-small",
+              "caption": "Don't leave a small diagram in the middle of an empty slide.",
+              "kind": "dont"
             }
           ]
         },
@@ -1753,7 +1779,7 @@
           ],
           "points": [
             "The slide title is the diagram title. Do not repeat it inside the diagram.",
-            "The diagram is centred in the space below the title. Boxes hug their content and are never stretched to fill the slide; only the gaps between the main parts open up.",
+            "The diagram is scaled as a whole until it meets the full width or the full height of the space below the title, up to twice its size. Boxes hug their content and are never stretched on their own; only the gaps between the main parts open up.",
             "A flow that is too tall for the slide is turned to read left to right.",
             "If a diagram still does not fit, split it into an overview slide and detail slides. Do not shrink it.",
             "Use White or Dark slides, not Grey."
@@ -1786,11 +1812,11 @@
               ],
               [
                 "Outlines",
-                "2 px, like every border in the deck"
+                "2 px at every scale, like every border in the deck"
               ],
               [
                 "Text",
-                "16 px names and 14 px details; never below 14 px"
+                "From 16 px names and 14 px details, larger when the diagram is scaled up; never below 14 px"
               ]
             ]
           },
