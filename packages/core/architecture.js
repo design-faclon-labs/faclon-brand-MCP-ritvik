@@ -24,9 +24,15 @@ function wrap(s, f, maxW) {
 
 const isGroup = (e) => Array.isArray(e.children);
 /** Node format: people are always small, everything else is large unless it says otherwise. */
-const formatOf = (e, S) => e.format ?? (S.nodes[e.kind ?? "existing"].shape === "circle" ? "small" : "large");
+const formatOf = (e, S) => (e.illustration ? "illustration" : e.format) ?? (S.nodes[e.kind ?? "existing"].shape === "circle" ? "small" : "large");
 const shapeOf = (e, S) => e.shape ?? S.nodes[e.kind ?? "existing"].shape ?? "rounded";
 const count = (e) => (e.instances > 1 ? `${e.title} (${e.instances})` : e.title);
+
+/** "belt.a" is point a of the illustration "belt"; anything else is an element id. */
+const endOf = (ref, ids) => { const i = String(ref).lastIndexOf("."); return ids.has(ref) || i < 0 || !ids.has(ref.slice(0, i)) ? [ref] : [ref.slice(0, i), ref.slice(i + 1)]; };
+
+/** Parts of an illustration that Faclon can install, such as each camera. */
+const partsOf = (art) => [...new Set(art.shapes.map((s) => s.part).filter(Boolean))];
 
 /** Problems with diagram data (empty = fine). icons = names that can be drawn. */
 export function validateArchitecture(spec, data, icons) {
@@ -45,6 +51,16 @@ export function validateArchitecture(spec, data, icons) {
       if (e.shape && !["rounded", "square"].includes(e.shape)) errs.push(`${at}: a group is rounded or square`);
       if (!e.children.length) errs.push(`${at}: a group needs at least one child`);
       e.children.forEach((c, i) => visit(c, `${at}.children[${i}]`));
+    } else if (e.illustration) {
+      const art = spec.illustrations?.find((i) => i.id === e.illustration);
+      if (!art) errs.push(`${at}: illustration "${e.illustration}" is not one of: ${(spec.illustrations ?? []).map((i) => i.id).join(", ")}`);
+      for (const k of ["kind", "icon", "format", "shape", "line", "status", "badge", "instances", "units", "component", "width"]) if (e[k] !== undefined) errs.push(`${at}: an illustration takes only title, detail, points and faclon, not ${k}`);
+      const parts = art ? partsOf(art) : [];
+      for (const p of e.faclon ?? []) if (art && !parts.includes(p)) errs.push(`${at}: illustration "${art.id}" has no part "${p}" for Faclon; it has ${parts.join(", ") || "none"}`);
+      for (const [p, label] of Object.entries(e.points ?? {})) {
+        if (art && !art.points.some((x) => x.id === p)) errs.push(`${at}: illustration "${art.id}" has no point "${p}"; it has ${art.points.map((x) => x.id).join(", ")}`);
+        if (!label) errs.push(`${at}: point "${p}" needs a label`);
+      }
     } else {
       const kind = e.kind ?? "existing", person = spec.nodes[kind]?.shape === "circle";
       oneOf(kind, spec.nodes, `${at}: node kind`);
@@ -83,12 +99,16 @@ export function validateArchitecture(spec, data, icons) {
   for (const c of data?.connectors ?? []) {
     for (const end of ["start", "end"]) if (c[end]) oneOf(c[end], spec.endings, `connector ${c.from} → ${c.to}: ${end}`);
     for (const end of ["from", "to"]) if (ids.get(c[end])?.kind === "none") errs.push(`connector ${c.from} → ${c.to}: connect to an element, not to an invisible group`);
-    for (const end of ["from", "to"]) if (!ids.has(c[end])) errs.push(`connector ${c.from} → ${c.to}: no element "${c[end]}"`);
+    for (const end of ["from", "to"]) {
+      const [id, point] = endOf(c[end], ids);
+      if (!ids.has(id)) errs.push(`connector ${c.from} → ${c.to}: no element "${c[end]}"`);
+      else if (point && !ids.get(id).points?.[point]) errs.push(`connector ${c.from} → ${c.to}: name point "${point}" in points of "${id}"`);
+    }
     oneOf(c.type ?? "data", spec.connectors, `connector ${c.from} → ${c.to}: type`);
     if (c.direction) oneOf(c.direction, { one: 1, both: 1, none: 1 }, `connector ${c.from} → ${c.to}: direction`);
     for (const side of ["fromSide", "toSide"]) if (c[side]) oneOf(c[side], { left: 1, right: 1, top: 1, bottom: 1 }, `connector ${c.from} → ${c.to}: ${side}`);
     const inside = (a, b) => ids.has(a) && isGroup(ids.get(a)) && (function has(g) { return g.children.some((x) => x.id === b || (isGroup(x) && has(x))); })(ids.get(a));
-    if (c.from === c.to || inside(c.from, c.to) || inside(c.to, c.from)) errs.push(`connector ${c.from} → ${c.to}: cannot connect an element to itself or to its own group`);
+    if (endOf(c.from, ids)[0] === endOf(c.to, ids)[0] || inside(c.from, c.to) || inside(c.to, c.from)) errs.push(`connector ${c.from} → ${c.to}: cannot connect an element to itself or to its own group`);
   }
   return errs;
 }
@@ -100,6 +120,22 @@ function measure(e, S, links) {
   if (!isGroup(e)) {
     const n = S.nodes[e.kind ?? "existing"], pad = S.pad, fmt = (e.fmt = formatOf(e, S)), text = () => e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight;
     e.units ??= [];
+    if (fmt === "illustration") {
+      // Room for the lines that leave its points, the drawing, its name, then the key that explains the letters.
+      e.art = S.illustrations.find((i) => i.id === e.illustration);
+      e.top = links.some((l) => (l.from === e.id && l.fromPoint) || (l.to === e.id && l.toPoint)) ? S.node + G * 2 : 0;
+      e.w = up(e.art.width, 16);
+      e.tl = wrap(e.title, S.title, e.w); e.dl = wrap(e.detail, S.detail, e.w);
+      let x = 0, row = 0;
+      e.key = Object.entries(e.points ?? {}).map(([id, label]) => {
+        const w = S.marker + S.smallGap + width(label, S.detail);
+        if (x && x + w > e.w) { x = 0; row++; }
+        const at = { id, label, x, row }; x += w + S.legendItemGap; return at;
+      });
+      e.keyRow = Math.max(S.marker, S.detail.lineHeight) + S.smallGap;
+      e.h = up(e.top + e.art.height + S.smallGap + text() + (e.key.length ? S.smallGap + (row + 1) * e.keyRow : 0), 16);
+      return e;
+    }
     if (fmt === "large") {
       const aside = e.component ? S.badge + pad / 2 : 0;
       e.w = up(e.width ?? S.nodeWidth, 16);
@@ -177,7 +213,7 @@ function place(e, x, y, w, h, depth, S) {
     } else {
       // Large nodes fill their group; small nodes and free-standing ones are centred; bullets line up on the left.
       const free = !isGroup(k) && (k.fmt !== "large" || e.plain), kw = free ? k.w : iw;
-      place(k, ix + (free && !(k.fmt === "bullet" && k.label === "right") ? Math.round((iw - kw) / 32) * 16 : 0), at, kw, k.h + more, next, S);
+      place(k, ix + (free && !(k.fmt === "bullet" && k.label === "right") ? Math.round((iw - kw) / 16) * 8 : 0), at, kw, k.h + more, next, S);
       at += k.h + (e.gaps[i] ?? 0);
     }
   });
@@ -188,11 +224,14 @@ function place(e, x, y, w, h, depth, S) {
 /** The box a connector attaches to: the mark of a small node, the whole box otherwise. */
 const anchor = (e, S) => {
   if (isGroup(e) || e.fmt === "large") return e;
+  if (e.fmt === "illustration") return { x: e.x, y: e.y + e.top, w: e.w, h: e.art.height, foot: e.y + e.h };
   const below = e.label === "below", cx = e.x + e.w / 2, foot = below ? e.y + e.h : undefined;
   if (e.fmt === "bullet") return below ? { x: cx - G, y: e.y, w: G * 2, h: G * 2, foot } : { x: e.x, y: e.y, w: e.w, h: e.h };
   const shape = shapeOf(e, S);
   return { x: below ? cx - e.mw / 2 : e.x, y: below ? e.y : e.y + (e.h - e.mh) / 2, w: e.mw, h: e.mh, foot, endX: below ? undefined : e.x + e.w, pile: e.pile, shape: ["circle", "diamond", "hexagon"].includes(shape) ? shape : undefined };
 };
+/** A point on an illustration: lines leave straight up from it and are routed from the top edge of the drawing. */
+const pointAt = (e, id) => { const p = e.art.points.find((x) => x.id === id); return [e.x + p.x, e.y + e.top + p.y]; };
 /** Where a line meets one side of a box: past the label of a small node, outside the offset outlines of repeated nodes. */
 const attach = (box, side, at) => (side === "left" ? [box.x, at] : side === "right" ? [box.endX ?? box.x + box.w + (box.pile ?? 0), at] : side === "top" ? [at, box.y - (box.pile ?? 0)] : [at, box.foot ?? box.y + box.h]);
 /** Distance from the bounding box to the outline of a round or pointed mark, off units from the middle of a side. */
@@ -341,7 +380,7 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   const T = spec.themes[theme], Z = spec.sizes[size], hex = ctx.hex, L = spec.layout, st = spec.stroke, out = [];
   const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
-  const S = { ...L, ...Z, ...font, nodes: spec.nodes };
+  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [] };
 
   const text = (f, fill, x, y, s, extra = "") => out.push(`<text x="${x}" y="${y}" font-family='${f.family}' font-size="${f.size}" font-weight="${f.weight}" fill="${hex(fill)}"${extra}>${esc(s)}</text>`);
   const lines = (list, f, fill, x, y, extra) => { list.forEach((s, i) => text(f, fill, x, y + i * f.lineHeight + f.lineHeight / 2 + f.size * 0.36, s, extra)); return y + list.length * f.lineHeight; };
@@ -432,7 +471,23 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   };
   const bullet = (e, cx, cy) => { const b = L.bullet, tri = e.shape === "triangle" ? 1 : 0; shape(e.shape ?? "circle", cx - b / 2 - tri, cy - b / 2 - tri, b + tri * 2, b + tri * 2, { fill: look(e).block }); };
 
+  /** A drawing. Shapes name a tone; the theme gives it a grey, or a Brand step for the parts Faclon installs. `paint` exists only for the "don't" figures. */
+  const illustration = (art, x, y, scale = 1, { faclon = [], paint } = {}) => {
+    const tone = (t, s) => hex(paint?.[t] ?? (faclon.includes(s.part) ? T.illustrationFaclon : T.illustration)[t]);
+    out.push(`<g transform="translate(${x},${y})${scale === 1 ? "" : ` scale(${scale})`}" stroke-linejoin="round">${art.shapes.map((s) => `<path d="${s.d}" fill="${s.fill === "none" ? "none" : tone(s.fill, s)}"${s.stroke ? ` stroke="${tone(s.stroke, s)}" stroke-width="${s.width ?? st.illustration}"` : ""}${s.opacity ? ` opacity="${s.opacity}"` : ""}/>`).join("")}</g>`);
+  };
+  /** Letter that ties a point on an illustration to its entry in the key. */
+  const marker = (id, x, y, own) => { shape("circle", x - L.marker / 2, y - L.marker / 2, L.marker, L.marker, { fill: own ? T.colors.faclon : T.colors.actor }); text({ ...S.label, weight: S.title.weight }, T.onBlock, x, y + S.label.size * 0.36, id.toUpperCase(), ' text-anchor="middle"'); };
+  const illustrated = (e) => {
+    const top = e.y + e.top, own = (id) => e.faclon?.includes(id);
+    illustration(e.art, e.x, top, 1, { faclon: e.faclon });
+    for (const k of e.key) { const { marker: m } = e.art.points.find((p) => p.id === k.id); marker(k.id, e.x + m.x, top + m.y, own(k.id)); }
+    const y = lines(e.dl, S.detail, T.muted, e.x, lines(e.tl, S.title, T.text, e.x, top + e.art.height + L.smallGap)) + L.smallGap;
+    for (const k of e.key) { const cy = y + k.row * e.keyRow + e.keyRow / 2; marker(k.id, e.x + k.x + L.marker / 2, cy, own(k.id)); text(S.detail, T.muted, e.x + k.x + L.marker + L.smallGap, cy + S.detail.size * 0.36, k.label); }
+  };
+
   const node = (e) => {
+    if (e.art) return illustrated(e);
     const v = look(e), a = anchor(e, S), kind = shapeOf(e, S), mid = ' text-anchor="middle"';
     if (e.instances > 1) for (const o of [8, 4]) shape(kind, a.x + o, a.y - o, a.w, a.h, { fill: e.bg ?? T.canvas, line: v.c, dash: v.dash });
     if (e.fmt !== "large") {
@@ -469,13 +524,14 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     lines(g.dl, S.detail, T.muted, tx, lines(g.tl, S.title, T.text, tx, ty));
   };
   const svg = (W, H, label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}"><rect width="${W}" height="${H}" fill="${hex(T.canvas)}"/>${out.join("")}</svg>`;
-  return { spec, S, T, L, st, hex, out, text, lines, icon, shape, rect, strip, badge, badgeWidth, connector, mark, bullet, node, group, groupFill, svg };
+  return { spec, S, T, L, st, hex, out, text, lines, icon, shape, rect, strip, badge, badgeWidth, connector, mark, bullet, illustration, marker, node, group, groupFill, svg };
 }
 
 /** Measure a diagram body and keep everything needed to draw it. */
 export function planArchitecture(pen, data) {
-  const { S } = pen, routing = data.routing ?? "rounded", ends = { one: ["none", "arrow"], both: ["arrow", "arrow"], none: ["none", "none"] };
-  const links = (data.connectors ?? []).map((c) => { const [start, end] = ends[c.direction ?? "one"]; return { type: "data", start, end, ...c, routing, lines: c.label ? wrap(c.label, S.label, S.labelWidth) : [] }; });
+  const { S } = pen, ids = new Set(), collect = (list) => list.forEach((e) => { if (e.id) ids.add(e.id); if (isGroup(e)) collect(e.children); }), routing = data.routing ?? "rounded", ends = { one: ["none", "arrow"], both: ["arrow", "arrow"], none: ["none", "none"] };
+  collect(data.children);
+  const links = (data.connectors ?? []).map((c) => { const [start, end] = ends[c.direction ?? "one"]; const [from, fromPoint] = endOf(c.from, ids), [to, toPoint] = endOf(c.to, ids); return { type: "data", start, end, ...c, from, to, ...(fromPoint && { fromPoint, fromSide: "top" }), ...(toPoint && { toPoint, toSide: "top" }), routing, lines: c.label ? wrap(c.label, S.label, S.labelWidth) : [] }; });
   const root = measure({ root: true, id: "", title: "", layout: data.layout ?? "row", children: structuredClone(data.children) }, { ...S, gapLinked: S.gapLinked * (routing === "bezier" ? 2 : 1) }, links);
   const flat = [];
   (function walk(e) { for (const c of e.children) { flat.push(c); if (isGroup(c)) walk(c); } })(root);
@@ -491,6 +547,7 @@ export function drawArchitecture(pen, { root, links, flat, groups, leaves, routi
   const heading = (g) => ({ x: g.x + G, y: g.y + G, w: Math.min(g.w - G2, g.p + (g.icon ? S.icon + S.pad / 2 : 0) + Math.max(...[...g.tl.map((t) => width(t, S.title)), ...g.dl.map((t) => width(t, S.detail))])), h: g.head - G2 });
   // A small node is its mark plus its label, so lines can reach the mark from the side.
   const parts = (e) => {
+    if (e.art) return [{ x: e.x, y: e.y + e.top, w: e.w, h: e.h - e.top }];
     if (e.fmt !== "small") return [e];
     const a = anchor(e, S), cw = Math.max(...e.tl.map((t) => width(t, S.title)), ...e.dl.map((t) => width(t, S.detail)));
     return [a, e.label === "below" ? { x: e.x + (e.w - cw) / 2, y: a.y + a.h, w: cw, h: e.y + e.h - a.y - a.h } : { x: a.x + a.w, y: a.y, w: e.x + e.w - a.x - a.w, h: a.h }];
@@ -498,7 +555,8 @@ export function drawArchitecture(pen, { root, links, flat, groups, leaves, routi
   const solid = [...leaves.flatMap(parts), ...groups.map(heading)];
   // Repeated elements also take up the space of their offset outlines.
   for (const e of leaves) if (e.instances > 1) { const a = anchor(e, S); e.pile = G; solid.push({ x: a.x, y: a.y - G, w: a.w + G, h: a.h }); }
-  for (const l of links) { l.A = anchor(all[l.from], S); l.B = anchor(all[l.to], S); }
+  const boxOf = (e, p) => { if (!p) return anchor(e, S); const [px] = pointAt(e, p); return { x: px - G, y: e.y + e.top, w: G2, h: e.art.height }; };
+  for (const l of links) { l.A = boxOf(all[l.from], l.fromPoint); l.B = boxOf(all[l.to], l.toPoint); }
   if (routing === "straight" || routing === "bezier") for (const l of links) direct(l);
   else {
     ports(links, S);
@@ -522,15 +580,19 @@ export function drawArchitecture(pen, { root, links, flat, groups, leaves, routi
     }
   }
   placeLabels(links, solid, groups, S);
+  // From the top edge of the drawing down to the point itself.
+  for (const l of links) { if (l.fromPoint) l.pts[0] = pointAt(all[l.from], l.fromPoint); if (l.toPoint) l.pts[l.pts.length - 1] = pointAt(all[l.to], l.toPoint); }
 
   const fillAt = (px, py) => { let f = T.canvas; for (const g of groups) if (px >= g.x && px <= g.x + g.w && py >= g.y && py <= g.y + g.h) f = pen.groupFill(g) ?? f; return f; };
   groups.forEach(pen.group);
+  // Drawings first, so lines end on top of them.
+  for (const e of leaves) if (e.art) pen.node(e);
   for (const l of links) pen.connector(l.pts, l.type, l);
   for (const l of links) if (l.box) {
     pen.rect(l.box.x, l.box.y, l.box.w, l.box.h, fillAt(l.box.cx, l.box.cy), null, null, 0);
     pen.lines(l.lines, S.label, T.text, l.box.cx, l.box.y, ' text-anchor="middle"');
   }
-  for (const e of leaves) pen.node(Object.assign(e, { bg: fillAt(e.x, e.y), tint: tint || e.tint }));
+  for (const e of leaves) if (!e.art) pen.node(Object.assign(e, { bg: fillAt(e.x, e.y), tint: tint || e.tint }));
   return all;
 }
 
@@ -539,9 +601,9 @@ function legendOf(pen, data, { leaves, groups, links }) {
   const { spec, S, T, L } = pen, name = (id, label) => data.legend?.[id] ?? label, items = [], sw = L.legendSwatch, sh = 16;
   const add = (w, label, draw) => items.push({ w, label, draw });
   const used = (set, list, pick) => Object.keys(set).filter((k) => list.some((e) => pick(e) === k));
-  const boxes = leaves.filter((e) => e.fmt !== "bullet"), kindOf = (e) => e.kind ?? "existing";
-  for (const k of used(spec.nodes, boxes, kindOf)) {
-    const n = spec.nodes[k], c = T.colors[n.color], own = boxes.filter((e) => kindOf(e) === k), small = n.shape === "circle" || own.every((e) => e.fmt === "small");
+  const boxes = leaves.filter((e) => e.fmt !== "bullet" && !e.art), kindOf = (e) => e.kind ?? "existing";
+  for (const k of used(spec.nodes, [...boxes, ...leaves.filter((e) => e.faclon?.length).map(() => ({ kind: "faclon" }))], kindOf)) {
+    const n = spec.nodes[k], c = T.colors[n.color], own = boxes.filter((e) => kindOf(e) === k), small = n.shape === "circle" || (own.length > 0 && own.every((e) => e.fmt === "small"));
     if (small) add(sh, name(k, n.label), (x, y) => pen.mark({ kind: k }, x, y, sh, sh));
     else add(sw, name(k, n.label), (x, y) => { pen.rect(x, y, sw, sh, T.node, c, n.dash, L.legendRadius); if (n.block) pen.strip(x, y, sh, sh, c, L.legendRadius); });
   }
@@ -607,7 +669,7 @@ export function renderArchitecture(spec, data, ctx, { icons } = {}) {
   return pen.svg(W, H, data.title);
 }
 
-/** Architecture section without the raw icon geometry (what the MCP returns). */
-export function architectureGuidelines({ icons, ...spec }) {
-  return spec;
+/** Architecture section without the raw icon and illustration geometry (what the MCP returns). */
+export function architectureGuidelines({ icons, illustrations = [], ...spec }) {
+  return { ...spec, illustrations: illustrations.map(({ shapes, points, ...i }) => ({ ...i, points: points.map((p) => p.id), parts: partsOf({ shapes }) })) };
 }

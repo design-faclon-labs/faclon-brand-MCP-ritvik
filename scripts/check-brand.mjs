@@ -59,17 +59,25 @@ try {
 let diagrams = 0, figures = 0;
 try {
   const { renderArchitecture } = await import("@brand/core/architecture");
-  const spec = json("architecture.json");
+  const spec = { ...json("architecture.json"), illustrations: json("architecture-illustrations.json").items };
   const lucide = JSON.parse(readFileSync(join(root, "node_modules/lucide-static/icon-nodes.json"), "utf8"));
   for (const [n, node] of Object.entries(spec.icons)) if (JSON.stringify(node) !== JSON.stringify(lucide[n])) errs.push(`architecture icon "${n}" differs from the Lucide library`);
   for (const i of [...spec.iconSet, ...Object.values(spec.badges)]) if (!spec.icons[i.icon]) errs.push(`architecture icon set: "${i.icon}" is not embedded in icons`);
   const ctx = chartContext({ color, typo, dataviz, foundations: json("foundations.json") });
   for (const id of spec.references) for (const theme of Object.keys(spec.themes)) for (const size of Object.keys(spec.sizes))
     try { renderArchitecture(spec, { ...json(`architecture/${id}.json`).sample, theme, size }, ctx); diagrams++; } catch (e) { errs.push(`architecture ${id} (${theme}, ${size}): ${e.message}`); }
+  // Illustrations use only tones the themes define, and their points sit on the 8 px grid.
+  for (const i of spec.illustrations) {
+    for (const [name, t] of Object.entries(spec.themes)) for (const s of i.shapes) for (const tone of [s.fill, s.stroke]) if (tone && tone !== "none" && !(s.part ? t.illustration[tone] && t.illustrationFaclon[tone] : t.illustration[tone])) errs.push(`illustration ${i.id}: tone "${tone}" is not in themes.${name}.illustration`);
+    for (const p of i.points) if (p.x % 8) errs.push(`illustration ${i.id}: point ${p.id} is off the 8 px grid`);
+    if (i.width % 16) errs.push(`illustration ${i.id}: width must be a multiple of 16`);
+  }
+  for (const t of Object.values(spec.themes)) for (const c of Object.values(t.illustration)) if (!/^(grey-\d+|bg-(white|dark))$/.test(c)) errs.push(`architecture illustration tones must be neutral, not "${c}"`);
+  for (const t of Object.values(spec.themes)) for (const c of Object.values(t.illustrationFaclon)) if (!/^brand-\d+$/.test(c)) errs.push(`architecture illustrationFaclon tones must be Brand, not "${c}"`);
   // Guide figures: every one named in the guide exists and renders, and none is left out.
   const { architectureFigures, renderArchitectureFigure } = await import("@brand/core/architecture-figures");
   const named = spec.guide.flatMap((t) => t.parts.flatMap((p) => [...(p.figures ?? []), ...(p.terms ?? []).map((x) => ({ id: x.figure }))])).map((f) => f.id);
-  for (const id of named) try { if (/NaN|undefined/.test(renderArchitectureFigure(spec, id, ctx, { logo: json("logo.json") }))) throw new Error("has empty values"); figures++; } catch (e) { errs.push(`architecture figure ${id}: ${e.message}`); }
+  for (const id of [...named, ...spec.illustrations.map((i) => `library:${i.id}`)]) try { if (/NaN|undefined/.test(renderArchitectureFigure(spec, id, ctx, { logo: json("logo.json") }))) throw new Error("has empty values"); figures++; } catch (e) { errs.push(`architecture figure ${id}: ${e.message}`); }
   for (const id of Object.keys(architectureFigures)) if (!named.includes(id)) errs.push(`architecture figure "${id}" is not used in the guide`);
   const topics = json("sections.json").find((s) => s.id === "architecture").subsections.map(([id]) => id);
   for (const t of spec.guide) if (!topics.includes(t.id)) errs.push(`architecture guide topic "${t.id}" is not in sections.json`);

@@ -217,7 +217,7 @@ const publicAsset = (file: string) => `${assetBase()}/${file.replace(/^brand\/as
 export const renderInfographic = (id: string, data?: unknown) => infographicsCore.renderInfographic(infographicRef(id), data, chartCtx(), { assetUrl: publicAsset });
 
 // ---- Architecture diagrams ----
-const architecture = () => readJson<arch.ArchitectureSpec>("architecture.json");
+const architecture = () => ({ ...readJson<arch.ArchitectureSpec>("architecture.json"), illustrations: readJson<{ items: arch.ArchitectureIllustration[] }>("architecture-illustrations.json").items });
 /** Everything needed to describe a diagram: rules, element kinds, data shape, icon set and the reference diagrams. */
 export function architectureKit() {
   const { $status, $note, layout, stroke, guide, ...spec } = arch.architectureGuidelines(architecture());

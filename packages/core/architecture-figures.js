@@ -57,6 +57,12 @@ const themeFigure = (b) => b.grid(4, [
   node("Small node", { detail: "Third party", icon: "cloud", kind: "external", format: "small" }), node("Person", { detail: "Filled", ...user, kind: "actor" }),
 ]);
 
+const CAMERAS = { faclon: ["a", "b", "c"] };
+/** An illustration centred on cx, cy. */
+const art = (b, id, cx, cy, scale, o) => { const i = b.pen.S.illustrations.find((x) => x.id === id); b.pen.illustration(i, Math.round(cx - (i.width * scale) / 2), Math.round(cy - (i.height * scale) / 2), scale, o); };
+/** One library entry with every point marked. */
+const libraryFigure = (id) => (b) => { const i = b.pen.S.illustrations.find((x) => x.id === id), s = Math.min(1, 512 / i.width, 288 / i.height), x = (W - i.width * s) / 2, y = (H - i.height * s) / 2, own = i.shapes.map((q) => q.part); b.pen.illustration(i, x, y, s, { faclon: own.filter(Boolean) }); for (const p of i.points) b.pen.marker(p.id, x + p.marker.x * s, y + p.marker.y * s, own.includes(p.id)); };
+
 const styled = (mk) => ["solid", "dashed", "double"].flatMap((l) => mk(l, `${l[0].toUpperCase()}${l.slice(1)} line`));
 const legendRow = (b, x, y, label, draw) => { draw(x, y); b.note(label, x + 44, y + 8); };
 
@@ -172,6 +178,33 @@ export const architectureFigures = {
     node("Server", { icon: "server", format: "small", shape: "square", instances: 3 }), node("Site", { icon: "plant", format: "small", instances: 7 }), node("Cloud service", { kind: "external", icon: "cloud", instances: 2 }), node("Historian", { shape: "square", icon: "historian", instances: 5 }),
   ]) },
 
+  // Illustrations
+  "ill-views": { w: WIDE, h: 360, draw: (b) => {
+    art(b, "conveyor-cameras", W / 2, 168, 0.6, CAMERAS); art(b, "heat-exchanger", W + 32 + W / 2, 168, 0.95);
+    b.note("Isometric: a scene, seen from above", W / 2, 340, "middle"); b.note("2D: one machine, seen from the side", W + 32 + W / 2, 340, "middle");
+  } },
+  "ill-iso-grid": { draw: (b) => {
+    const { pen } = b, c = Math.cos(Math.PI / 6), s = 104, x = 208, y = 168, at = (a, u, z) => `${(x + (a + u) * c).toFixed(1)},${(y + (a - u) / 2 - z).toFixed(1)}`, t = pen.T.illustration;
+    const face = (tone, pts) => pen.out.push(`<path d="M${pts.map((p) => at(...p)).join("L")}Z" fill="${pen.hex(t[tone])}" stroke="${pen.hex(t.edge)}" stroke-width="1" stroke-linejoin="round"/>`);
+    face("light", [[0, 0, s], [s, 0, s], [s, s, s], [0, s, s]]); face("base", [[0, 0, 0], [s, 0, 0], [s, 0, s], [0, 0, s]]); face("mid", [[s, 0, 0], [s, s, 0], [s, s, s], [s, 0, s]]);
+    const [ex, ey] = [x + s * c, y + s / 2];
+    b.line(ex - 120, ey, ex + 128, ey, pen.T.colors.faclon, ' stroke-dasharray="2 2"'); b.note("30°", ex + 72, ey - 14, "start", pen.T.colors.faclon); b.note("30°", ex - 72, ey - 14, "end", pen.T.colors.faclon);
+    b.note("Top: light", x + 2 * s * c + 24, 48); b.note("Left: base", x - 24, y - 24, "end"); b.note("Right: mid", x + 2 * s * c + 24, y - 24);
+  } },
+  "ill-2d-tones": { draw: (b) => {
+    const { pen } = b, t = pen.T.illustration, bar = (tone, y, h) => pen.out.push(`<rect x="120" y="${y}" width="240" height="${h}" fill="${pen.hex(t[tone])}"/>`);
+    bar("base", 88, 144); bar("light", 100, 32); bar("mid", 204, 28); pen.out.push(`<rect x="120" y="88" width="240" height="144" fill="none" stroke="${pen.hex(t.edge)}" stroke-width="1"/>`);
+    b.note("Light band near the top", 384, 116); b.note("Base tone", 384, 164); b.note("Mid band at the bottom", 384, 218);
+  } },
+  "ill-dark": { theme: "dark", draw: (b) => art(b, "conveyor-cameras", W / 2, H / 2, 0.56, CAMERAS) },
+  "ill-light": { draw: (b) => art(b, "conveyor-cameras", W / 2, H / 2, 0.56, CAMERAS) },
+  "ill-points": { w: WIDE, h: 416, draw: (b) => b.put([
+    { kind: "none", children: [node("Heat exchanger", { id: "hx", illustration: "heat-exchanger", points: { 1: "Tube-side inlet", 2: "Shell-side inlet" } })] },
+    { kind: "none", children: [node("Flow meter", { id: "m1", icon: "meter" }), node("Temperature sensor", { id: "m2", icon: "sensor" })] },
+  ], WIDE / 2, 208, { connectors: [{ from: "hx.1", to: "m1" }, { from: "hx.2", to: "m2" }] }) },
+  "ill-colour": { draw: (b) => art(b, "heat-exchanger", W / 2, H / 2, 0.9, { paint: { light: "brand-200", base: "brand-300", mid: "orange-400", shade: "red-500", edge: "grey-1300", deep: "brand-600" } }) },
+  "ill-mixed": { draw: (b) => { art(b, "conveyor-cameras", 152, H / 2, 0.4, CAMERAS); art(b, "heat-exchanger", 416, H / 2, 0.52); } },
+
   // Clarity
   "clarity-legend": { draw: (b) => {
     const { pen } = b, { T } = pen; pen.rect(136, 32, 288, 104, T.fills[0], T.colors.neutral); b.note("Diagram", 280, 84, "middle");
@@ -219,7 +252,7 @@ function variations(b, tint) {
 
 /** One guide figure as SVG. brand: { logo } from logo.json. */
 export function renderArchitectureFigure(spec, id, ctx, { logo, theme } = {}) {
-  const f = architectureFigures[id];
+  const f = id.startsWith("library:") ? { draw: libraryFigure(id.slice(8)) } : architectureFigures[id];
   if (!f) throw new Error(`No architecture figure "${id}"`);
   const pen = architecturePen(spec, ctx, { theme: f.theme ?? theme ?? "light" }), w = f.w ?? W, h = f.h ?? H;
   f.draw(board(pen, w, h), { logo });

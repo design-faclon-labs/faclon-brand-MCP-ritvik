@@ -5,6 +5,7 @@
     "arch-platform-01",
     "arch-deployment-01",
     "arch-network-01",
+    "arch-vision-01",
     "arch-context-01",
     "arch-workflow-01",
     "arch-operational-01",
@@ -25,6 +26,7 @@
     "children": "[group | node]",
     "group": "{ id, title, kind: location (default) | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row, children: [group | node] }. kind none is an invisible group used only for layout: { kind: none, layout, children }",
     "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
+    "illustration": "{ id, title, illustration: id from illustrations, detail?, points?: { a: 'What point a is' }, faclon?: [parts Faclon installs, drawn in Brand] }. Used like a node. Only named points get a letter and an entry in the key; connect to one with 'id.a'",
     "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel, start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom }]"
   },
   "nodes": {
@@ -326,6 +328,30 @@
         "healthy": "text-green-normal",
         "at-risk": "text-orange-normal",
         "down": "text-red-normal"
+      },
+      "illustrationFaclon": {
+        "light": "brand-200",
+        "base": "brand-400",
+        "mid": "brand-500",
+        "deep": "brand-600",
+        "dark": "brand-900",
+        "edge": "brand-700",
+        "beam": "brand-200"
+      },
+      "illustration": {
+        "highlight": "bg-white",
+        "light": "grey-100",
+        "base": "grey-200",
+        "mid": "grey-300",
+        "shade": "grey-400",
+        "deep": "grey-500",
+        "dark": "grey-600",
+        "edge": "grey-600",
+        "line": "grey-700",
+        "beam": "grey-300",
+        "material-light": "grey-400",
+        "material": "grey-500",
+        "material-dark": "grey-600"
       }
     },
     "dark": {
@@ -357,6 +383,30 @@
         "healthy": "text-on-dark-green-normal",
         "at-risk": "text-on-dark-orange-normal",
         "down": "text-on-dark-red-normal"
+      },
+      "illustrationFaclon": {
+        "light": "brand-300",
+        "base": "brand-500",
+        "mid": "brand-600",
+        "deep": "brand-700",
+        "dark": "brand-1000",
+        "edge": "brand-200",
+        "beam": "brand-600"
+      },
+      "illustration": {
+        "highlight": "bg-dark",
+        "light": "grey-800",
+        "base": "grey-900",
+        "mid": "grey-1000",
+        "shade": "grey-1100",
+        "deep": "grey-700",
+        "dark": "grey-600",
+        "edge": "grey-500",
+        "line": "grey-300",
+        "beam": "grey-700",
+        "material-light": "grey-600",
+        "material": "grey-700",
+        "material-dark": "grey-900"
       }
     }
   },
@@ -414,6 +464,7 @@
     "radius": "radius-large",
     "arrow": 8,
     "badge": 16,
+    "marker": 20,
     "bullet": 8,
     "smallGap": "space-4",
     "unitCode": 28,
@@ -428,14 +479,16 @@
     "outline": "border-width-thin",
     "connector": "border-width-thick",
     "icon": "border-width-thick",
-    "badge": "border-width-thicker"
+    "badge": "border-width-thicker",
+    "illustration": "border-width-thin"
   },
   "rules": [
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
-    "Pick the diagram type from the reference diagrams: platform, deployment, network, context, workflow, operational or hierarchy.",
+    "Pick the diagram type from the reference diagrams: platform, deployment, network, vision, context, workflow, operational or hierarchy.",
+    "Use an illustration only for equipment the reader must picture, such as where cameras sit on a conveyor. One view per diagram, isometric or 2D, in neutral greys with only the parts Faclon installs in Brand, with every marked point named in the key.",
     "Every icon has a text label. An icon never carries the meaning alone.",
     "The node kind shows who owns it: Faclon (Brand icon block), customer (solid grey outline), third party (dashed outline), person (circle). Do not swap kinds for looks.",
-    "Grey is the default. Brand blue marks only what Faclon builds or runs. Green, Orange and Red appear only as status badges.",
+    "Grey is the default. Brand blue marks only what Faclon builds, installs or runs, including its cameras and sensors on an illustration. Green, Orange and Red appear only as status badges.",
     "Colour never works alone: every difference also has a shape, line style or label.",
     "Line style shows the kind of flow: solid for data, long dashes for control, short dashes for a dependency, dots for scheduled sync, double for a redundant link, shaded for an encrypted tunnel. Label a connector with the protocol or the content, in a few words.",
     "Read left to right: plant, edge, platform, apps, people. Use top to bottom only when a layered view explains it better.",
@@ -454,7 +507,7 @@
       "parts": [
         {
           "text": [
-            "Seven diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
+            "Eight diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
           ],
           "examples": true
         }
@@ -653,6 +706,211 @@
             "One agreed icon for each concept, so the same thing always looks the same. Any other Lucide icon can be used when a concept is missing here."
           ],
           "icons": true
+        }
+      ]
+    },
+    {
+      "id": "illustrations",
+      "title": "Illustrations",
+      "parts": [
+        {
+          "text": [
+            "Use an illustration when the reader has to picture the equipment: where cameras sit on a conveyor, or which nozzle a sensor is on. For everything else, a node with an icon is clearer. An illustration replaces one part of the diagram; the systems around it stay as normal nodes and connectors."
+          ]
+        },
+        {
+          "title": "Two views",
+          "text": [
+            "Isometric shows a scene with several parts and how they sit together. 2D shows one machine, its inside or its connection points. Choose one view and keep it for the whole diagram."
+          ],
+          "figures": [
+            {
+              "id": "ill-views",
+              "caption": "Isometric on the left, 2D on the right",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Drawing isometric",
+          "text": [
+            "Draw every edge at 30° to the horizontal, or straight up. No perspective: parallel edges stay parallel and parts keep their size with distance. Light comes from the top, so each direction has one tone."
+          ],
+          "points": [
+            "Top faces are light, left faces base, right faces mid.",
+            "Drums, lenses and pipes are circles drawn on one of the three faces.",
+            "Show a camera view or a sensor range as a pale, flat beam in the colour of its camera, never as a gradient or glow.",
+            "Leave out anything the reader does not need: bolts, brand names, shadows on the floor."
+          ],
+          "figures": [
+            {
+              "id": "ill-iso-grid",
+              "caption": "Two 30° axes and one tone for each face"
+            }
+          ]
+        },
+        {
+          "title": "Drawing in 2D",
+          "text": [
+            "Draw the machine straight from the side, with flat shapes. Two tone bands are enough to make a vessel or pipe look round. Cut a window in the wall to show what is inside."
+          ],
+          "points": [
+            "Use horizontal and vertical lines, with curves only where the machine is curved.",
+            "Show the inside on White, with darker lines.",
+            "Keep flanges, nozzles and supports: they make the machine easy to recognise."
+          ],
+          "figures": [
+            {
+              "id": "ill-2d-tones",
+              "caption": "A light band, the base and a mid band"
+            }
+          ]
+        },
+        {
+          "title": "Color",
+          "text": [
+            "The customer's equipment is Grey, so it stays behind the message. Anything Faclon installs on it, such as a camera, is Brand, with its beam and its letter, so the reader sees at once what Faclon adds. Green, Orange and Red stay in the status badges. Shapes are filled with a tone, and each theme gives the tone its own step."
+          ],
+          "table": {
+            "columns": [
+              "Tone",
+              "Use for",
+              "Light theme",
+              "Dark theme",
+              "Installed by Faclon (light / dark)"
+            ],
+            "rows": [
+              [
+                "highlight",
+                "Inside a cutaway",
+                "White",
+                "Dark",
+                "Not used"
+              ],
+              [
+                "light",
+                "Top faces, light band",
+                "Grey 100",
+                "Grey 800",
+                "Brand 200 / Brand 300"
+              ],
+              [
+                "base",
+                "Main body, left faces",
+                "Grey 200",
+                "Grey 900",
+                "Brand 400 / Brand 500"
+              ],
+              [
+                "mid",
+                "Right faces, lower band",
+                "Grey 300",
+                "Grey 1000",
+                "Brand 500 / Brand 600"
+              ],
+              [
+                "shade",
+                "Supports, deep recesses",
+                "Grey 400",
+                "Grey 1100",
+                "Not used"
+              ],
+              [
+                "deep",
+                "Camera front, tubes",
+                "Grey 500",
+                "Grey 700",
+                "Brand 600 / Brand 700"
+              ],
+              [
+                "material",
+                "Ore, coal, product on the belt",
+                "Grey 400 to 600",
+                "Grey 600 to 900",
+                "Not used"
+              ],
+              [
+                "edge",
+                "Outline, 1 px",
+                "Grey 600",
+                "Grey 500",
+                "Brand 700 / Brand 200"
+              ],
+              [
+                "line",
+                "Movement arrows",
+                "Grey 700",
+                "Grey 300",
+                "Not used"
+              ],
+              [
+                "beam",
+                "Camera view, at 45% opacity",
+                "Grey 300",
+                "Grey 700",
+                "Brand 200 / Brand 600"
+              ]
+            ]
+          },
+          "figures": [
+            {
+              "id": "ill-light",
+              "caption": "Light theme: Faclon cameras on a customer conveyor"
+            },
+            {
+              "id": "ill-dark",
+              "caption": "Dark theme"
+            }
+          ]
+        },
+        {
+          "title": "Points and connectors",
+          "text": [
+            "A connector starts from a real point on the equipment, not from the edge of the drawing. Each point has a letter or number, and the key under the drawing says what it is. Never write long labels on top of the drawing."
+          ],
+          "figures": [
+            {
+              "id": "ill-points",
+              "caption": "Two marked points connected to their instruments",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Avoid",
+          "text": [],
+          "figures": [
+            {
+              "id": "ill-colour",
+              "caption": "Don't colour the customer's equipment. It pulls attention away from what Faclon adds.",
+              "kind": "dont"
+            },
+            {
+              "id": "ill-mixed",
+              "caption": "Don't mix isometric and 2D in one diagram.",
+              "kind": "dont"
+            }
+          ]
+        },
+        {
+          "title": "Library",
+          "text": [
+            "These are ready to use in any diagram. Ask for them by name; do not redraw or recolour them."
+          ],
+          "illustrations": true
+        },
+        {
+          "title": "Adding an illustration",
+          "text": [
+            "Send new drawings as SVG, one file for each machine, so they can be matched to these tones and added to the library."
+          ],
+          "points": [
+            "Use flat fills and 1 px outlines: no gradients, shadows, photos or text.",
+            "Draw at the size it will be used, about 450 to 650 px wide.",
+            "Use one grey for each tone in the table above.",
+            "Put each part Faclon installs, such as a camera, in its own named group.",
+            "Say which points connectors should start from, and what the machine is used for."
+          ]
         }
       ]
     },
@@ -1365,6 +1623,11 @@
       "icon": "smartphone"
     },
     {
+      "id": "devices",
+      "label": "Computers and phones",
+      "icon": "monitor-smartphone"
+    },
+    {
       "id": "user",
       "label": "User",
       "icon": "user"
@@ -1471,6 +1734,7 @@
     "lock": [["rect", {"width": "18", "height": "11", "x": "3", "y": "11", "rx": "2", "ry": "2"}], ["path", {"d": "M7 11V7a5 5 0 0 1 10 0v4"}]],
     "maximize-2": [["path", {"d": "M15 3h6v6"}], ["path", {"d": "m21 3-7 7"}], ["path", {"d": "m3 21 7-7"}], ["path", {"d": "M9 21H3v-6"}]],
     "monitor-cog": [["path", {"d": "M12 17v4"}], ["path", {"d": "m14.305 7.53.923-.382"}], ["path", {"d": "m15.228 4.852-.923-.383"}], ["path", {"d": "m16.852 3.228-.383-.924"}], ["path", {"d": "m16.852 8.772-.383.923"}], ["path", {"d": "m19.148 3.228.383-.924"}], ["path", {"d": "m19.53 9.696-.382-.924"}], ["path", {"d": "m20.772 4.852.924-.383"}], ["path", {"d": "m20.772 7.148.924.383"}], ["path", {"d": "M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"}], ["path", {"d": "M8 21h8"}], ["circle", {"cx": "18", "cy": "6", "r": "3"}]],
+    "monitor-smartphone": [["path", {"d": "M10 14v4"}], ["path", {"d": "M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7"}], ["path", {"d": "M7 18h4"}], ["rect", {"x": "15", "y": "9", "width": "7", "height": "12", "rx": "2"}]],
     "network": [["rect", {"x": "16", "y": "16", "width": "6", "height": "6", "rx": "1"}], ["rect", {"x": "2", "y": "16", "width": "6", "height": "6", "rx": "1"}], ["rect", {"x": "9", "y": "2", "width": "6", "height": "6", "rx": "1"}], ["path", {"d": "M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"}], ["path", {"d": "M12 12V8"}]],
     "notebook-pen": [["path", {"d": "M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"}], ["path", {"d": "M2 6h4"}], ["path", {"d": "M2 10h4"}], ["path", {"d": "M2 14h4"}], ["path", {"d": "M2 18h4"}], ["path", {"d": "M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"}]],
     "package": [["path", {"d": "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"}], ["path", {"d": "M12 22V12"}], ["polyline", {"points": "3.29 7 12 12 20.71 7"}], ["path", {"d": "m7.5 4.27 9 5.15"}]],

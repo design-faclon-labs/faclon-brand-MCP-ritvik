@@ -1,0 +1,198 @@
+{
+  "id": "arch-vision-01",
+  "title": "Vision architecture: cameras on a conveyor",
+  "whenToUse": "Show where cameras or sensors sit on real equipment and how their data reaches I/O Sense: vision, tracking and position detection projects.",
+  "notFor": "Systems where the equipment itself does not matter (use the platform or network reference).",
+  "keywords": [
+    "vision",
+    "camera",
+    "conveyor",
+    "illustration",
+    "isometric",
+    "I/O Sense",
+    "DCS",
+    "edge"
+  ],
+  "sample": {
+    "title": "Vision architecture: shuttle position on a conveyor",
+    "description": "Illustrative example. Replace the cameras, servers and network with the agreed design.",
+    "children": [
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "belt",
+            "title": "Shuttle conveyor",
+            "detail": "Each camera identifies one shuttle position",
+            "illustration": "conveyor-cameras",
+            "points": {
+              "a": "Position A",
+              "b": "Position B",
+              "c": "Position C"
+            },
+            "faclon": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "hub",
+            "title": "Hub",
+            "kind": "faclon",
+            "icon": "switch",
+            "format": "small"
+          },
+          {
+            "id": "poe",
+            "title": "PoE switch",
+            "kind": "faclon",
+            "icon": "switch",
+            "format": "small"
+          },
+          {
+            "kind": "none",
+            "layout": "row",
+            "children": [
+              {
+                "id": "dcs",
+                "title": "Machine DCS",
+                "icon": "scada",
+                "width": 208
+              },
+              {
+                "id": "server",
+                "title": "Analytics server",
+                "kind": "faclon",
+                "detail": "I/O Vision, Docker, SSH",
+                "icon": "server",
+                "width": 272
+              },
+              {
+                "id": "ipc",
+                "title": "Industrial PC",
+                "kind": "faclon",
+                "detail": "DCS interlocking",
+                "icon": "edge",
+                "width": 224
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "it",
+            "title": "IT side",
+            "kind": "zone",
+            "icon": "security",
+            "children": [
+              {
+                "id": "fw",
+                "title": "IT firewall",
+                "icon": "firewall"
+              }
+            ]
+          },
+          {
+            "id": "dev",
+            "title": "Devices",
+            "detail": "Static public IP, subdomain, SSL",
+            "icon": "devices",
+            "width": 288
+          }
+        ]
+      },
+      {
+        "id": "sense",
+        "title": "I/O Sense",
+        "kind": "system",
+        "icon": "dashboard",
+        "children": [
+          {
+            "id": "kpi",
+            "title": "KPI dashboard",
+            "kind": "faclon",
+            "icon": "dashboard"
+          },
+          {
+            "id": "rep",
+            "title": "Reports",
+            "kind": "faclon",
+            "icon": "report"
+          },
+          {
+            "id": "trig",
+            "title": "Triggers and notifications",
+            "kind": "faclon",
+            "icon": "alert",
+            "width": 256
+          },
+          {
+            "id": "hist",
+            "title": "Historian",
+            "kind": "faclon",
+            "icon": "historian"
+          },
+          {
+            "id": "ana",
+            "title": "Analytics",
+            "kind": "faclon",
+            "icon": "analytics"
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "belt.a",
+        "to": "hub"
+      },
+      {
+        "from": "belt.b",
+        "to": "hub"
+      },
+      {
+        "from": "belt.c",
+        "to": "hub"
+      },
+      {
+        "from": "hub",
+        "to": "poe"
+      },
+      {
+        "from": "poe",
+        "to": "dcs",
+        "direction": "both"
+      },
+      {
+        "from": "server",
+        "to": "poe"
+      },
+      {
+        "from": "ipc",
+        "to": "poe"
+      },
+      {
+        "from": "poe",
+        "to": "fw"
+      },
+      {
+        "from": "fw",
+        "to": "dev",
+        "label": "Internet access"
+      },
+      {
+        "from": "dev",
+        "to": "sense"
+      }
+    ]
+  }
+}

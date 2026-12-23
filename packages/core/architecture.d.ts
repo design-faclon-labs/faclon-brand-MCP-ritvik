@@ -1,21 +1,24 @@
 import type { ChartContext } from "./charts";
-export type ArchitectureNode = { id: string; title: string; kind?: string; detail?: string; icon?: string; format?: string; label?: string; shape?: string; line?: string; component?: boolean; units?: { type: string; name: string }[]; instances?: number; status?: string; badge?: string; category?: string; width?: number };
+export type ArchitectureNode = { id: string; title: string; kind?: string; detail?: string; icon?: string; format?: string; label?: string; shape?: string; line?: string; component?: boolean; units?: { type: string; name: string }[]; instances?: number; status?: string; badge?: string; category?: string; width?: number; illustration?: string; points?: Record<string, string>; faclon?: string[] };
 export type ArchitectureGroup = { id?: string; title?: string; kind?: string; shape?: string; detail?: string; icon?: string; layout?: "row" | "column"; children: (ArchitectureGroup | ArchitectureNode)[] };
 export type ArchitectureConnector = { from: string; to: string; label?: string; type?: string; direction?: string; start?: string; end?: string; fromSide?: string; toSide?: string };
 export type ArchitectureDiagram = { title: string; description?: string; theme?: string; size?: string; layout?: "row" | "column"; routing?: string; nodeFill?: string; artboard?: "auto" | number; ratio?: string; legend?: Record<string, string>; badgeLegend?: Record<string, string>; children: (ArchitectureGroup | ArchitectureNode)[]; connectors?: ArchitectureConnector[] };
 /** One topic of the guide; figures are ids for renderArchitectureFigure. */
-export type ArchitectureTopic = { id: string; title: string; parts: { title?: string; text: string[]; points?: string[]; table?: { columns: string[]; rows: string[][] }; figures?: { id: string; caption: string; kind?: "do" | "dont"; wide?: boolean }[]; terms?: { term: string; text: string; figure: string }[]; examples?: boolean; icons?: boolean }[] };
+export type ArchitectureTopic = { id: string; title: string; parts: { title?: string; text: string[]; points?: string[]; table?: { columns: string[]; rows: string[][] }; figures?: { id: string; caption: string; kind?: "do" | "dont"; wide?: boolean }[]; terms?: { term: string; text: string; figure: string }[]; examples?: boolean; icons?: boolean; illustrations?: boolean }[] };
 type Kind = { label: string; use: string; color: string; [k: string]: unknown };
-export type ArchitectureGuidelines = {
+type Section = {
   references: string[]; guide: ArchitectureTopic[]; rules: string[]; dataShape: Record<string, string>;
   nodes: Record<string, Kind>; groups: Record<string, Kind>; connectors: Record<string, Kind>; badges: Record<string, { label: string; icon: string }>;
   themes: Record<string, { label: string; use: string; [k: string]: unknown }>; sizes: Record<string, { label: string; use: string; [k: string]: unknown }>;
   iconSet: { id: string; label: string; icon: string }[];
   [k: string]: unknown;
 };
-export type ArchitectureSpec = ArchitectureGuidelines & { icons: Record<string, [string, Record<string, string>][]> };
+/** A drawing in neutral tones; shapes name a tone from themes.<theme>.illustration. */
+export type ArchitectureIllustration = { id: string; label: string; view: string; use: string; width: number; height: number; points: { id: string; x: number; y: number; marker: { x: number; y: number } }[]; shapes: { fill: string; d: string; stroke?: string; width?: number; opacity?: number; part?: string }[] };
+export type ArchitectureGuidelines = Section & { illustrations: (Omit<ArchitectureIllustration, "points" | "shapes"> & { points: string[]; parts: string[] })[] };
+export type ArchitectureSpec = Section & { illustrations: ArchitectureIllustration[]; icons: Record<string, [string, Record<string, string>][]> };
 export type ArchitectureReference = { id: string; title: string; whenToUse: string; notFor?: string; keywords?: string[]; sample: ArchitectureDiagram };
 export function validateArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, icons?: Set<string>): string[];
 export function renderArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, ctx: ChartContext, options?: { icons?: Record<string, unknown> }): string;
-/** The section without raw icon geometry: what get_guidelines("architecture") returns. */
+/** The section without raw icon and illustration geometry: what get_guidelines("architecture") returns. */
 export function architectureGuidelines(spec: ArchitectureSpec): ArchitectureGuidelines;

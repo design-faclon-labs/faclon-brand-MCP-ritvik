@@ -12,6 +12,7 @@ import * as infographicsCore from "@brand/core/infographics";
 import * as architectureCore from "@brand/core/architecture";
 import * as architectureFiguresCore from "@brand/core/architecture-figures";
 import architectureJson from "@brand/architecture.json";
+import architectureIllustrations from "@brand/architecture-illustrations.json";
 import infographicsJson from "@brand/infographics.json";
 import globeDots from "@brand/assets/illustrations/globe-dots.json";
 import worldDots from "@brand/assets/illustrations/world-dots.json";
@@ -122,7 +123,7 @@ export const assetUrl = (file: string) => "/" + file.replace(/^brand\/assets\//,
 data.infographics = infographics;
 
 // ---- Architecture diagrams ----
-export const architecture = architectureJson as unknown as architectureCore.ArchitectureSpec;
+export const architecture = { ...architectureJson, illustrations: architectureIllustrations.items } as unknown as architectureCore.ArchitectureSpec;
 const archFiles = import.meta.glob("../../../brand/architecture/*.json", { eager: true, import: "default" }) as Record<string, architectureCore.ArchitectureReference>;
 const archById = Object.fromEntries(Object.values(archFiles).map((r) => [r.id, r]));
 export const architectureRefs: architectureCore.ArchitectureReference[] = architecture.references.map((id) => archById[id]).filter(Boolean);

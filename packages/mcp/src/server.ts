@@ -331,7 +331,7 @@ export function createServer() {
     "get_architecture_kit",
     {
       title: "Architecture diagram kit",
-      description: "Everything needed to draw an architecture diagram (system context, platform, deployment, network zones, data flow): rules, node formats, shapes and line styles, group and connector kinds, endings, routing, badges, artboards, the data shape, the architecture icon set and seven reference diagrams with sample data (platform, deployment, network, context, workflow, operational, hierarchy). Call before render_architecture_diagram. The written guide (typography, spacing, color, alignment, do and don't) is get_guidelines(\"architecture\").",
+      description: "Everything needed to draw an architecture diagram (system context, platform, deployment, network zones, data flow): rules, node formats, shapes and line styles, group and connector kinds, endings, routing, badges, artboards, the data shape, the architecture icon set the illustrations (equipment drawings, isometric and 2D) with the points a connector can use, and eight reference diagrams with sample data (platform, deployment, network, vision, context, workflow, operational, hierarchy). Call before render_architecture_diagram. The written guide (typography, spacing, color, alignment, do and don't) is get_guidelines(\"architecture\").",
       inputSchema: {},
     },
     async () => text(architectureKit())
@@ -341,15 +341,15 @@ export function createServer() {
     "render_architecture_diagram",
     {
       title: "Render architecture diagram",
-      description: "Render an architecture diagram as SVG in Faclon colours and type. Describe only the structure (groups, nodes, connectors, following get_architecture_kit's dataShape); layout, connector routing and the legend are automatic. Never position, restyle or redraw parts by hand, and never invent systems, protocols, counts or statuses the user did not give. For a deck, use size 'slide' and put the SVG in content.body of render_deck.",
+      description: "Render an architecture diagram as SVG in Faclon colours and type. Describe only the structure (groups, nodes, connectors, following get_architecture_kit's dataShape); layout, connector routing and the legend are automatic. Never position, restyle or redraw parts by hand, never draw your own equipment (use an illustration id from the kit, or a node with an icon when there is none), and never invent systems, protocols, counts or statuses the user did not give. For a deck, use size 'slide' and put the SVG in content.body of render_deck.",
       inputSchema: {
         title: z.string().describe("Diagram type and scope, e.g. 'Deployment architecture: hybrid plant and cloud'"),
         description: z.string().optional(),
         theme: z.enum(["light", "dark"]).optional(),
         size: z.enum(["standard", "slide"]).optional(),
         layout: z.enum(["row", "column"]).optional().describe("Direction of the top level. Default row (left to right)."),
-        children: z.array(z.record(z.string(), z.any())).describe("Groups (with children) and nodes; every one needs id and title"),
-        connectors: z.array(z.record(z.string(), z.any())).optional().describe("{ from, to, label?, type?: data | control | dependency | sync | redundant | tunnel, direction?: one | both | none, start?, end? (endings) }"),
+        children: z.array(z.record(z.string(), z.any())).describe("Groups (with children) and nodes; every one needs id and title. An illustration is { id, title, illustration, points: { a: label }, faclon: [parts Faclon installs, e.g. its cameras; drawn in Brand] }"),
+        connectors: z.array(z.record(z.string(), z.any())).optional().describe("{ from, to (element id, or 'id.point' for a point on an illustration), label?, type?: data | control | dependency | sync | redundant | tunnel, direction?: one | both | none, start?, end? (endings) }"),
         routing: z.enum(["rounded", "square", "straight", "bezier"]).optional().describe("Default rounded. bezier for hierarchies."),
         nodeFill: z.enum(["white", "subtle"]).optional(),
         artboard: z.union([z.literal("auto"), z.number()]).optional().describe("Fixed canvas width: auto, 1584, 1312 or 1080. Omit to fit the diagram."),
