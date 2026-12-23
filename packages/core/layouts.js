@@ -4,6 +4,7 @@
 import { chartContext, renderChart } from "./charts.js";
 import { fitArchitecture } from "./architecture.js";
 import { blocksBody, mergeBlocks } from "./blocks.js";
+import { productsIn, productSvg } from "./products.js";
 import { renderIllustration } from "./illustrations.js";
 import { resolveColor, typeStyles, fontStack, resolveTokens, foundationTokens } from "./index.js";
 import qrcodeLib from "qrcode-generator";
@@ -524,7 +525,7 @@ export function renderBlocks(layouts, template, content, brand, options = {}) {
   const surface = options.surface ?? template.surface ?? "light";
   const rows = mergeBlocks(template.rows ?? [], c.blocks ?? {});
   const assetUrl = (f) => (brand.assetBase !== undefined && /^brand\/assets\//.test(f) ? `${brand.assetBase}/${f.replace(/^brand\/assets\//, "brand-assets/")}` : f);
-  const body = blocksBody(deck.blocks, rows, surface, { color: brand.color, typo: brand.typo, foundations: brand.foundations, charts: brand.charts, assetUrl }, c.footnote, template.space ?? {});
+  const body = blocksBody(deck.blocks, rows, surface, { color: brand.color, typo: brand.typo, foundations: brand.foundations, charts: brand.charts, products: brand.logo?.products?.items, assetUrl }, c.footnote, template.space ?? {});
   return renderSlide(layouts, { ...template, renderer: undefined, sample: undefined }, { title: c.title, partner: c.partner, body }, brand, { ...options, surface });
 }
 
@@ -596,7 +597,7 @@ export function renderProductStack(layouts, template, content, brand, options = 
   const ctx = `<div style="background:linear-gradient(90deg,${hex(X.from)},${hex(X.to)});border-radius:${X.radius}px;padding:${X.padY}px ${X.padX}px;display:flex;align-items:center;justify-content:space-between;gap:${X.gap}px">
     <span style="${font(X.nameStyle)};color:${hex(X.color)};white-space:nowrap">${esc(c.context?.name ?? "")}</span><span style="${font(X.tagStyle)};color:${hex(X.color)};text-transform:uppercase;letter-spacing:${X.tracking}em;white-space:nowrap">${esc(c.context?.tag ?? "")}</span></div>`;
   const layers = (c.layers ?? []).map((ly, i) => `<div style="flex:1;border:${L.borderWidth}px solid ${hex(L.border)};${i ? "border-top:0;" : ""}padding:${L.pad}px;display:flex;flex-direction:column;gap:${L.gap}px;justify-content:center">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:${L.gap}px"><span style="${font(L.nameStyle)};color:${hex(L.nameColor)}">${esc(ly.name)}</span><span style="${font(L.tagStyle)};color:${hex(L.tagColor)};text-transform:uppercase;letter-spacing:${L.tracking}em;white-space:nowrap">${esc(ly.tag ?? "")}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:${L.gap}px"><span style="display:flex;align-items:center;gap:${L.logoGap}px;${font(L.nameStyle)};color:${hex(L.nameColor)}">${productsIn(brand.logo?.products?.items, ly.name).map((p) => productSvg(p, L.logoSize, "flex:none")).join("")}<span>${esc(ly.name)}</span></span><span style="${font(L.tagStyle)};color:${hex(L.tagColor)};text-transform:uppercase;letter-spacing:${L.tracking}em;white-space:nowrap">${esc(ly.tag ?? "")}</span></div>
     <div style="${font(L.bodyStyle)};color:${hex(L.bodyColor)}">${esc(ly.body ?? "")}</div></div>`).join("");
   const card = `<div style="width:${P.cardWidth}px;flex:none;box-sizing:border-box;background:${hex(K.background)};border:${K.borderWidth}px solid ${hex(K.border)};border-radius:${K.radius}px;padding:${K.pad}px;display:flex;flex-direction:column">
     <div style="${font(K.headingStyle)};color:${hex(K.headingColor)};text-transform:uppercase;letter-spacing:${K.tracking}em;margin-bottom:${K.headingGap}px">${esc(c.card?.heading ?? "")}</div>

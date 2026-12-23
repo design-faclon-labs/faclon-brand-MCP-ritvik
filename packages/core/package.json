@@ -37,6 +37,10 @@
     "./blocks": {
       "default": "./blocks.js"
     },
+    "./products": {
+      "types": "./products.d.ts",
+      "default": "./products.js"
+    },
     "./illustrations": {
       "types": "./illustrations.d.ts",
       "default": "./illustrations.js"

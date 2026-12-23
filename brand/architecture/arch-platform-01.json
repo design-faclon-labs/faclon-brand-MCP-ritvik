@@ -70,29 +70,25 @@
             "id": "sense",
             "title": "I/O Sense",
             "kind": "faclon",
-            "detail": "Dashboards, reports, workflows",
-            "icon": "dashboard"
+            "detail": "Dashboards, reports, workflows"
           },
           {
             "id": "bruce",
             "title": "Bruce AI",
             "kind": "faclon",
-            "detail": "AI agents and copilot",
-            "icon": "agent"
+            "detail": "AI agents and copilot"
           },
           {
             "id": "deep",
             "title": "DeepSense",
             "kind": "faclon",
-            "detail": "ML models and AI apps",
-            "icon": "ml"
+            "detail": "ML models and AI apps"
           },
           {
             "id": "connect",
             "title": "I/O Connect",
             "kind": "faclon",
-            "detail": "Data fabric and connectors",
-            "icon": "integration"
+            "detail": "Data fabric and connectors"
           }
         ]
       },

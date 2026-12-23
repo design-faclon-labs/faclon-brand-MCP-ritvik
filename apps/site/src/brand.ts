@@ -123,7 +123,7 @@ export const assetUrl = (file: string) => "/" + file.replace(/^brand\/assets\//,
 data.infographics = infographics;
 
 // ---- Architecture diagrams ----
-export const architecture = { ...architectureJson, illustrations: architectureIllustrations.items } as unknown as architectureCore.ArchitectureSpec;
+export const architecture = { ...architectureJson, illustrations: architectureIllustrations.items, products: logo.products.items } as unknown as architectureCore.ArchitectureSpec;
 const archFiles = import.meta.glob("../../../brand/architecture/*.json", { eager: true, import: "default" }) as Record<string, architectureCore.ArchitectureReference>;
 const archById = Object.fromEntries(Object.values(archFiles).map((r) => [r.id, r]));
 export const architectureRefs: architectureCore.ArchitectureReference[] = architecture.references.map((id) => archById[id]).filter(Boolean);

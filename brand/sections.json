@@ -35,7 +35,7 @@
     "id": "logo",
     "title": "Logo",
     "status": "in-progress",
-    "summary": "Logo, mark, icon, construction and favicon.",
+    "summary": "Logo, mark, product logos, icon, construction and favicon.",
     "subsections": [
       [
         "logo",
@@ -44,6 +44,10 @@
       [
         "mark",
         "Mark"
+      ],
+      [
+        "products",
+        "Product logos"
       ],
       [
         "cobrand",

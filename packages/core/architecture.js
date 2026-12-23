@@ -3,6 +3,7 @@
 // so every diagram follows brand/architecture.json. Returns an SVG string in Faclon colours and type.
 import { resolveTokens } from "./index.js";
 import { drawIllustration, validateIllustration } from "./architecture-drawing.js";
+import { findProduct, productMark } from "./products.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const G = 8; // routing grid
@@ -29,6 +30,10 @@ const isReal = (e) => isGroup(e) && e.kind !== "none";
 const formatOf = (e, S) => (e.illustration ? "illustration" : e.format) ?? (S.nodes[e.kind ?? "existing"].shape === "circle" ? "small" : "large");
 const shapeOf = (e, S) => e.shape ?? S.nodes[e.kind ?? "existing"].shape ?? "rounded";
 const count = (e) => (e.instances > 1 ? `${e.title} (${e.instances})` : e.title);
+
+/** The Faclon product an element stands for: named by `product`, or by a title that is exactly a product name. */
+const ownsProduct = (e) => (isGroup(e) ? e.kind === "system" : e.kind === "faclon");
+const productOf = (e, products) => (ownsProduct(e) && e.format !== "bullet" && !e.over?.noLogo ? findProduct(products, e.product ?? e.title) : undefined);
 
 /** "belt.a" is point a of the illustration "belt"; anything else is an element id. */
 const endOf = (ref, ids) => { const i = String(ref).lastIndexOf("."); return ids.has(ref) || i < 0 || !ids.has(ref.slice(0, i)) ? [ref] : [ref.slice(0, i), ref.slice(i + 1)]; };
@@ -60,6 +65,8 @@ export function validateArchitecture(spec, data, icons) {
     if (e.id) ids.set(e.id, e);
     if (!e.title && !plain) errs.push(`${at}: every element needs a title (an icon never stands alone)`);
     if (e.over) errs.push(`${at}: elements cannot be restyled`);
+    if (e.product && !findProduct(spec.products, e.product)) errs.push(`${at}: product "${e.product}" is not one of: ${(spec.products ?? []).map((p) => p.id).join(", ")}`);
+    else if (e.product && !ownsProduct(e)) errs.push(`${at}: product belongs on a Faclon component (kind faclon) or a Faclon platform group (kind system)`);
     if (isGroup(e)) {
       if (!plain) oneOf(e.kind ?? "location", spec.groups, `${at}: group kind`);
       if (e.height) { oneOf(e.height, spec.heights, `${at}: height`); if (plain) errs.push(`${at}: an invisible group has no height; set it on the group with a border`); }
@@ -70,7 +77,7 @@ export function validateArchitecture(spec, data, icons) {
       const art = spec.illustrations?.find((i) => i.id === e.illustration);
       if (!art) errs.push(`${at}: illustration "${e.illustration}" is not drawn yet. Describe it in the top-level illustrations list (see illustrationDrawing), from what the user said about the equipment`);
       if (art) views.add(art.view);
-      for (const k of ["kind", "icon", "format", "shape", "line", "status", "badge", "instances", "units", "component", "width"]) if (e[k] !== undefined) errs.push(`${at}: an illustration takes only title, detail, points and faclon, not ${k}`);
+      for (const k of ["kind", "icon", "product", "format", "shape", "line", "status", "badge", "instances", "units", "component", "width"]) if (e[k] !== undefined) errs.push(`${at}: an illustration takes only title, detail, points and faclon, not ${k}`);
       const parts = art ? partsOf(art) : [];
       for (const p of e.faclon ?? []) if (art && !parts.includes(p)) errs.push(`${at}: illustration "${art.id}" has no part "${p}" for Faclon; it has ${parts.join(", ") || "none"}`);
       for (const [p, label] of Object.entries(e.points ?? {})) {
@@ -82,7 +89,7 @@ export function validateArchitecture(spec, data, icons) {
       oneOf(kind, spec.nodes, `${at}: node kind`);
       if (e.format) oneOf(e.format, spec.formats, `${at}: format`);
       if (person && e.format === "large") errs.push(`${at}: a person is a small or bullet node`);
-      if (e.format === "small" && !e.icon) errs.push(`${at}: a small node always needs an icon`);
+      if (e.format === "small" && !e.icon && !productOf(e, spec.products)) errs.push(`${at}: a small node always needs an icon`);
       if (e.label) oneOf(e.label, { below: 1, right: 1 }, `${at}: label`);
       if (e.shape && e.format === "bullet") oneOf(e.shape, spec.bulletShapes, `${at}: bullet shape`);
       else if (e.shape) {
@@ -136,6 +143,8 @@ export function validateArchitecture(spec, data, icons) {
 
 /** Smallest size of every element; stores lines, sizes and gaps on a private copy. */
 function measure(e, S, links) {
+  const product = productOf(e, S.products);
+  if (product) { e.logo = product; e.icon = product.id; }
   if (!isGroup(e)) {
     const n = S.nodes[e.kind ?? "existing"], pad = S.pad, fmt = (e.fmt = formatOf(e, S)), text = () => e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight;
     e.units ??= [];
@@ -410,7 +419,7 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = (ref) => ctx.solid(ref, T.canvas), L = spec.layout, lineWidth = step ? spec.slide.stroke : spec.stroke, st = { ...lineWidth, outline: lineWidth.outline / zoom, connector: lineWidth.connector / zoom, badge: lineWidth.badge / zoom }, out = [];
   const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
-  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], align };
+  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], products: spec.products ?? [], align };
 
   const text = (f, fill, x, y, s, extra = "") => out.push(`<text x="${x}" y="${y}" font-family='${f.family}' font-size="${f.size}" font-weight="${f.weight}" fill="${hex(fill)}"${extra}>${esc(s)}</text>`);
   const lines = (list, f, fill, x, y, extra) => { list.forEach((s, i) => text(f, fill, x, y + i * f.lineHeight + f.lineHeight / 2 + f.size * 0.36, s, extra)); return y + list.length * f.lineHeight; };
@@ -418,6 +427,8 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     const node = nodesOf[alias[name] ?? name];
     if (node) out.push(`<g transform="translate(${x},${y}) scale(${px / 24})" fill="none" stroke="${hex(color)}" stroke-width="${st.icon * (24 / px)}" stroke-linecap="round" stroke-linejoin="round">${node.map(([tag, a]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}/>`).join("")}</g>`);
   };
+  /** The logo of a Faclon product: always its own colours, on every theme. */
+  const logo = (p, x, y, px) => out.push(productMark(p, x, y, px));
   /** One outline: rounded, square, pill, circle, hexagon, diamond or triangle. */
   const shape = (kind, x, y, w, h, { fill, line, dash, r = L.radius } = {}) => {
     const paint = `fill="${fill ? hex(fill) : "none"}"${line ? ` stroke="${hex(line)}" stroke-width="${st.outline}"${dash ? ` stroke-dasharray="${dash}"` : ""}` : ""}`;
@@ -491,6 +502,7 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   };
   /** The mark of a small node: filled for Faclon and people, outlined for the rest. */
   const mark = (e, x, y, w, h, px) => {
+    if (e.logo) return logo(e.logo, x, y, h);
     const v = look(e), filled = v.k.block || v.k.shape === "circle", kind = shapeOf(e, S), styled = e.line === "dashed" || e.line === "double";
     if (filled && styled) { shape(kind, x, y, w, h, { fill: v.fill, line: v.c, dash: v.dash }); shape(kind, x + 4, y + 4, w - 8, h - 8, { fill: v.block, r: L.legendRadius }); }
     else {
@@ -530,10 +542,11 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     } else {
       shape(kind, e.x, e.y, e.w, e.h, { fill: v.solid ? v.block : v.fill, line: v.c, dash: v.dash });
       if (e.line === "double") shape(kind, e.x + 4, e.y + 4, e.w - 8, e.h - 8, { line: v.solid ? T.onBlock : v.c, r: L.legendRadius });
-      const block = v.k.block && !v.solid && e.icon, rows = e.tl.length + e.dl.length + e.units.length, many = rows > 2;
+      const block = v.k.block && !v.solid && e.icon && !e.logo, rows = e.tl.length + e.dl.length + e.units.length, many = rows > 2;
       if (block) strip(e.x, e.y, S.node, e.h, v.block, kind === "square" ? 0 : L.radius);
       const th = e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight + e.units.length * S.detail.lineHeight, ty = e.y + (many ? S.pad / 2 : (e.h - th) / 2);
-      if (e.icon) icon(e.icon, e.x + (block ? (S.node - S.icon) / 2 : S.pad), e.y + (many ? (S.node - S.icon) / 2 : (e.h - S.icon) / 2), S.icon, block || v.solid ? T.onBlock : T.text);
+      if (e.logo) logo(e.logo, e.x + (S.node - L.productLogo) / 2, e.y + (many ? (S.node - L.productLogo) / 2 : (e.h - L.productLogo) / 2), L.productLogo);
+      else if (e.icon) icon(e.icon, e.x + (block ? (S.node - S.icon) / 2 : S.pad), e.y + (many ? (S.node - S.icon) / 2 : (e.h - S.icon) / 2), S.icon, block || v.solid ? T.onBlock : T.text);
       const centre = e.over?.centre, tx = centre ? e.x + e.w / 2 : e.x + e.textX, extra = centre ? mid : "", tf = e.over?.titleStyle ? ctx.font(e.over.titleStyle) : S.title;
       let y = lines(e.dl, S.detail, v.detail, tx, lines(e.tl, tf, v.title, tx, ty, extra), extra);
       for (const u of e.units) { lines([u.type], S.title, v.title, tx, y); y = lines([u.name], S.detail, v.detail, tx + S.unitCode, y); }
@@ -548,13 +561,14 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     const k = spec.groups[g.kind ?? "location"], c = g.over && "line" in g.over ? g.over.line : T.colors[k.color], r = g.shape === "square" ? 0 : L.radius;
     if (k.tab) rect(g.x, g.y - G, S.node, G, groupFill(g), c, k.dash, 0);
     rect(g.x, g.y, g.w, g.h, groupFill(g), c, k.dash, k.tab ? 0 : r);
-    const block = g.block && g.icon, tx = g.x + (block ? S.node + S.pad : g.p + (g.icon ? S.icon + S.pad / 2 : 0)), th = g.tl.length * S.title.lineHeight + g.dl.length * S.detail.lineHeight, ty = g.y + (block && g.tl.length + g.dl.length > 2 ? S.pad / 2 : (g.head - th) / 2);
+    const block = g.block && g.icon && !g.logo, tx = g.x + (block ? S.node + S.pad : g.p + (g.icon ? S.icon + S.pad / 2 : 0)), th = g.tl.length * S.title.lineHeight + g.dl.length * S.detail.lineHeight, ty = g.y + (block && g.tl.length + g.dl.length > 2 ? S.pad / 2 : (g.head - th) / 2);
     if (block) { strip(g.x, g.y, S.node, S.node, c, r); icon(g.icon, g.x + (S.node - S.icon) / 2, g.y + (S.node - S.icon) / 2, S.icon, T.onBlock); }
+    else if (g.logo) logo(g.logo, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon);
     else if (g.icon) icon(g.icon, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon, T.text);
     lines(g.dl, S.detail, T.muted, tx, lines(g.tl, S.title, T.text, tx, ty));
   };
   const svg = (W, H, label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}"><rect width="${W}" height="${H}" fill="${hex(T.canvas)}"/>${out.join("")}</svg>`;
-  return { spec, S, T, L, st, hex, out, text, lines, icon, shape, rect, strip, badge, badgeWidth, connector, mark, bullet, illustration, marker, node, group, groupFill, svg };
+  return { spec, S, T, L, st, hex, out, text, lines, icon, logo, shape, rect, strip, badge, badgeWidth, connector, mark, bullet, illustration, marker, node, group, groupFill, svg };
 }
 
 /** Measure a diagram body and keep everything needed to draw it. */
@@ -786,6 +800,6 @@ export function renderArchitectureIllustration(spec, drawing, ctx, { theme = "li
 }
 
 /** Architecture section without the raw icon and illustration geometry (what the MCP returns). */
-export function architectureGuidelines({ icons, illustrations = [], ...spec }) {
-  return { ...spec, illustrations: illustrations.map(({ shapes, points, ...i }) => ({ ...i, points: points.map((p) => p.id), parts: partsOf({ shapes }) })) };
+export function architectureGuidelines({ icons, illustrations = [], products = [], ...spec }) {
+  return { ...spec, products: products.map(({ id, name }) => ({ id, name })), illustrations: illustrations.map(({ shapes, points, ...i }) => ({ ...i, points: points.map((p) => p.id), parts: partsOf({ shapes }) })) };
 }

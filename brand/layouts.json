@@ -955,7 +955,7 @@
           "chipList": "Stacked icon chips. { type, title, items: [{ icon, label }] }",
           "costStack": "One stacked bar with labelled parts. { type, title, segments: [{ label, value, tone: 'accent' | 'red' | 'grey', big? }] }",
           "points": "Numbered text points in columns. { type, items: [{ title, body }] }",
-          "icons": "Icons: any name listed in blocks.icons (Lucide). Ask for more via search_icons; unknown names are skipped."
+          "icons": "Icons: any name listed in blocks.icons (Lucide). Ask for more via search_icons; unknown names are skipped. For a Faclon product, pass its id (io-sense, bruce-ai, deepsense, io-connect, uns, foundry, forge) to show its logo."
         },
         "rules": [
           "Pick the layout first: White (light), Grey or Dark. It fixes the colour roles: background, card, border and text.",
@@ -1807,6 +1807,8 @@
           "border": "border-dark",
           "borderWidth": "border-width-thicker",
           "pad": "space-6",
+          "logoSize": 32,
+          "logoGap": "space-4",
           "nameStyle": "heading-large-semibold",
           "nameColor": "text-on-dark-normal",
           "tagStyle": "body-large-bold",
@@ -1856,6 +1858,7 @@
       "rules": [
         "Dark layout on the deck master: no eyebrow, no certification badges; the Faclon logo stays top-right.",
         "Left: the Faclon product stack illustration exactly as in the library; the five layers listed top to bottom in the same order.",
+        "A layer named after a Faclon product gets that product's logo before its name, automatically.",
         "Right: one outlined card (border-dark) with an Accent heading and up to four points.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
       ]

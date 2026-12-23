@@ -1,3 +1,4 @@
+import { productSvg, type ProductLogo } from "@brand/core/products";
 import { type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { brand, colors, data, dataviz, iconData, layouts, logoData, clients, mcpUrl, sectionList, styleClass, type, weightName, infographics, architecture } from "../brand";
@@ -162,6 +163,54 @@ function LogoTiles({ set }: { set: "logo" | "markOnly" }) {
   );
 }
 
+/** Faclon product logos in their own colours; copy or download each as SVG or PNG. */
+function ProductLogos() {
+  const { copied, copy } = useCopy();
+  const products = logoData.products;
+  if (!products) return null;
+  const png = (p: ProductLogo) => new Promise<Blob>((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 512;
+      c.getContext("2d")!.drawImage(img, 0, 0, 512, 512);
+      c.toBlob((b) => (b ? res(b) : rej(new Error("no image"))), "image/png");
+    };
+    img.onerror = rej;
+    img.src = `data:image/svg+xml,${encodeURIComponent(productSvg(p, 512))}`;
+  });
+  return (
+    <>
+      <p className="type-body-medium-regular muted">{products.summary}</p>
+      <div className="logotiles products">
+        {products.items.map((p) => {
+          const key = (k: string) => `${p.id}:${k}`;
+          const actions: [string, string, () => void, boolean][] = [
+            ["SVG", "copy-svg", () => copy(productSvg(p), key("copy-svg")), false],
+            ["PNG", "copy-png", () => navigator.clipboard.write([new ClipboardItem({ "image/png": png(p) })]).then(() => copy(null, key("copy-png")), () => copy(null, key("copy-png-failed"))), false],
+            ["SVG", "dl-svg", () => save(new Blob([productSvg(p)], { type: "image/svg+xml" }), `${p.id}.svg`), true],
+            ["PNG", "dl-png", async () => save(await png(p), `${p.id}.png`), true],
+          ];
+          return (
+            <div key={p.id} className="logotile">
+              <div className="logotile-art" dangerouslySetInnerHTML={{ __html: productSvg(p, 72) }} />
+              <div className="logotile-label type-body-small-regular">{p.name}</div>
+              <div className="logotile-actions">
+                {actions.map(([label, k, run, dl]) => (
+                  <button key={k} onClick={run} aria-label={`${dl ? "Download" : "Copy"} ${p.name} ${label}`}>
+                    {dl ? <DownloadIcon /> : <CopyIcon />} {copied === key(k) ? "Copied" : copied === key(`${k}-failed`) ? "Blocked" : label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <Rules rules={products.rules} />
+    </>
+  );
+}
+
 /** Every key value in one table; click a cell to copy it. */
 function ColorValues() {
   const { copied, copy } = useCopy();
@@ -265,6 +314,7 @@ const tools = [
   ["get_guidelines", "Full rules and values for one section (colour, typography, logo, layouts…)."],
   ["get_tokens", "Exact values as CSS variables or W3C design tokens."],
   ["list_assets", "Logo files and other brand assets."],
+  ["list_product_logos", "Logos of the Faclon products, as URL and SVG, with their rules."],
   ["check_colour", "Is a hex in the palette? If not, the nearest palette colours."],
   ["search_icons", "Find icons in the Lucide library by meaning."],
   ["get_icon", "SVG for one icon, Grey by default."],
@@ -309,7 +359,7 @@ const renderers: Record<string, Renderer> = {
       </>
     ) : sub === "usage" ? <Rules rules={iconData.rules} /> : null,
   logo: (sub) =>
-    sub === "logo" ? <LogoTiles set="logo" /> : sub === "mark" ? <LogoTiles set="markOnly" /> :
+    sub === "logo" ? <LogoTiles set="logo" /> : sub === "mark" ? <LogoTiles set="markOnly" /> : sub === "products" ? <ProductLogos /> :
     sub === "cobrand" ? (<><p className="type-body-medium-regular muted">{(logoData as { cobrand?: { summary: string } }).cobrand?.summary}</p><CobrandExamples /><Rules rules={(logoData as { cobrand?: { rules: string[] } }).cobrand?.rules ?? []} /></>) : null,
   clients: (sub) =>
     sub === "library" ? <ClientLibrary /> :

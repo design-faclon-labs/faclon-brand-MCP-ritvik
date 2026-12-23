@@ -114,7 +114,6 @@
         "id": "sense",
         "title": "I/O Sense",
         "kind": "system",
-        "icon": "dashboard",
         "children": [
           {
             "id": "kpi",

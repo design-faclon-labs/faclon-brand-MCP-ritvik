@@ -8,6 +8,7 @@ import * as infographicsCore from "@brand/core/infographics";
 import * as illustrationsCore from "@brand/core/illustrations";
 import * as layouts from "@brand/core/layouts";
 import * as arch from "@brand/core/architecture";
+import { productSvg } from "@brand/core/products";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -191,6 +192,13 @@ export function listClientLogos(industry?: string) {
   };
 }
 
+// ---- Faclon product logos ----
+const productLogos = () => readJson<core.LogoData>("logo.json").products ?? { summary: "", items: [], rules: [] };
+export function listProductLogos() {
+  const d = productLogos(), base = assetBase();
+  return { summary: d.summary, rules: d.rules, products: d.items.map((p) => ({ id: p.id, name: p.name, aliases: p.aliases, url: `${base}/${p.file.replace(/^brand\/assets\//, "brand-assets/")}`, svg: productSvg(p) })) };
+}
+
 export const partnersData = () =>
   existsSync(join(BRAND_DIR, "partners.json")) ? readJson<layouts.PartnersData>("partners.json") : { partners: [] };
 export function listPartnerLogos() {
@@ -217,7 +225,7 @@ const publicAsset = (file: string) => `${assetBase()}/${file.replace(/^brand\/as
 export const renderInfographic = (id: string, data?: unknown) => infographicsCore.renderInfographic(infographicRef(id), data, chartCtx(), { assetUrl: publicAsset });
 
 // ---- Architecture diagrams ----
-const architecture = () => ({ ...readJson<arch.ArchitectureSpec>("architecture.json"), illustrations: readJson<{ items: arch.ArchitectureIllustration[] }>("architecture-illustrations.json").items });
+const architecture = () => ({ ...readJson<arch.ArchitectureSpec>("architecture.json"), illustrations: readJson<{ items: arch.ArchitectureIllustration[] }>("architecture-illustrations.json").items, products: productLogos().items });
 /** Everything needed to describe a diagram: rules, element kinds, data shape, icon set and the reference diagrams. */
 export function architectureKit() {
   const { $status, $note, layout, stroke, guide, ...spec } = arch.architectureGuidelines(architecture());

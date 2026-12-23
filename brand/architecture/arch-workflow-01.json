@@ -34,7 +34,7 @@
         "title": "Analyse the signal",
         "kind": "faclon",
         "detail": "Bruce AI",
-        "icon": "agent"
+        "product": "bruce-ai"
       },
       {
         "id": "need",

@@ -1,6 +1,7 @@
 // Deck "blocks" slides: reusable content blocks placed in rows/columns under the deck master title.
 // Every colour, type style, size and gap comes from the deck family's `blocks` spec (palette refs,
 // type-scale names, foundation tokens), so a change to the brand propagates to every template.
+import { findProduct, productSvg } from "./products.js";
 import { resolveColor, typeStyles, fontStack } from "./index.js";
 import { chartContext, renderChart } from "./charts.js";
 
@@ -33,11 +34,13 @@ export function blocksBody(spec, rows, surfaceId, ctx, footnote, spaceOverride =
   const caps = `text-transform:uppercase;letter-spacing:${spec.tracking}em;`;
   const icons = spec.icons ?? {};
   const icon = (name, col, size = spec.iconSize) => {
+    const product = findProduct(ctx.products, name);
+    if (product) return productSvg(product, size, "flex:none");
     const node = icons[name];
     if (!node) return "";
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${spec.iconStroke}" stroke-linecap="round" stroke-linejoin="round" style="flex:none">${node.map(([tag, a]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}/>`).join("")}</svg>`;
   };
-  const iconTile = (name) => name ? `<div style="width:${spec.iconTile}px;height:${spec.iconTile}px;border-radius:${R.small * 2}px;background:${C.iconTile};border:${B.thin}px solid ${C.cardBorder};display:flex;align-items:center;justify-content:center;flex:none">${icon(name, C.iconColor)}</div>` : "";
+  const iconTile = (name) => findProduct(ctx.products, name) ? icon(name, "", spec.iconTile) : name ? `<div style="width:${spec.iconTile}px;height:${spec.iconTile}px;border-radius:${R.small * 2}px;background:${C.iconTile};border:${B.thin}px solid ${C.cardBorder};display:flex;align-items:center;justify-content:center;flex:none">${icon(name, C.iconColor)}</div>` : "";
   const card = (inner, extra = "") => `<div style="background:${C.card};border:${B.thick}px solid ${C.cardBorder};border-radius:${R.card}px;padding:${S.card}px;display:flex;flex-direction:column;gap:${S.inner}px;min-width:0;${extra}">${inner}</div>`;
   const label = (t, col = C.muted, key = "label") => t ? `<div style="${F(key, caps)}color:${col}">${rich(t, C.accent)}</div>` : "";
   const img = (file, extra = "") => `<img src="${esc(ctx.assetUrl ? ctx.assetUrl(file) : file)}" alt="" style="display:block;max-width:100%;max-height:100%;object-fit:contain;${extra}">`;

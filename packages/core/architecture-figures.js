@@ -103,7 +103,9 @@ export const architectureFigures = {
 
   // Iconography
   "icons-fill": { draw: (b) => b.grid(2, [node("White on Brand", { icon: "ml", kind: "faclon" }), node("Dark on White", { icon: "ml" }), node("White on Dark", { icon: "maintenance", kind: "actor" }), node("Dark on Subtle", { icon: "maintenance", tint: true })].map((e) => ({ ...e, format: "small", width: 144 }))) },
-  "icons-products": { draw: (b) => b.grid(2, [["I/O Sense", "dashboard"], ["I/O Connect", "integration"], ["Bruce AI", "agent"], ["DeepSense", "ml"]].map(([t, icon]) => node(t, { icon, kind: "faclon", width: 208 }))) },
+  "icons-products": { draw: (b) => b.grid(4, b.pen.S.products.slice(0, 7).map((p) => node(p.name, { kind: "faclon", format: "small", width: 112 }))) },
+  "products-large": { draw: (b) => b.grid(2, ["I/O Sense", "I/O Connect", "Bruce AI", "DeepSense"].map((t) => node(t, { kind: "faclon", width: 208 }))) },
+  "products-icon": { draw: (b) => b.grid(2, [["I/O Sense", "dashboard"], ["I/O Connect", "integration"], ["Bruce AI", "agent"], ["DeepSense", "ml"]].map(([t, icon]) => node(t, { icon, kind: "faclon", width: 208, over: { noLogo: true } }))) },
   "logo-square": { draw: (b, { logo }) => {
     const [e] = b.put(label({ icon: "logo" }), W / 2, H / 2 + 16), x = e.x + 16, y = e.y + (e.h - 24) / 2, [, , vw, vh] = logo.mark.viewBox.split(/\s+/).map(Number), k = 24 / Math.max(vw, vh);
     b.pen.out.push(`<g transform="translate(${x + (24 - vw * k) / 2},${y + (24 - vh * k) / 2}) scale(${k})" fill="${b.pen.hex("brand")}">${logo.mark.paths.map((d) => `<path d="${d}"/>`).join("")}</g>`);

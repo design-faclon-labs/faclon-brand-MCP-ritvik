@@ -59,7 +59,7 @@ try {
 let diagrams = 0, figures = 0;
 try {
   const { renderArchitecture, renderArchitectureIllustration } = await import("@brand/core/architecture");
-  const spec = { ...json("architecture.json"), illustrations: json("architecture-illustrations.json").items };
+  const spec = { ...json("architecture.json"), illustrations: json("architecture-illustrations.json").items, products: json("logo.json").products.items };
   const lucide = JSON.parse(readFileSync(join(root, "node_modules/lucide-static/icon-nodes.json"), "utf8"));
   for (const [n, node] of Object.entries(spec.icons)) if (JSON.stringify(node) !== JSON.stringify(lucide[n])) errs.push(`architecture icon "${n}" differs from the Lucide library`);
   for (const i of [...spec.iconSet, ...Object.values(spec.badges)]) if (!spec.icons[i.icon]) errs.push(`architecture icon set: "${i.icon}" is not embedded in icons`);
@@ -157,7 +157,18 @@ for (const t of layoutsJ.templates.filter((t) => t.family === "document"))
   try { renderDocPage(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json") }); } catch (e) { errs.push(`document template ${t.id}: ${e.message}`); }
 const chartsBrand = { dataviz, refs: Object.fromEntries(dataviz.references.map((id) => [id, json(`data-viz/${id}.json`)])) };
 for (const t of layoutsJ.templates.filter((t) => t.family === "deck"))
-  try { renderSlide(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json"), charts: chartsBrand, architecture: { ...json("architecture.json"), illustrations: json("architecture-illustrations.json").items }, architectureRefs: Object.fromEntries(json("architecture.json").references.map((id) => [id, json(`architecture/${id}.json`)])), people: json("people.json"), illustrations: { items: json("illustration.json").items, geometry: { globe: json("assets/illustrations/globe-dots.json") } } }); } catch (e) { errs.push(`deck template ${t.id}: ${e.message}`); }
+  try { renderSlide(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json"), charts: chartsBrand, architecture: { ...json("architecture.json"), illustrations: json("architecture-illustrations.json").items, products: json("logo.json").products.items }, architectureRefs: Object.fromEntries(json("architecture.json").references.map((id) => [id, json(`architecture/${id}.json`)])), people: json("people.json"), illustrations: { items: json("illustration.json").items, geometry: { globe: json("assets/illustrations/globe-dots.json") } } }); } catch (e) { errs.push(`deck template ${t.id}: ${e.message}`); }
+
+// Product logos: the downloadable file and the artwork in logo.json are the same drawing.
+{
+  const { productSvg, findProduct } = await import("@brand/core/products");
+  const list = json("logo.json").products.items;
+  for (const p of list) {
+    if (!existsSync(join(root, p.file))) errs.push(`product logo ${p.id}: ${p.file} is missing`);
+    else if (readFileSync(join(root, p.file), "utf8").trim() !== productSvg(p)) errs.push(`product logo ${p.id}: ${p.file} differs from its artwork in logo.json`);
+    for (const n of [p.id, p.name, ...(p.aliases ?? [])]) if (findProduct(list, n) !== p) errs.push(`product logo ${p.id}: the name "${n}" is used by two products`);
+  }
+}
 
 // Off-palette check: any hex written into the brand data must be a palette colour.
 const paletteHex = new Set((color.groups ?? []).flatMap((g) => Object.values(g.ramp).map((h) => h.toUpperCase())));

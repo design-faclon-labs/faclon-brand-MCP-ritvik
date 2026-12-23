@@ -28,7 +28,7 @@ export function tokensDtcg(typo: TypeData, color: ColorData, foundations?: Found
 export type LogoVariant = { id: string; label: string; background: string; color: string };
 export type LogoArtwork = { viewBox: string; paths: string[] };
 export type LogoData = { lockup: LogoArtwork; mark: LogoArtwork; source?: string[];
-  logo?: { summary?: string; variants: LogoVariant[] }; markOnly?: { summary?: string; variants: LogoVariant[] }; rules?: string[] };
+  logo?: { summary?: string; variants: LogoVariant[] }; markOnly?: { summary?: string; variants: LogoVariant[] }; rules?: string[]; products?: import('./products.js').ProductLogos };
 type Ref = { ref: string; hex: string };
 export type ResolvedLogoVariant = { id: string; label: string; background: Ref; color: Ref };
 export function resolveLogoSection(logo: LogoData, color: ColorData): Omit<LogoData, "logo" | "markOnly"> & {

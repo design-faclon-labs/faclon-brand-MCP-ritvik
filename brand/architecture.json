@@ -24,8 +24,8 @@
     "legend": "optional: reword legend labels by id, e.g. { existing: 'Customer step', pill: 'Start or end' }",
     "badgeLegend": "required with badge: what each means, e.g. { circle: 'Critical asset', text: 'Number of sites' }",
     "children": "[group | node]",
-    "group": "{ id, title, kind: location (default) | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row, height?: hug (default) | full, children: [group | node] }. kind none is an invisible group used only for layout: { kind: none, layout, children }",
-    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
+    "group": "{ id, title, kind: location (default) | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row, height?: hug (default) | full, children: [group | node] }. product?: id from products (only with kind system). kind none is an invisible group used only for layout: { kind: none, layout, children }",
+    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, product?: id from products, only with kind faclon (shows the product logo instead of an icon; automatic when the title is a product name), format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
     "illustration": "{ id, title, illustration: id of a drawing in the top-level illustrations list, detail?, points?: { a: 'What point a is' }, faclon?: [parts Faclon installs, drawn in Brand] }. Used like a node. Only named points get a letter and an entry in the key; connect to one with 'id.a'",
     "illustrations": "[{ id, label, view: isometric | 2d, width?, points?: [{ id: 'a', at: [x, y, z] or [x, y] }], shapes: [...] }]. Equipment drawn for this diagram from the user's description; see illustrationDrawing",
     "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel, start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom }]"
@@ -471,6 +471,7 @@
     "radius": "radius-large",
     "arrow": 8,
     "badge": 16,
+    "productLogo": 32,
     "marker": 20,
     "bullet": 8,
     "smallGap": "space-4",
@@ -994,6 +995,7 @@
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
     "Pick the diagram type from the reference diagrams: platform, deployment, vision, context, workflow, operational or hierarchy.",
     "Use an illustration only for equipment the reader must picture, such as where cameras sit on a conveyor. Draw it from what the user says about their equipment and ask when a detail is missing; the example drawings show the style and are not a set to pick from. One view per diagram, isometric or 2D, in neutral greys with only the parts Faclon installs in Brand, with every marked point named in the key.",
+    "A Faclon product always shows its own logo, never an icon: I/O Sense, Bruce AI, DeepSense, I/O Connect, UNS, Foundry and Forge. A Faclon box or platform group named after a product gets the logo automatically; set product when the name says something else, such as a step that Bruce AI does.",
     "Every icon has a text label. An icon never carries the meaning alone.",
     "The node kind shows who owns it: Faclon (Brand icon block), customer (solid grey outline), third party (dashed outline), person (circle). Do not swap kinds for looks.",
     "Grey is the default. Brand blue marks only what Faclon builds, installs or runs, including its cameras and sensors on an illustration. The Faclon platform group has a Brand subtle background and a Brand outline; every other group is grey or white. Green, Orange and Red appear only as status badges.",
@@ -1190,14 +1192,37 @@
             },
             {
               "id": "icons-products",
-              "caption": "Faclon products use the same icon in every diagram"
+              "caption": "A Faclon product shows its own logo, never an icon"
             }
           ]
         },
         {
-          "title": "Logos",
+          "title": "Faclon product logos",
           "text": [
-            "Use a logo only when the brand itself matters, and as a last resort. Third-party logos need permission and must follow the owner's guidelines. A square logo sits in a 24 × 24 px space on White. For a wide or tall logo, write the company name instead, with an icon or with none. The diagram tool does not place logos: it writes the name."
+            "I/O Sense, Bruce AI, DeepSense, I/O Connect, UNS, Foundry and Forge each have a logo (see Logo → Product logos). A Faclon box named after a product shows that logo in place of the Brand icon block, in the same colours on every theme. The box keeps its Brand outline."
+          ],
+          "points": [
+            "The logo is 32 px in a box, 24 px in the heading of a group, and fills the mark of a small node.",
+            "The logo is added automatically when the name is a product name. When the name says something else, such as a step that Bruce AI does, choose the product.",
+            "Use the logo only for the product itself. An app, a gateway or a camera keeps its icon."
+          ],
+          "figures": [
+            {
+              "id": "products-large",
+              "caption": "Product logos in boxes",
+              "kind": "do"
+            },
+            {
+              "id": "products-icon",
+              "caption": "Don't use an icon for a product.",
+              "kind": "dont"
+            }
+          ]
+        },
+        {
+          "title": "Other logos",
+          "text": [
+            "Use a customer or third-party logo only when the brand itself matters, and as a last resort. Third-party logos need permission and must follow the owner's guidelines. A square logo sits in a 24 × 24 px space on White. For a wide or tall logo, write the company name instead, with an icon or with none. The diagram tool does not place these logos: it writes the name."
           ],
           "figures": [
             {

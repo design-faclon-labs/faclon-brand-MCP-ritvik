@@ -105,8 +105,7 @@
               {
                 "id": "connect",
                 "title": "I/O Connect",
-                "kind": "faclon",
-                "icon": "integration"
+                "kind": "faclon"
               },
               {
                 "id": "apps",
