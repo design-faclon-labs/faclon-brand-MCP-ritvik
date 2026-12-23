@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { listPeople, renderIllustrationSvg, slideKit, infographicsIndex, infographicRef, infographicRefs, renderInfographic, listIllustrations, listPartnerLogos, listClientLogos, renderDocument, checkColor, renderDeck, layoutsData, layoutTemplate, chartImage, chartRef, chartRefs, dataviz, renderChart, suggestCharts, iconSvg, iconography, searchIcons, getMeta, getDataSections, getSection, listAssets, tokensCss, tokensDtcg } from "./brand.js";
+import { architectureKit, renderArchitecture, listPeople, renderIllustrationSvg, slideKit, infographicsIndex, infographicRef, infographicRefs, renderInfographic, listIllustrations, listPartnerLogos, listClientLogos, renderDocument, checkColor, renderDeck, layoutsData, layoutTemplate, chartImage, chartRef, chartRefs, dataviz, renderChart, suggestCharts, iconSvg, iconography, searchIcons, getMeta, getDataSections, getSection, listAssets, tokensCss, tokensDtcg } from "./brand.js";
 
 const text = (value: unknown) => ({
   content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }],
@@ -14,7 +14,7 @@ export function createServer() {
   const server = new McpServer(
     { name: meta.mcp.serverName, version: meta.version },
     {
-      instructions: `${meta.name} brand system. Before designing anything on-brand (UI, social posts, one-pagers, reports, decks), call get_brand_overview, then get_guidelines for each section you need, then get_tokens for exact values. Never invent colors, fonts or sizes not returned here; check any other colour with check_colour and flag off-palette ones. Every icon must come from search_icons + get_icon (the brand icon library); never draw icons or use another set. For any chart, start from list_chart_references / suggest_chart and follow get_chart_reference; for roadmaps, phases and other story graphics use list_infographics / get_infographic / render_infographic; reference images show layout only — always use Faclon colours. For slides and documents, use list_layout_templates / get_layout_template and the general rules in get_guidelines(\"layouts\"); when no template fits, build a new slide from get_slide_kit (colour roles + blocks) with render_deck rows. Backgrounds, borders and text always use the colour roles (bg-*, border-*, text-*). Colour names are Brand, Accent, Green, Red, Orange and Grey only (steps: Grey 700, Brand 500). Icons are text: colour every icon with the text role of its family and level (grey icon → text-grey-* / text-on-dark-*; brand icon → text-brand-* / text-on-dark-brand-*; green → text-green-*; orange → text-orange-*; red → text-red-*, and the on-dark versions on Dark). Colour hierarchy: Layer 1 is grey (slide/page backgrounds, grey cards, grey text and borders) and is the default; Layer 2 is Green (positive), Orange (at risk) and Red (wrong), used only to show an emotion or state in reserved places (chips, badges, tags, alert callouts, highlighted values), never as a slide background or decoration. Their backgrounds default to Subtle; do not use Intense for now. A chip = bg-<colour>-subtle + text-<colour>-normal (icon too) + border-<colour>; on Dark the on-dark versions (bg-on-dark-…, border-on-dark-…, text-on-dark-<colour>-*). Text sizes on slides follow the deck text-size roles (get_slide_kit.textSizes): nothing below 14 px, paragraphs 18–24 px. Sections marked "pending" have no approved guidance yet: say so instead of guessing.`,
+      instructions: `${meta.name} brand system. Before designing anything on-brand (UI, social posts, one-pagers, reports, decks), call get_brand_overview, then get_guidelines for each section you need, then get_tokens for exact values. Never invent colors, fonts or sizes not returned here; check any other colour with check_colour and flag off-palette ones. Every icon must come from search_icons + get_icon (the brand icon library); never draw icons or use another set. For any chart, start from list_chart_references / suggest_chart and follow get_chart_reference; for roadmaps, phases and other story graphics use list_infographics / get_infographic / render_infographic; for system, platform, deployment or data-flow architecture use get_architecture_kit, then render_architecture_diagram, and never draw one by hand; reference images show layout only — always use Faclon colours. For slides and documents, use list_layout_templates / get_layout_template and the general rules in get_guidelines(\"layouts\"); when no template fits, build a new slide from get_slide_kit (colour roles + blocks) with render_deck rows. Backgrounds, borders and text always use the colour roles (bg-*, border-*, text-*). Colour names are Brand, Accent, Green, Red, Orange and Grey only (steps: Grey 700, Brand 500). Icons are text: colour every icon with the text role of its family and level (grey icon → text-grey-* / text-on-dark-*; brand icon → text-brand-* / text-on-dark-brand-*; green → text-green-*; orange → text-orange-*; red → text-red-*, and the on-dark versions on Dark). Colour hierarchy: Layer 1 is grey (slide/page backgrounds, grey cards, grey text and borders) and is the default; Layer 2 is Green (positive), Orange (at risk) and Red (wrong), used only to show an emotion or state in reserved places (chips, badges, tags, alert callouts, highlighted values), never as a slide background or decoration. Their backgrounds default to Subtle; do not use Intense for now. A chip = bg-<colour>-subtle + text-<colour>-normal (icon too) + border-<colour>; on Dark the on-dark versions (bg-on-dark-…, border-on-dark-…, text-on-dark-<colour>-*). Text sizes on slides follow the deck text-size roles (get_slide_kit.textSizes): nothing below 14 px, paragraphs 18–24 px. Sections marked "pending" have no approved guidance yet: say so instead of guessing.`,
     }
   );
 
@@ -324,6 +324,40 @@ export function createServer() {
     },
     async ({ id, data }) => {
       try { return text(renderInfographic(id, data)); } catch (e) { return text(`Error: ${(e as Error).message}`); }
+    }
+  );
+
+  server.registerTool(
+    "get_architecture_kit",
+    {
+      title: "Architecture diagram kit",
+      description: "Everything needed to draw an architecture diagram (system context, platform, deployment, network zones, data flow): rules, node / group / connector kinds and when to use each, the data shape, the architecture icon set and three reference diagrams with sample data. Call before render_architecture_diagram.",
+      inputSchema: {},
+    },
+    async () => text(architectureKit())
+  );
+
+  server.registerTool(
+    "render_architecture_diagram",
+    {
+      title: "Render architecture diagram",
+      description: "Render an architecture diagram as SVG in Faclon colours and type. Describe only the structure (groups, nodes, connectors, following get_architecture_kit's dataShape); layout, connector routing and the legend are automatic. Never position, restyle or redraw parts by hand, and never invent systems, protocols, counts or statuses the user did not give. For a deck, use size 'slide' and put the SVG in content.body of render_deck.",
+      inputSchema: {
+        title: z.string().describe("Diagram type and scope, e.g. 'Deployment architecture: hybrid plant and cloud'"),
+        description: z.string().optional(),
+        theme: z.enum(["light", "dark"]).optional(),
+        size: z.enum(["standard", "slide"]).optional(),
+        layout: z.enum(["row", "column"]).optional().describe("Direction of the top level. Default row (left to right)."),
+        children: z.array(z.record(z.string(), z.any())).describe("Groups (with children) and nodes; every one needs id and title"),
+        connectors: z.array(z.record(z.string(), z.any())).optional().describe("{ from, to, label?, type?: data | control | sync, direction?: one | both | none }"),
+      },
+    },
+    async (data) => {
+      try {
+        return text(renderArchitecture(data));
+      } catch (e) {
+        return { isError: true, content: [{ type: "text" as const, text: (e as Error).message }] };
+      }
     }
   );
 

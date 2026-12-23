@@ -354,3 +354,12 @@ body { background: var(--color-paper); }
 .layer-art.chips-art > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 12px; }
 .layer-art:not(.chips-art) { align-self: stretch; }
 @media (max-width: 760px) { .layer-cards { grid-template-columns: 1fr; } }
+
+/* Architecture diagrams */
+.arch-svg { max-width: none; }
+.table.arch-elements { margin: 12px 0 32px; }
+.table.arch-elements td:first-child { width: 360px; padding-right: 24px; }
+.table.arch-elements svg { display: block; max-width: 100%; height: auto; }
+.arch-icons .icon-tile { cursor: default; }
+.arch-icons .icon-tile span:last-child { white-space: normal; text-align: center; line-height: 14px; }
+@media (max-width: 720px) { .table.arch-elements td { display: block; width: auto; } .table.arch-elements td:first-child { width: auto; padding: 14px 0 0; border: 0; } }

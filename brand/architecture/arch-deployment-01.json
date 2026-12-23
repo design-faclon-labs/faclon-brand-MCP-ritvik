@@ -1,0 +1,176 @@
+{
+  "id": "arch-deployment-01",
+  "title": "Deployment architecture: zones and boundaries",
+  "whenToUse": "Show where each part runs and what crosses each network boundary: on-premise, hybrid and cloud deployments, IT and security reviews.",
+  "notFor": "A first introduction to the platform (use the platform reference).",
+  "keywords": [
+    "deployment",
+    "network",
+    "security",
+    "zones",
+    "DMZ",
+    "ISA-95",
+    "on-premise",
+    "hybrid",
+    "OT",
+    "IT"
+  ],
+  "sample": {
+    "title": "Deployment architecture: hybrid plant and cloud",
+    "description": "Illustrative example. Confirm zones, firewalls and protocols with the customer's IT and OT teams.",
+    "children": [
+      {
+        "id": "site",
+        "title": "Customer plant",
+        "kind": "location",
+        "icon": "plant",
+        "layout": "row",
+        "children": [
+          {
+            "id": "ot",
+            "title": "OT network",
+            "kind": "zone",
+            "icon": "network",
+            "children": [
+              {
+                "id": "plc",
+                "title": "PLCs",
+                "icon": "plc",
+                "instances": 4
+              },
+              {
+                "id": "scada",
+                "title": "SCADA",
+                "icon": "scada"
+              },
+              {
+                "id": "hist",
+                "title": "Historian",
+                "icon": "historian"
+              }
+            ]
+          },
+          {
+            "id": "dmz",
+            "title": "DMZ",
+            "kind": "zone",
+            "icon": "security",
+            "children": [
+              {
+                "id": "fw",
+                "title": "Firewall",
+                "icon": "firewall"
+              },
+              {
+                "id": "gw",
+                "title": "Edge gateway",
+                "kind": "faclon",
+                "detail": "Outbound only",
+                "icon": "gateway"
+              }
+            ]
+          },
+          {
+            "id": "it",
+            "title": "IT network",
+            "kind": "zone",
+            "icon": "server",
+            "children": [
+              {
+                "id": "erp",
+                "title": "ERP",
+                "icon": "erp"
+              },
+              {
+                "id": "idp",
+                "title": "Identity provider",
+                "icon": "identity"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cloud",
+        "title": "Cloud account",
+        "kind": "location",
+        "icon": "cloud",
+        "children": [
+          {
+            "id": "platform",
+            "title": "Faclon platform",
+            "kind": "system",
+            "icon": "platform",
+            "children": [
+              {
+                "id": "connect",
+                "title": "I/O Connect",
+                "kind": "faclon",
+                "icon": "integration"
+              },
+              {
+                "id": "apps",
+                "title": "Applications",
+                "kind": "faclon",
+                "detail": "I/O Sense, Bruce AI, DeepSense",
+                "icon": "dashboard"
+              }
+            ]
+          },
+          {
+            "id": "store",
+            "title": "Object storage",
+            "kind": "external",
+            "icon": "storage"
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "plc",
+        "to": "fw",
+        "label": "OPC UA"
+      },
+      {
+        "from": "scada",
+        "to": "fw"
+      },
+      {
+        "from": "hist",
+        "to": "fw",
+        "type": "sync"
+      },
+      {
+        "from": "fw",
+        "to": "gw"
+      },
+      {
+        "from": "gw",
+        "to": "connect",
+        "label": "MQTT over TLS"
+      },
+      {
+        "from": "connect",
+        "to": "apps"
+      },
+      {
+        "from": "erp",
+        "to": "connect",
+        "label": "REST API",
+        "type": "sync"
+      },
+      {
+        "from": "idp",
+        "to": "apps",
+        "label": "Single sign-on",
+        "type": "control"
+      },
+      {
+        "from": "apps",
+        "to": "store",
+        "type": "sync"
+      }
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import * as charts from "@brand/core/charts";
 import * as infographicsCore from "@brand/core/infographics";
 import * as illustrationsCore from "@brand/core/illustrations";
 import * as layouts from "@brand/core/layouts";
+import * as arch from "@brand/core/architecture";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -51,6 +52,7 @@ export function getSection(id: string): unknown {
   if (id === "logo") return core.resolveLogoSection(readJson(file), readJson<Color>("color.json"));
   if (id === "layouts") return layouts.resolveLayoutsSection(readJson(file), readJson<Color>("color.json"), readJson("logo.json"));
   if (id === "foundations") return core.resolveFoundations(readJson(file), readJson<Color>("color.json"));
+  if (id === "architecture") return arch.architectureGuidelines(architecture());
   if (id === "data-viz") {
     const dv = readJson<charts.DataVizData>(file);
     const c = readJson<Color>("color.json");
@@ -213,6 +215,16 @@ export const infographicRef = (id: string) => {
 export const infographicRefs = () => infographicsIndex().references.map(infographicRef);
 const publicAsset = (file: string) => `${assetBase()}/${file.replace(/^brand\/assets\//, "brand-assets/")}`;
 export const renderInfographic = (id: string, data?: unknown) => infographicsCore.renderInfographic(infographicRef(id), data, chartCtx(), { assetUrl: publicAsset });
+
+// ---- Architecture diagrams ----
+const architecture = () => readJson<arch.ArchitectureSpec>("architecture.json");
+/** Everything needed to describe a diagram: rules, element kinds, data shape, icon set and the reference diagrams. */
+export function architectureKit() {
+  const { $status, $note, source, layout, stroke, ...spec } = arch.architectureGuidelines(architecture());
+  return { ...spec, references: spec.references.map((id) => readJson<arch.ArchitectureReference>(`architecture/${id}.json`)) };
+}
+export const renderArchitecture = (data: unknown) =>
+  arch.renderArchitecture(architecture(), data as arch.ArchitectureDiagram, chartCtx(), { icons: lucideData().nodes });
 
 /** Slide-building kit: colour roles (resolved), block catalogue, rules, icons available. */
 export function slideKit() {

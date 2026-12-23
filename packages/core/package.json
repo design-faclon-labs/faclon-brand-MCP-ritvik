@@ -26,6 +26,10 @@
       "types": "./infographics.d.ts",
       "default": "./infographics.js"
     },
+    "./architecture": {
+      "types": "./architecture.d.ts",
+      "default": "./architecture.js"
+    },
     "./blocks": {
       "default": "./blocks.js"
     },

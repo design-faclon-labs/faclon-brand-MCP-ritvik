@@ -2,7 +2,7 @@ import { renderInfographic } from "@brand/core/infographics";
 import { assetUrl, chartCtx, infographicRefs, infographics } from "../brand";
 import { Details, useCopy } from "./ui";
 
-function save(blob: Blob, name: string) {
+export function saveBlob(blob: Blob, name: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -23,7 +23,7 @@ function InfographicCard({ id }: { id: string }) {
   const category = infographics.categories.find((c) => c.id === ref.category);
   const actions: [string, () => void][] = [
     ["Copy SVG", () => copy(absolute, "svg")],
-    ["Download SVG", () => save(new Blob([absolute], { type: "image/svg+xml" }), `${ref.id}.svg`)],
+    ["Download SVG", () => saveBlob(new Blob([absolute], { type: "image/svg+xml" }), `${ref.id}.svg`)],
     ["Copy data", () => copy(JSON.stringify(ref.sample, null, 2), "data")],
     ["Copy spec", () => copy(JSON.stringify(ref, null, 2), "spec")],
   ];

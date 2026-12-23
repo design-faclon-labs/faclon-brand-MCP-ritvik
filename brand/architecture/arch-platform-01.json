@@ -1,0 +1,181 @@
+{
+  "id": "arch-platform-01",
+  "title": "Platform architecture: plant to people",
+  "whenToUse": "Explain end to end how plant data reaches people through the Faclon platform. The default for sales and solution overviews.",
+  "notFor": "Network and security reviews (use the deployment reference).",
+  "keywords": [
+    "platform",
+    "overview",
+    "end to end",
+    "solution",
+    "data flow",
+    "plant",
+    "edge",
+    "cloud"
+  ],
+  "sample": {
+    "title": "Platform architecture: from plant floor to people",
+    "description": "Illustrative example. Replace the systems and protocols with the customer's own.",
+    "children": [
+      {
+        "id": "plant",
+        "title": "Plant",
+        "kind": "location",
+        "icon": "plant",
+        "children": [
+          {
+            "id": "machines",
+            "title": "Machines and sensors",
+            "icon": "sensor"
+          },
+          {
+            "id": "plc",
+            "title": "PLCs",
+            "icon": "plc"
+          },
+          {
+            "id": "scada",
+            "title": "SCADA",
+            "icon": "scada"
+          },
+          {
+            "id": "hist",
+            "title": "Historian",
+            "icon": "historian"
+          }
+        ]
+      },
+      {
+        "id": "edge",
+        "title": "Edge",
+        "kind": "location",
+        "icon": "edge",
+        "children": [
+          {
+            "id": "gw",
+            "title": "Edge gateway",
+            "kind": "faclon",
+            "detail": "Collects and buffers data",
+            "icon": "gateway"
+          }
+        ]
+      },
+      {
+        "id": "platform",
+        "title": "Faclon platform",
+        "kind": "system",
+        "icon": "platform",
+        "children": [
+          {
+            "id": "sense",
+            "title": "I/O Sense",
+            "kind": "faclon",
+            "detail": "Dashboards, reports, workflows",
+            "icon": "dashboard"
+          },
+          {
+            "id": "bruce",
+            "title": "Bruce AI",
+            "kind": "faclon",
+            "detail": "AI agents and copilot",
+            "icon": "agent"
+          },
+          {
+            "id": "deep",
+            "title": "DeepSense",
+            "kind": "faclon",
+            "detail": "ML models and AI apps",
+            "icon": "ml"
+          },
+          {
+            "id": "connect",
+            "title": "I/O Connect",
+            "kind": "faclon",
+            "detail": "Data fabric and connectors",
+            "icon": "integration"
+          }
+        ]
+      },
+      {
+        "id": "people",
+        "title": "Teams",
+        "kind": "location",
+        "icon": "team",
+        "children": [
+          {
+            "id": "mgmt",
+            "title": "Management",
+            "kind": "actor",
+            "icon": "team"
+          },
+          {
+            "id": "ops",
+            "title": "Operations",
+            "kind": "actor",
+            "icon": "operator"
+          },
+          {
+            "id": "maint",
+            "title": "Maintenance",
+            "kind": "actor",
+            "icon": "maintenance"
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "machines",
+        "to": "gw"
+      },
+      {
+        "from": "plc",
+        "to": "gw",
+        "label": "OPC UA"
+      },
+      {
+        "from": "scada",
+        "to": "gw"
+      },
+      {
+        "from": "hist",
+        "to": "gw",
+        "type": "sync"
+      },
+      {
+        "from": "gw",
+        "to": "connect",
+        "label": "MQTT"
+      },
+      {
+        "from": "connect",
+        "to": "deep"
+      },
+      {
+        "from": "deep",
+        "to": "bruce"
+      },
+      {
+        "from": "bruce",
+        "to": "sense",
+        "direction": "both"
+      },
+      {
+        "from": "sense",
+        "to": "ops",
+        "label": "Dashboards"
+      },
+      {
+        "from": "bruce",
+        "to": "maint",
+        "label": "Alerts"
+      },
+      {
+        "from": "sense",
+        "to": "mgmt",
+        "label": "Reports",
+        "type": "sync"
+      }
+    ]
+  }
+}
