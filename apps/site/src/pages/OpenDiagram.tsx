@@ -7,7 +7,7 @@ import { savePng, savePptx, saveSvg } from "../diagramFiles";
 
 type Opened = { diagram: ArchitectureDiagram; icons?: Record<string, unknown> };
 
-/** The diagram inside a link made by the MCP tool export_architecture_diagram: gzip, base64url. */
+/** The diagram inside a link made by the MCP (architectureLink): gzip, base64url. */
 async function unpack(packed: string): Promise<Opened> {
   const bytes = Uint8Array.from(atob(packed.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
   return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text());

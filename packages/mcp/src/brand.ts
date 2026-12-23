@@ -251,7 +251,7 @@ export function renderArchitecture(data: unknown) {
  * which browsers never send to a server; gzip's checksum shows when a link was damaged. apps/site/src/pages/OpenDiagram.tsx reads it.
  */
 export function architectureLink(data: unknown) {
-  const { size, artboard, ratio, description, ...diagram } = data as arch.ArchitectureDiagram, svg = renderArchitecture({ ...diagram, size: "slide" });
+  const { size, artboard, ratio, description, ...diagram } = data as arch.ArchitectureDiagram;
   // The site only has the architecture icons; any other Lucide icon goes along.
   const known = architecture(), nodes = lucideData().nodes as Record<string, unknown>, icons: Record<string, unknown> = {};
   const collect = (list: { icon?: string; children?: unknown[] }[]) => list.forEach((e) => {
@@ -260,8 +260,13 @@ export function architectureLink(data: unknown) {
   });
   collect(diagram.children);
   const packed = gzipSync(JSON.stringify({ diagram, ...(Object.keys(icons).length && { icons }) }), { level: 9 }).toString("base64url");
-  return { link: `${assetBase()}/diagram#${packed}`, next: "Give the user this link complete and unchanged. It opens a preview with the buttons Download PowerPoint (editable), Download PNG and Download SVG.", fill: { width: svg.match(/data-fill-width="([^"]*)"/)?.[1], height: svg.match(/data-fill-height="([^"]*)"/)?.[1], hint: svg.match(/data-layout-hint="([^"]*)"/)?.[1] } };
+  return `${assetBase()}/diagram#${packed}`;
 }
+/** The same link for every architecture slide of a deck. */
+export const deckDiagramLinks = (slides: { template?: string; content?: Record<string, any> }[]) => slides.filter((s) => s.template === "deck-architecture-01").flatMap(({ content: c = {} }) => {
+  const d = c.diagram ?? (c.reference && readJson<arch.ArchitectureReference>(`architecture/${c.reference}.json`).sample);
+  return d ? [architectureLink({ ...d, title: c.title ?? d.title })] : [];
+});
 
 /** One illustration of equipment, drawn from a description. */
 export function renderArchitectureIllustration({ theme, faclon, background, ...drawing }: arch.ArchitectureDrawing & { theme?: string; faclon?: string[]; background?: boolean }) {
