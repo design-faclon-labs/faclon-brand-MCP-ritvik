@@ -58,7 +58,7 @@ try {
 // Every architecture diagram must render in each theme and size, and embedded icons must match Lucide.
 let diagrams = 0, figures = 0;
 try {
-  const { renderArchitecture } = await import("@brand/core/architecture");
+  const { renderArchitecture, renderArchitectureIllustration } = await import("@brand/core/architecture");
   const spec = { ...json("architecture.json"), illustrations: json("architecture-illustrations.json").items };
   const lucide = JSON.parse(readFileSync(join(root, "node_modules/lucide-static/icon-nodes.json"), "utf8"));
   for (const [n, node] of Object.entries(spec.icons)) if (JSON.stringify(node) !== JSON.stringify(lucide[n])) errs.push(`architecture icon "${n}" differs from the Lucide library`);
@@ -79,6 +79,11 @@ try {
     for (const p of i.points) if (p.x % 8) errs.push(`illustration ${i.id}: point ${p.id} is off the 8 px grid`);
     if (i.width % 16) errs.push(`illustration ${i.id}: width must be a multiple of 16`);
   }
+  // The drawing format in the guide must work: both example descriptions, alone in each theme and inside a diagram.
+  for (const d of spec.illustrationDrawing.examples) for (const theme of Object.keys(spec.themes)) try {
+    renderArchitectureIllustration(spec, d, ctx, { theme, faclon: ["a"] });
+    renderArchitecture(spec, { title: d.label, theme, illustrations: [d], children: [{ id: "x", title: d.label, illustration: d.id, points: { a: "Level" }, faclon: ["a"] }, { id: "y", title: "Gateway", kind: "faclon" }], connectors: [{ from: "x.a", to: "y" }] }, ctx);
+  } catch (e) { errs.push(`architecture drawing example ${d.id} (${theme}): ${e.message}`); }
   for (const t of Object.values(spec.themes)) for (const c of Object.values(t.illustration)) if (!/^(grey-\d+|bg-(white|dark))$/.test(c)) errs.push(`architecture illustration tones must be neutral, not "${c}"`);
   for (const t of Object.values(spec.themes)) for (const c of Object.values(t.illustrationFaclon)) if (!/^brand-\d+$/.test(c)) errs.push(`architecture illustrationFaclon tones must be Brand, not "${c}"`);
   // Guide figures: every one named in the guide exists and renders, and none is left out.

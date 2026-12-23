@@ -25,7 +25,8 @@
     "children": "[group | node]",
     "group": "{ id, title, kind: location (default) | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row, children: [group | node] }. kind none is an invisible group used only for layout: { kind: none, layout, children }",
     "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
-    "illustration": "{ id, title, illustration: id from illustrations, detail?, points?: { a: 'What point a is' }, faclon?: [parts Faclon installs, drawn in Brand] }. Used like a node. Only named points get a letter and an entry in the key; connect to one with 'id.a'",
+    "illustration": "{ id, title, illustration: id of a drawing in the top-level illustrations list, detail?, points?: { a: 'What point a is' }, faclon?: [parts Faclon installs, drawn in Brand] }. Used like a node. Only named points get a letter and an entry in the key; connect to one with 'id.a'",
+    "illustrations": "[{ id, label, view: isometric | 2d, width?, points?: [{ id: 'a', at: [x, y, z] or [x, y] }], shapes: [...] }]. Equipment drawn for this diagram from the user's description; see illustrationDrawing",
     "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel, start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom }]"
   },
   "nodes": {
@@ -183,7 +184,7 @@
     },
     "system": {
       "label": "Faclon platform",
-      "use": "The boundary of the Faclon platform. Brand outline. Use once per diagram where possible.",
+      "use": "The boundary of the Faclon platform. Brand outline on a Brand subtle background. Use once per diagram where possible.",
       "color": "faclon"
     }
   },
@@ -306,6 +307,9 @@
         "bg-grey",
         "bg-white"
       ],
+      "groupFills": {
+        "faclon": "bg-brand-subtle"
+      },
       "node": "bg-white",
       "tints": {
         "faclon": "brand-50",
@@ -361,6 +365,9 @@
         "grey-1200",
         "bg-dark"
       ],
+      "groupFills": {
+        "faclon": "bg-on-dark-brand-subtle"
+      },
       "node": "bg-dark",
       "tints": {
         "faclon": "brand-1000",
@@ -474,6 +481,450 @@
     "legendTop": "space-6",
     "legendRadius": "radius-medium"
   },
+  "illustrationDrawing": {
+    "use": "How to draw new equipment. Describe it with simple shapes; angles, light, tones, outlines and size are applied automatically.",
+    "ask": [
+      "What the equipment is and what it does",
+      "Isometric or 2D",
+      "The main parts, their rough proportions and where they sit; a photo or sketch is best",
+      "What moves, and in which direction",
+      "What Faclon installs on it, and where",
+      "Which points connect to other systems, and the name of each one"
+    ],
+    "coordinates": {
+      "isometric": "[x, y, z] in any unit: x runs down to the right, y runs up to the right (away from the reader), z is up. Shapes that only touch are put in the right order for you. Do not let them run into each other; if they must, list the back one first.",
+      "2d": "[x, y] in any unit: x to the right, y down. List the back shapes first."
+    },
+    "shapes": {
+      "isometric": {
+        "box": {
+          "use": "{ box: [x, y, z], size: [width, depth, height] }: bodies, frames, plates, belts",
+          "takes": [
+            "size",
+            "finish"
+          ]
+        },
+        "cylinder": {
+          "use": "{ cylinder: [x, y, z], r, length, axis: x | y | z }: vessels, drums, pipes, motors. It starts at the given centre and runs along the axis",
+          "takes": [
+            "r",
+            "length",
+            "axis",
+            "finish"
+          ]
+        },
+        "circle": {
+          "use": "{ circle: [x, y, z], r, face: top | left | right }: a lens, opening or dial on a face",
+          "takes": [
+            "r",
+            "face",
+            "tone",
+            "finish"
+          ]
+        },
+        "polygon": {
+          "use": "{ polygon: [[x, y, z], ...], tone }: sloped plates, and the view of a camera with tone beam",
+          "takes": [
+            "tone",
+            "opacity"
+          ]
+        },
+        "line": {
+          "use": "{ line: [[x, y, z], ...], arrow?: end | both }: movement",
+          "takes": [
+            "tone",
+            "arrow"
+          ]
+        }
+      },
+      "2d": {
+        "rect": {
+          "use": "{ rect: [x, y, width, height], round?: horizontal | vertical (adds the two bands of a round body), dome?: left | right | top | bottom | both }: vessels, pipes, flanges, supports",
+          "takes": [
+            "round",
+            "dome",
+            "finish"
+          ]
+        },
+        "circle": {
+          "use": "{ circle: [x, y], r, tone }: wheels, dials, tube ends",
+          "takes": [
+            "r",
+            "tone"
+          ]
+        },
+        "polygon": {
+          "use": "{ polygon: [[x, y], ...], tone }: cones, hoppers, cutaway windows (tone highlight)",
+          "takes": [
+            "tone",
+            "opacity"
+          ]
+        },
+        "line": {
+          "use": "{ line: [[x, y], ...], arrow?: end | both }: movement and tubes",
+          "takes": [
+            "tone",
+            "arrow"
+          ]
+        }
+      }
+    },
+    "part": "Add part: 'a' to every shape of something Faclon can install, such as a camera or sensor, and list it in faclon to draw it in Brand.",
+    "finishes": {
+      "body": {
+        "use": "Default: the main body",
+        "top": "light",
+        "left": "base",
+        "right": "mid",
+        "part": true
+      },
+      "support": {
+        "use": "Frames, legs, floors, tracks",
+        "top": "base",
+        "left": "mid",
+        "right": "shade"
+      },
+      "dark": {
+        "use": "Motors, rubber, screens",
+        "top": "deep",
+        "left": "dark",
+        "right": "dark",
+        "part": true
+      },
+      "material": {
+        "use": "Ore, coal, liquid, product",
+        "top": "material-light",
+        "left": "material",
+        "right": "material-dark"
+      }
+    },
+    "tones": [
+      "highlight",
+      "light",
+      "base",
+      "mid",
+      "shade",
+      "deep",
+      "dark",
+      "material-light",
+      "material",
+      "material-dark",
+      "line",
+      "beam"
+    ],
+    "partTones": [
+      "light",
+      "base",
+      "mid",
+      "deep",
+      "dark",
+      "beam"
+    ],
+    "size": {
+      "width": 480,
+      "height": 400,
+      "minWidth": 160,
+      "maxWidth": 656,
+      "maxHeight": 512,
+      "markerRoom": 40,
+      "beamOpacity": 0.45,
+      "maxShapes": 200
+    },
+    "examples": [
+      {
+        "id": "storage-tank",
+        "label": "Storage tank with a level sensor",
+        "view": "isometric",
+        "points": [
+          {
+            "id": "a",
+            "at": [
+              90,
+              80,
+              224
+            ]
+          }
+        ],
+        "shapes": [
+          {
+            "box": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              180,
+              160,
+              14
+            ],
+            "finish": "support"
+          },
+          {
+            "cylinder": [
+              90,
+              80,
+              54
+            ],
+            "r": 60,
+            "length": 130
+          },
+          {
+            "cylinder": [
+              150,
+              80,
+              84
+            ],
+            "r": 10,
+            "length": 60,
+            "axis": "x"
+          },
+          {
+            "box": [
+              52,
+              42,
+              14
+            ],
+            "size": [
+              12,
+              12,
+              40
+            ],
+            "finish": "support"
+          },
+          {
+            "box": [
+              116,
+              42,
+              14
+            ],
+            "size": [
+              12,
+              12,
+              40
+            ],
+            "finish": "support"
+          },
+          {
+            "box": [
+              52,
+              106,
+              14
+            ],
+            "size": [
+              12,
+              12,
+              40
+            ],
+            "finish": "support"
+          },
+          {
+            "box": [
+              116,
+              106,
+              14
+            ],
+            "size": [
+              12,
+              12,
+              40
+            ],
+            "finish": "support"
+          },
+          {
+            "cylinder": [
+              210,
+              80,
+              84
+            ],
+            "r": 17,
+            "length": 8,
+            "axis": "x"
+          },
+          {
+            "cylinder": [
+              90,
+              80,
+              184
+            ],
+            "r": 20,
+            "length": 8
+          },
+          {
+            "line": [
+              [
+                228,
+                80,
+                84
+              ],
+              [
+                276,
+                80,
+                84
+              ]
+            ],
+            "arrow": "end"
+          },
+          {
+            "box": [
+              78,
+              68,
+              192
+            ],
+            "size": [
+              24,
+              24,
+              32
+            ],
+            "part": "a"
+          }
+        ]
+      },
+      {
+        "id": "pressure-vessel",
+        "label": "Pressure vessel with a level sensor",
+        "view": "2d",
+        "points": [
+          {
+            "id": "a",
+            "at": [
+              250,
+              38
+            ],
+            "marker": "right"
+          }
+        ],
+        "shapes": [
+          {
+            "rect": [
+              60,
+              240,
+              320,
+              10
+            ],
+            "finish": "support"
+          },
+          {
+            "rect": [
+              80,
+              100,
+              280,
+              100
+            ],
+            "round": "horizontal",
+            "dome": "both"
+          },
+          {
+            "rect": [
+              120,
+              196,
+              36,
+              44
+            ],
+            "finish": "support"
+          },
+          {
+            "rect": [
+              284,
+              196,
+              36,
+              44
+            ],
+            "finish": "support"
+          },
+          {
+            "rect": [
+              112,
+              76,
+              20,
+              26
+            ]
+          },
+          {
+            "rect": [
+              104,
+              68,
+              36,
+              8
+            ],
+            "finish": "support"
+          },
+          {
+            "polygon": [
+              [
+                176,
+                122
+              ],
+              [
+                300,
+                122
+              ],
+              [
+                300,
+                178
+              ],
+              [
+                176,
+                178
+              ]
+            ],
+            "tone": "highlight"
+          },
+          {
+            "polygon": [
+              [
+                176,
+                152
+              ],
+              [
+                300,
+                152
+              ],
+              [
+                300,
+                178
+              ],
+              [
+                176,
+                178
+              ]
+            ],
+            "tone": "material-light"
+          },
+          {
+            "line": [
+              [
+                122,
+                30
+              ],
+              [
+                122,
+                60
+              ]
+            ],
+            "arrow": "end"
+          },
+          {
+            "rect": [
+              246,
+              66,
+              8,
+              90
+            ],
+            "part": "a"
+          },
+          {
+            "rect": [
+              236,
+              38,
+              28,
+              28
+            ],
+            "part": "a"
+          }
+        ]
+      }
+    ]
+  },
   "slide": {
     "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram fills the area below the title.",
     "maxGap": 160,
@@ -532,10 +983,10 @@
   "rules": [
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
     "Pick the diagram type from the reference diagrams: platform, deployment, vision, context, workflow, operational or hierarchy.",
-    "Use an illustration only for equipment the reader must picture, such as where cameras sit on a conveyor. One view per diagram, isometric or 2D, in neutral greys with only the parts Faclon installs in Brand, with every marked point named in the key.",
+    "Use an illustration only for equipment the reader must picture, such as where cameras sit on a conveyor. Draw it from what the user says about their equipment and ask when a detail is missing; the example drawings show the style and are not a set to pick from. One view per diagram, isometric or 2D, in neutral greys with only the parts Faclon installs in Brand, with every marked point named in the key.",
     "Every icon has a text label. An icon never carries the meaning alone.",
     "The node kind shows who owns it: Faclon (Brand icon block), customer (solid grey outline), third party (dashed outline), person (circle). Do not swap kinds for looks.",
-    "Grey is the default. Brand blue marks only what Faclon builds, installs or runs, including its cameras and sensors on an illustration. Green, Orange and Red appear only as status badges.",
+    "Grey is the default. Brand blue marks only what Faclon builds, installs or runs, including its cameras and sensors on an illustration. The Faclon platform group has a Brand subtle background and a Brand outline; every other group is grey or white. Green, Orange and Red appear only as status badges.",
     "Colour never works alone: every difference also has a shape, line style or label.",
     "Line style shows the kind of flow: solid for data, long dashes for control, short dashes for a dependency, dots for scheduled sync, double for a redundant link, shaded for an encrypted tunnel. Label a connector with the protocol or the content, in a few words.",
     "Read left to right: plant, edge, platform, apps, people. Use top to bottom only when a layered view explains it better.",
@@ -652,7 +1103,7 @@
         {
           "title": "Nesting",
           "text": [
-            "A large node can expand into a group that holds large or small nodes. Use groups for real boundaries, at most three levels deep, and alternate the fill between Grey and White at each level."
+            "A large node can expand into a group that holds large or small nodes. Use groups for real boundaries, at most three levels deep, and alternate the fill between Grey and White at each level. The Faclon platform group is always Brand subtle with a Brand outline."
           ],
           "figures": [
             {
@@ -762,11 +1213,56 @@
       "parts": [
         {
           "text": [
-            "Use an illustration when the reader has to picture the equipment: where cameras sit on a conveyor, or which nozzle a sensor is on. For everything else, a node with an icon is clearer. An illustration replaces one part of the diagram; the systems around it stay as normal nodes and connectors."
+            "Use an illustration when the reader has to picture the equipment: where cameras sit on a conveyor, or which nozzle a sensor is on. There is no ready-made set. Each illustration is made for the project, from what the user says about their equipment, and this guide shows how to make it in isometric or 2D. For everything else, a node with an icon is clearer."
           ]
         },
         {
-          "title": "Two views",
+          "title": "What the user provides",
+          "text": [
+            "Collect these details before drawing. If one is missing, ask for it; never guess the equipment, the parts or what Faclon installs."
+          ],
+          "table": {
+            "columns": [
+              "Detail",
+              "What to say",
+              "Example"
+            ],
+            "rows": [
+              [
+                "Equipment",
+                "What it is and what it does",
+                "Shuttle conveyor that carries ore to the bins"
+              ],
+              [
+                "View",
+                "Isometric or 2D",
+                "Isometric"
+              ],
+              [
+                "Parts",
+                "The main parts, their rough proportions and where they sit; a photo or sketch is best",
+                "A long belt, two drums, rails under the belt"
+              ],
+              [
+                "Movement",
+                "What moves, and in which direction",
+                "The conveyor moves left and right on its rails"
+              ],
+              [
+                "Installed by Faclon",
+                "Cameras, sensors or gateways, and where they sit",
+                "Three cameras above the belt, one at each position"
+              ],
+              [
+                "Points",
+                "Which points connect to other systems, and the name of each one",
+                "A, B, C: Position A, Position B, Position C"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Choose the view",
           "text": [
             "Isometric shows a scene with several parts and how they sit together. 2D shows one machine, its inside or its connection points. Choose one view and keep it for the whole diagram."
           ],
@@ -779,17 +1275,23 @@
           ]
         },
         {
-          "title": "Drawing isometric",
+          "title": "Create an isometric illustration",
           "text": [
-            "Draw every edge at 30° to the horizontal, or straight up. No perspective: parallel edges stay parallel and parts keep their size with distance. Light comes from the top, so each direction has one tone."
+            "Start with blocks and add only what the reader needs to recognise the machine."
           ],
           "points": [
-            "Top faces are light, left faces base, right faces mid.",
+            "Draw every edge at 30° to the horizontal, or straight up. No perspective: parallel edges stay parallel and parts keep their size with distance.",
+            "Light comes from the top: top faces are light, left faces base, right faces mid.",
             "Drums, lenses and pipes are circles drawn on one of the three faces.",
             "Show a camera view or a sensor range as a pale, flat beam in the colour of its camera, never as a gradient or glow.",
-            "Leave out anything the reader does not need: bolts, brand names, shadows on the floor."
+            "Leave out bolts, brand names and shadows on the floor."
           ],
           "figures": [
+            {
+              "id": "ill-iso-steps",
+              "caption": "From blocks to a finished isometric illustration",
+              "wide": true
+            },
             {
               "id": "ill-iso-grid",
               "caption": "Two 30° axes and one tone for each face"
@@ -797,16 +1299,22 @@
           ]
         },
         {
-          "title": "Drawing in 2D",
+          "title": "Create a 2D illustration",
           "text": [
-            "Draw the machine straight from the side, with flat shapes. Two tone bands are enough to make a vessel or pipe look round. Cut a window in the wall to show what is inside."
+            "Draw the machine straight from the side, with flat shapes."
           ],
           "points": [
             "Use horizontal and vertical lines, with curves only where the machine is curved.",
-            "Show the inside on White, with darker lines.",
+            "Two tone bands are enough to make a vessel or pipe look round.",
+            "Cut a window in the wall to show what is inside, on White.",
             "Keep flanges, nozzles and supports: they make the machine easy to recognise."
           ],
           "figures": [
+            {
+              "id": "ill-2d-steps",
+              "caption": "From outline to a finished 2D illustration",
+              "wide": true
+            },
             {
               "id": "ill-2d-tones",
               "caption": "A light band, the base and a mid band"
@@ -940,23 +1448,21 @@
           ]
         },
         {
-          "title": "Library",
+          "title": "Worked examples",
           "text": [
-            "These are ready to use in any diagram. Ask for them by name; do not redraw or recolour them."
+            "Two finished illustrations that follow this guide. They show the style and the level of detail to aim for; they are not a set to pick from."
           ],
           "illustrations": true
         },
         {
-          "title": "Adding an illustration",
-          "text": [
-            "Send new drawings as SVG, one file for each machine, so they can be matched to these tones and added to the library."
-          ],
+          "title": "Before you finish",
+          "text": [],
           "points": [
-            "Use flat fills and 1 px outlines: no gradients, shadows, photos or text.",
-            "Draw at the size it will be used, about 450 to 650 px wide.",
-            "Use one grey for each tone in the table above.",
-            "Put each part Faclon installs, such as a camera, in its own named group.",
-            "Say which points connectors should start from, and what the machine is used for."
+            "The user can recognise their own equipment, and every part shown is one they described.",
+            "Only what Faclon installs is Brand; everything else is Grey.",
+            "Fills are flat and outlines are 1 px: no gradients, shadows, photos or text on the drawing.",
+            "The drawing is 160 to 656 px wide, and every marked point has a name in the key.",
+            "It works in the light and the dark theme."
           ]
         }
       ]
@@ -1257,7 +1763,7 @@
       "parts": [
         {
           "text": [
-            "Grey is the default. Brand marks what Faclon builds or runs. Green, Orange and Red appear only as status badges, never as categories. A legend is always needed."
+            "Grey is the default. Brand marks what Faclon builds or runs, and the Faclon platform group has a Brand subtle background. Green, Orange and Red appear only as status badges, never as categories. A legend is always needed."
           ]
         },
         {
@@ -1303,7 +1809,12 @@
                 "Dark, or Subtle: Brand 1000, Grey 1200"
               ],
               [
-                "Secondary: groups",
+                "Secondary: Faclon platform group",
+                "Brand subtle (bg-brand-subtle)",
+                "Brand subtle (bg-on-dark-brand-subtle)"
+              ],
+              [
+                "Secondary: other groups",
                 "Grey 100 (bg-grey), then White",
                 "Grey 1200, then Dark"
               ],

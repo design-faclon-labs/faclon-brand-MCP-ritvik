@@ -2,6 +2,7 @@
 // Input is structure only (groups, nodes, connectors); layout, routing and the legend are automatic,
 // so every diagram follows brand/architecture.json. Returns an SVG string in Faclon colours and type.
 import { resolveTokens } from "./index.js";
+import { drawIllustration, validateIllustration } from "./architecture-drawing.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const G = 8; // routing grid
@@ -35,9 +36,21 @@ const endOf = (ref, ids) => { const i = String(ref).lastIndexOf("."); return ids
 /** Parts of an illustration that Faclon can install, such as each camera. */
 const partsOf = (art) => [...new Set(art.shapes.map((s) => s.part).filter(Boolean))];
 
+/** The spec with the illustrations described in the diagram drawn and added to the examples. */
+function withIllustrations(spec, data) {
+  const own = (Array.isArray(data?.illustrations) ? data.illustrations : []).filter((d) => !validateIllustration(d, spec.illustrationDrawing).length);
+  return own.length ? { ...spec, illustrations: [...own.map((d) => drawIllustration(d, spec.illustrationDrawing)), ...(spec.illustrations ?? [])] } : spec;
+}
+
 /** Problems with diagram data (empty = fine). icons = names that can be drawn. */
 export function validateArchitecture(spec, data, icons) {
-  const errs = [], ids = new Map(), used = new Set();
+  const errs = [], ids = new Map(), used = new Set(), views = new Set(), examples = spec.illustrations ?? [];
+  if (data?.illustrations !== undefined && !Array.isArray(data.illustrations)) errs.push("illustrations is a list of drawings");
+  for (const d of Array.isArray(data?.illustrations) ? data.illustrations : []) {
+    errs.push(...validateIllustration(d, spec.illustrationDrawing));
+    if (examples.some((x) => x.id === d?.id) || data.illustrations.some((x) => x !== d && x?.id === d?.id)) errs.push(`illustration ${d?.id}: this id is already used; choose another`);
+  }
+  spec = withIllustrations(spec, data);
   const oneOf = (v, set, what) => { if (!(v in set)) errs.push(`${what} "${v}" is not one of: ${Object.keys(set).join(", ")}`); };
   if (!data?.title) errs.push("title is required: name the diagram type and its scope");
   const visit = (e, path) => {
@@ -54,7 +67,8 @@ export function validateArchitecture(spec, data, icons) {
       e.children.forEach((c, i) => visit(c, `${at}.children[${i}]`));
     } else if (e.illustration) {
       const art = spec.illustrations?.find((i) => i.id === e.illustration);
-      if (!art) errs.push(`${at}: illustration "${e.illustration}" is not one of: ${(spec.illustrations ?? []).map((i) => i.id).join(", ")}`);
+      if (!art) errs.push(`${at}: illustration "${e.illustration}" is not drawn yet. Describe it in the top-level illustrations list (see illustrationDrawing), from what the user said about the equipment`);
+      if (art) views.add(art.view);
       for (const k of ["kind", "icon", "format", "shape", "line", "status", "badge", "instances", "units", "component", "width"]) if (e[k] !== undefined) errs.push(`${at}: an illustration takes only title, detail, points and faclon, not ${k}`);
       const parts = art ? partsOf(art) : [];
       for (const p of e.faclon ?? []) if (art && !parts.includes(p)) errs.push(`${at}: illustration "${art.id}" has no part "${p}" for Faclon; it has ${parts.join(", ") || "none"}`);
@@ -91,6 +105,7 @@ export function validateArchitecture(spec, data, icons) {
   };
   if (!data?.children?.length) errs.push("children is required: at least one group or node");
   (data?.children ?? []).forEach((c, i) => visit(c, `children[${i}]`));
+  if (views.size > 1) errs.push("use one view for the whole diagram: isometric or 2D, not both");
   if (used.size > 1) errs.push(`badges serve one purpose per diagram; this one mixes ${[...used].join(" and ")} badges`);
   oneOf(data?.theme ?? "light", spec.themes, "theme"); oneOf(data?.size ?? "standard", spec.sizes, "size");
   oneOf(data?.routing ?? "rounded", spec.routing, "routing");
@@ -207,7 +222,7 @@ function place(e, x, y, w, h, depth, S) {
   // On a slide, nodes in a tall group spread out a little before the rest of the space is left around them.
   if (S.wide && !row && !e.root) for (let more = true; more; ) { more = false; e.gaps.forEach((g, i) => { if (g < S.gapLinked && e.children[i].fmt !== "bullet" && ih - e.main >= G) { e.gaps[i] += G; e.main += G; more = true; } }); }
   const free = Math.max(0, (row ? iw : ih) - e.main);
-  const next = e.kind === "none" ? depth : depth + 1; // invisible groups do not count as a level
+  const next = e.kind === "none" ? depth : e.kind === "system" ? 1 : depth + 1; // invisible groups do not count as a level; groups in the Faclon platform start on White
   const grow = e.children.filter(e.root && S.wide ? isReal : isGroup);
   const extra = grow.length ? Math.floor(free / grow.length / 16) * 16 : 0;
   let at = (row ? ix : iy) + (grow.length ? 0 : up(free / 2 - 7, 16));
@@ -388,7 +403,7 @@ function placeLabels(links, solid, borders, S) {
 export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard", step } = {}) {
   spec = resolveTokens(spec, ctx.foundations);
   if (step) step = resolveTokens(step, ctx.foundations);
-  const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = ctx.hex, L = spec.layout, st = step ? spec.slide.stroke : spec.stroke, out = [];
+  const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = (ref) => ctx.solid(ref, T.canvas), L = spec.layout, st = step ? spec.slide.stroke : spec.stroke, out = [];
   const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
   const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [] };
@@ -524,7 +539,7 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     if (b) { const cut = kind === "circle" ? a.w * 0.146 : kind === "diamond" ? a.w / 4 : kind === "hexagon" ? a.w / 8 : 0; badge(b, a.x + a.w - cut, a.y + cut); }
   };
 
-  const groupFill = (g) => (g.over && "fill" in g.over ? g.over.fill : T.fills[g.depth % T.fills.length]);
+  const groupFill = (g) => (g.over && "fill" in g.over ? g.over.fill : T.groupFills[spec.groups[g.kind ?? "location"].color] ?? T.fills[g.depth % T.fills.length]);
   const group = (g) => {
     const k = spec.groups[g.kind ?? "location"], c = g.over && "line" in g.over ? g.over.line : T.colors[k.color], r = g.shape === "square" ? 0 : L.radius;
     if (k.tab) rect(g.x, g.y - G, S.node, G, groupFill(g), c, k.dash, 0);
@@ -628,7 +643,7 @@ function legendOf(pen, data, { leaves, groups, links }) {
   for (const k of used(spec.shapes, [...boxes, ...groups], (e) => e.shape)) if (spec.shapes[k].label) { const w = k === "pill" ? sw : sh; add(w, name(k, spec.shapes[k].label), (x, y) => pen.shape(k, x, y, w, sh, { fill: T.node, line: T.colors.neutral })); }
   for (const k of used(spec.nodeLines, boxes, (e) => e.line)) if (spec.nodeLines[k].label) add(sw, name(k, spec.nodeLines[k].label), (x, y) => { pen.rect(x, y, sw, sh, T.node, T.colors.faclon, spec.nodeLines[k].dash, L.legendRadius); if (k === "double") pen.rect(x + 3, y + 3, sw - 6, sh - 6, null, T.colors.faclon, null, 2); });
   if (boxes.some((e) => e.component)) add(sh, name("component", spec.component.label), (x, y) => pen.icon(spec.component.icon, x, y, sh, T.text));
-  for (const k of used(spec.groups, groups, (g) => g.kind ?? "location")) add(sw, name(k, spec.groups[k].label), (x, y) => { const g = spec.groups[k], c = T.colors[g.color]; if (g.tab) pen.rect(x, y, 12, 4, T.fills[0], c, null, 0); pen.rect(x, y + (g.tab ? 4 : 0), sw, sh - (g.tab ? 4 : 0), T.fills[0], c, g.dash, g.tab ? 0 : L.legendRadius); });
+  for (const k of used(spec.groups, groups, (g) => g.kind ?? "location")) add(sw, name(k, spec.groups[k].label), (x, y) => { const g = spec.groups[k], c = T.colors[g.color]; if (g.tab) pen.rect(x, y, 12, 4, pen.groupFill({ kind: k, depth: 0 }), c, null, 0); pen.rect(x, y + (g.tab ? 4 : 0), sw, sh - (g.tab ? 4 : 0), pen.groupFill({ kind: k, depth: 0 }), c, g.dash, g.tab ? 0 : L.legendRadius); });
   for (const k of used(spec.connectors, links, (l) => l.type)) { const plain = links.filter((l) => l.type === k).every((l) => l.end === "none"); add(sw, name(k, spec.connectors[k].label), (x, y) => pen.connector([[x, y + sh / 2], [x + sw, y + sh / 2]], k, { end: plain ? "none" : "arrow" })); }
   for (const k of Object.keys(spec.endings)) if (spec.endings[k].label && links.some((l) => l.start === k || l.end === k)) add(sw, name(k, spec.endings[k].label), (x, y) => pen.connector([[x, y + sh / 2], [x + sw, y + sh / 2]], "data", { end: k }));
   for (const k of used(spec.badges, boxes, (e) => e.status)) add(L.badge, name(k, spec.badges[k].label), (x, y) => pen.badge(k, x + L.badge / 2, y + sh / 2));
@@ -689,6 +704,7 @@ function fill(root, w, h, maxGap) {
 export function fitArchitecture(spec, data, ctx, w, h, { icons } = {}) {
   data = { ...data, size: "slide" };
   checked(spec, data, icons);
+  spec = withIllustrations(spec, data);
   let need;
   for (const d of [data, turned(data)]) for (const step of spec.slide.steps) {
     const pen = architecturePen(spec, ctx, { icons, theme: d.theme, step }), { S, L } = pen, edge = pen.st.outline / 2;
@@ -714,6 +730,7 @@ export function fitArchitecture(spec, data, ctx, w, h, { icons } = {}) {
 export function renderArchitecture(spec, data, ctx, { icons } = {}) {
   if (data?.size === "slide") throw new Error("A slide needs the deck master: use renderArchitectureSlide in layouts.js");
   checked(spec, data, icons);
+  spec = withIllustrations(spec, data);
   const pen = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size }), { S, T, L } = pen;
   const body = planArchitecture(pen, data), { root } = body, M = L.margin, legend = legendOf(pen, data, body), rowH = Math.max(S.legend.lineHeight, 16) + L.legendRowGap;
 
@@ -740,6 +757,20 @@ export function renderArchitecture(spec, data, ctx, { icons } = {}) {
   const ly = data.artboard ? H - M - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * rowH : bottom + L.legendTop;
   drawLegend(pen, legend, spots, ly, M, W - M);
   return pen.svg(W, H, data.title);
+}
+
+/** One illustration on its own as SVG, from a description or the id of an example. points: { a: label } shows those letters; faclon: parts drawn in Brand. */
+export function renderArchitectureIllustration(spec, drawing, ctx, { theme = "light", faclon = [], background = true } = {}) {
+  const art = typeof drawing === "string" ? spec.illustrations.find((i) => i.id === drawing) : drawIllustration(drawing, spec.illustrationDrawing);
+  if (!art) throw new Error(`No example illustration "${drawing}"`);
+  if (!spec.themes[theme]) throw new Error(`theme is ${Object.keys(spec.themes).join(" or ")}`);
+  const parts = partsOf(art), wrong = faclon.filter((p) => !parts.includes(p));
+  if (wrong.length) throw new Error(`No part "${wrong.join('", "')}" in this illustration; it has ${parts.join(", ") || "none"}`);
+  const pen = architecturePen(spec, ctx, { theme });
+  pen.illustration(art, 0, 0, 1, { faclon });
+  for (const p of art.points) pen.marker(p.id, p.marker.x, p.marker.y, faclon.includes(p.id));
+  const svg = pen.svg(art.width, art.height, art.label);
+  return background ? svg : svg.replace(/<rect [^>]*\/>/, "");
 }
 
 /** Architecture section without the raw icon and illustration geometry (what the MCP returns). */

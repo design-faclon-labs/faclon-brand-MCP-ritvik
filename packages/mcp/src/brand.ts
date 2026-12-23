@@ -229,6 +229,11 @@ export function renderArchitecture(data: unknown) {
   return layouts.renderArchitectureSlide(layoutsData(), d, { color: color(), typo: typo(), logo: readJson<core.LogoData>("logo.json"), foundations: foundations(), charts: { dataviz: dataviz() }, architecture: architecture() }, { icons });
 }
 
+/** One illustration of equipment, drawn from a description. */
+export function renderArchitectureIllustration({ theme, faclon, background, ...drawing }: arch.ArchitectureDrawing & { theme?: string; faclon?: string[]; background?: boolean }) {
+  return arch.renderArchitectureIllustration(architecture(), drawing, chartCtx(), { theme, faclon, background });
+}
+
 /** Slide-building kit: colour roles (resolved), block catalogue, rules, icons available. */
 export function slideKit() {
   const L = layoutsData() as unknown as { families: { id: string; typography?: unknown; blocks?: { catalog: unknown; rules: string[]; roles: unknown; icons: Record<string, unknown>; tones: unknown } }[]; general: { surfaces: unknown[] } };

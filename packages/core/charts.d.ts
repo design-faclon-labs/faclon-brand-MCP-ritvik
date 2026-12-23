@@ -18,7 +18,7 @@ export type ChartReference = {
 export type ChartContext = ReturnType<typeof chartContext>;
 export function chartContext(b: { color: ColorData; typo: TypeData; dataviz: DataVizData; foundations?: import('./index').FoundationsData }): {
   foundations?: import('./index').FoundationsData;
-  hex: (ref: string) => string; font: (n: string) => { family: string; size: number; weight: number; lineHeight: number };
+  hex: (ref: string) => string; solid: (ref: string, on: string) => string; font: (n: string) => { family: string; size: number; weight: number; lineHeight: number };
   roles: Record<string, string>; bandOpacity: Record<string, number>; ink: string; muted: string; strong: string; axis: string; background: string;
   chip: { bg: string; border: string; text: string };
 };

@@ -8,6 +8,11 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 /** Context: resolve colour refs and type style names against the live brand. */
 export function chartContext({ color, typo, dataviz, foundations }) {
   const hex = (ref) => resolveColor(color, ref).hex;
+  /** Solid colour of a role on a background: an alpha step such as bg-brand-subtle is blended, so exported files need no transparency. */
+  const solid = (ref, on) => {
+    const c = resolveColor(color, ref), b = resolveColor(color, on).rgb;
+    return c.opacity === undefined ? c.hex : `#${c.rgb.map((v, i) => Math.round(v * c.opacity + b[i] * (1 - c.opacity)).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  };
   const styles = Object.fromEntries(typeStyles(typo).map((s) => [s.name, s]));
   const font = (name) => {
     const s = styles[name];
@@ -18,7 +23,7 @@ export function chartContext({ color, typo, dataviz, foundations }) {
   const roles = Object.fromEntries(p.colorRoles.map((r) => [r.role, hex(r.ref)]));
   return {
     foundations,
-    hex, font, roles,
+    hex, solid, font, roles,
     bandOpacity: p.bandOpacity,
     ink: hex(p.text.ink), muted: hex(p.text.muted), strong: hex(p.text.strong),
     axis: hex(p.axis), background: hex(p.background),

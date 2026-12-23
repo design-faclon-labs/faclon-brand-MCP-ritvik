@@ -1,9 +1,19 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { architectureKit, renderArchitecture, listPeople, renderIllustrationSvg, slideKit, infographicsIndex, infographicRef, infographicRefs, renderInfographic, listIllustrations, listPartnerLogos, listClientLogos, renderDocument, checkColor, renderDeck, layoutsData, layoutTemplate, chartImage, chartRef, chartRefs, dataviz, renderChart, suggestCharts, iconSvg, iconography, searchIcons, getMeta, getDataSections, getSection, listAssets, tokensCss, tokensDtcg } from "./brand.js";
+import { architectureKit, renderArchitecture, renderArchitectureIllustration, listPeople, renderIllustrationSvg, slideKit, infographicsIndex, infographicRef, infographicRefs, renderInfographic, listIllustrations, listPartnerLogos, listClientLogos, renderDocument, checkColor, renderDeck, layoutsData, layoutTemplate, chartImage, chartRef, chartRefs, dataviz, renderChart, suggestCharts, iconSvg, iconography, searchIcons, getMeta, getDataSections, getSection, listAssets, tokensCss, tokensDtcg } from "./brand.js";
 
 const text = (value: unknown) => ({
   content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }],
+});
+
+/** An illustration of equipment, described with simple shapes. */
+const DRAWING = z.object({
+  id: z.string().describe("Lower case, e.g. ball-mill"),
+  label: z.string().optional().describe("Name of the equipment"),
+  view: z.enum(["isometric", "2d"]),
+  width: z.number().optional().describe("160 to 656 px; default 480"),
+  points: z.array(z.object({ id: z.string().describe("One letter or number"), at: z.array(z.number()).describe("[x, y, z] in isometric, [x, y] in 2D"), marker: z.enum(["left", "right"]).optional() })).optional(),
+  shapes: z.array(z.record(z.string(), z.any())).describe("Boxes, cylinders, rects, circles, polygons and lines; see illustrationDrawing in get_architecture_kit"),
 });
 
 export function createServer() {
@@ -14,7 +24,7 @@ export function createServer() {
   const server = new McpServer(
     { name: meta.mcp.serverName, version: meta.version },
     {
-      instructions: `${meta.name} brand system. Before designing anything on-brand (UI, social posts, one-pagers, reports, decks), call get_brand_overview, then get_guidelines for each section you need, then get_tokens for exact values. Never invent colors, fonts or sizes not returned here; check any other colour with check_colour and flag off-palette ones. Every icon must come from search_icons + get_icon (the brand icon library); never draw icons or use another set. For any chart, start from list_chart_references / suggest_chart and follow get_chart_reference; for roadmaps, phases and other story graphics use list_infographics / get_infographic / render_infographic; for system, platform, deployment, workflow, operational or hierarchy diagrams use get_architecture_kit, then render_architecture_diagram (in a deck: render_deck with template deck-architecture-01, always a full 16:9 slide), and never draw one by hand; reference images show layout only — always use Faclon colours. For slides and documents, use list_layout_templates / get_layout_template and the general rules in get_guidelines(\"layouts\"); when no template fits, build a new slide from get_slide_kit (colour roles + blocks) with render_deck rows. Backgrounds, borders and text always use the colour roles (bg-*, border-*, text-*). Colour names are Brand, Accent, Green, Red, Orange and Grey only (steps: Grey 700, Brand 500). Icons are text: colour every icon with the text role of its family and level (grey icon → text-grey-* / text-on-dark-*; brand icon → text-brand-* / text-on-dark-brand-*; green → text-green-*; orange → text-orange-*; red → text-red-*, and the on-dark versions on Dark). Colour hierarchy: Layer 1 is grey (slide/page backgrounds, grey cards, grey text and borders) and is the default; Layer 2 is Green (positive), Orange (at risk) and Red (wrong), used only to show an emotion or state in reserved places (chips, badges, tags, alert callouts, highlighted values), never as a slide background or decoration. Their backgrounds default to Subtle; do not use Intense for now. A chip = bg-<colour>-subtle + text-<colour>-normal (icon too) + border-<colour>; on Dark the on-dark versions (bg-on-dark-…, border-on-dark-…, text-on-dark-<colour>-*). Text sizes on slides follow the deck text-size roles (get_slide_kit.textSizes): nothing below 14 px, paragraphs 18–24 px. Sections marked "pending" have no approved guidance yet: say so instead of guessing.`,
+      instructions: `${meta.name} brand system. Before designing anything on-brand (UI, social posts, one-pagers, reports, decks), call get_brand_overview, then get_guidelines for each section you need, then get_tokens for exact values. Never invent colors, fonts or sizes not returned here; check any other colour with check_colour and flag off-palette ones. Every icon must come from search_icons + get_icon (the brand icon library); never draw icons or use another set. For any chart, start from list_chart_references / suggest_chart and follow get_chart_reference; for roadmaps, phases and other story graphics use list_infographics / get_infographic / render_infographic; for system, platform, deployment, workflow, operational or hierarchy diagrams use get_architecture_kit, then render_architecture_diagram (in a deck: render_deck with template deck-architecture-01, always a full 16:9 slide), and never draw one by hand; to illustrate equipment in isometric or 2D, get the details from the user, then follow illustrationDrawing in that kit; reference images show layout only — always use Faclon colours. For slides and documents, use list_layout_templates / get_layout_template and the general rules in get_guidelines(\"layouts\"); when no template fits, build a new slide from get_slide_kit (colour roles + blocks) with render_deck rows. Backgrounds, borders and text always use the colour roles (bg-*, border-*, text-*). Colour names are Brand, Accent, Green, Red, Orange and Grey only (steps: Grey 700, Brand 500). Icons are text: colour every icon with the text role of its family and level (grey icon → text-grey-* / text-on-dark-*; brand icon → text-brand-* / text-on-dark-brand-*; green → text-green-*; orange → text-orange-*; red → text-red-*, and the on-dark versions on Dark). Colour hierarchy: Layer 1 is grey (slide/page backgrounds, grey cards, grey text and borders) and is the default; Layer 2 is Green (positive), Orange (at risk) and Red (wrong), used only to show an emotion or state in reserved places (chips, badges, tags, alert callouts, highlighted values), never as a slide background or decoration. Their backgrounds default to Subtle; do not use Intense for now. A chip = bg-<colour>-subtle + text-<colour>-normal (icon too) + border-<colour>; on Dark the on-dark versions (bg-on-dark-…, border-on-dark-…, text-on-dark-<colour>-*). Text sizes on slides follow the deck text-size roles (get_slide_kit.textSizes): nothing below 14 px, paragraphs 18–24 px. Sections marked "pending" have no approved guidance yet: say so instead of guessing.`,
     }
   );
 
@@ -333,7 +343,7 @@ export function createServer() {
     "get_architecture_kit",
     {
       title: "Architecture diagram kit",
-      description: "Everything needed to draw an architecture diagram (system context, platform, deployment, network zones, data flow): rules, node formats, shapes and line styles, group and connector kinds, endings, routing, badges, artboards, the data shape, the architecture icon set the illustrations (equipment drawings, isometric and 2D) with the points a connector can use, and seven reference diagrams with sample data (platform, deployment, vision, context, workflow, operational, hierarchy). Call before render_architecture_diagram. The written guide (typography, spacing, color, alignment, do and don't) is get_guidelines(\"architecture\").",
+      description: "Everything needed to draw an architecture diagram (system context, platform, deployment, network zones, data flow): rules, node formats, shapes and line styles, group and connector kinds, endings, routing, badges, artboards, the data shape, the architecture icon set, illustrationDrawing (how to create an isometric or 2D illustration of the user's equipment, what to ask them first, and two example descriptions), illustrations (finished drawings that show the style, not a set to pick from) and seven reference diagrams with sample data (platform, deployment, vision, context, workflow, operational, hierarchy). Call before render_architecture_diagram. The written guide (typography, spacing, color, alignment, do and don't) is get_guidelines(\"architecture\").",
       inputSchema: {},
     },
     async () => text(architectureKit())
@@ -343,7 +353,7 @@ export function createServer() {
     "render_architecture_diagram",
     {
       title: "Render architecture diagram",
-      description: "Render an architecture diagram as SVG in Faclon colours and type. Describe only the structure (groups, nodes, connectors, following get_architecture_kit's dataShape); layout, connector routing and the legend are automatic. Never position, restyle or redraw parts by hand, never draw your own equipment (use an illustration id from the kit, or a node with an icon when there is none), and never invent systems, protocols, counts or statuses the user did not give. For a deck, use render_deck with template deck-architecture-01 and content { title, diagram }: a 16:9 slide with the deck's title, margins and Faclon logo. size 'slide' returns that same slide as one 1920×1080 SVG, for PowerPoint, Google Slides or Figma; never put it inside another slide.",
+      description: "Render an architecture diagram as SVG in Faclon colours and type. Describe only the structure (groups, nodes, connectors, following get_architecture_kit's dataShape); layout, connector routing and the legend are automatic. Never position, restyle or redraw parts by hand, draw equipment only by describing it in illustrations (see illustrationDrawing in the kit) from the details the user gave, asking for what is missing instead of guessing or substituting an example, and never invent systems, protocols, counts or statuses the user did not give. For a deck, use render_deck with template deck-architecture-01 and content { title, diagram }: a 16:9 slide with the deck's title, margins and Faclon logo. size 'slide' returns that same slide as one 1920×1080 SVG, for PowerPoint, Google Slides or Figma; never put it inside another slide.",
       inputSchema: {
         title: z.string().describe("Diagram type and scope, e.g. 'Deployment architecture: hybrid plant and cloud'"),
         description: z.string().optional(),
@@ -352,6 +362,7 @@ export function createServer() {
         layout: z.enum(["row", "column"]).optional().describe("Direction of the top level. Default row (left to right)."),
         children: z.array(z.record(z.string(), z.any())).describe("Groups (with children) and nodes; every one needs id and title. An illustration is { id, title, illustration, points: { a: label }, faclon: [parts Faclon installs, e.g. its cameras; drawn in Brand] }"),
         connectors: z.array(z.record(z.string(), z.any())).optional().describe("{ from, to (element id, or 'id.point' for a point on an illustration), label?, type?: data | control | dependency | sync | redundant | tunnel, direction?: one | both | none, start?, end? (endings) }"),
+        illustrations: z.array(DRAWING).optional().describe("Equipment drawn for this diagram; use its id in a child's illustration field"),
         routing: z.enum(["rounded", "square", "straight", "bezier"]).optional().describe("Default rounded. bezier for hierarchies."),
         nodeFill: z.enum(["white", "subtle"]).optional(),
         artboard: z.union([z.literal("auto"), z.number()]).optional().describe("Fixed canvas width: auto, 1584, 1312 or 1080. Omit to fit the diagram."),
@@ -363,6 +374,22 @@ export function createServer() {
     async (data) => {
       try {
         return text(renderArchitecture(data));
+      } catch (e) {
+        return { isError: true, content: [{ type: "text" as const, text: (e as Error).message }] };
+      }
+    }
+  );
+
+  server.registerTool(
+    "render_architecture_illustration",
+    {
+      title: "Create equipment illustration",
+      description: "Draw one piece of equipment as an isometric or 2D SVG in Faclon style, to check it or use it on its own. First collect the details in illustrationDrawing.ask (get_architecture_kit) from the user and ask for any that are missing; never invent equipment, parts or what Faclon installs. Describe it with simple shapes only: angles, light, tones and outlines are automatic. Look at the result, refine the shapes until the equipment is recognisable, then pass the same description in illustrations of render_architecture_diagram.",
+      inputSchema: { ...DRAWING.shape, theme: z.enum(["light", "dark"]).optional(), faclon: z.array(z.string()).optional().describe("Parts Faclon installs, drawn in Brand"), background: z.boolean().optional().describe("false for a transparent background") },
+    },
+    async (data) => {
+      try {
+        return text(renderArchitectureIllustration(data));
       } catch (e) {
         return { isError: true, content: [{ type: "text" as const, text: (e as Error).message }] };
       }

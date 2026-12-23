@@ -1,5 +1,6 @@
 // Figures for the architecture guide: small specimens, measurements and "don't" examples.
 // They use the same pen as real diagrams, so the guide always shows what the renderer draws.
+import { drawIllustration } from "./architecture-drawing.js";
 import { architecturePen, drawArchitecture, planArchitecture } from "./architecture.js";
 
 const W = 560, H = 320, WIDE = 1152;
@@ -60,7 +61,17 @@ const themeFigure = (b) => b.grid(4, [
 const CAMERAS = { faclon: ["a", "b", "c"] };
 /** An illustration centred on cx, cy. */
 const art = (b, id, cx, cy, scale, o) => { const i = b.pen.S.illustrations.find((x) => x.id === id); b.pen.illustration(i, Math.round(cx - (i.width * scale) / 2), Math.round(cy - (i.height * scale) / 2), scale, o); };
-/** One library entry with every point marked. */
+/** An illustration built up in four panels: blocks, real shapes, details, then the part Faclon installs. */
+const stepsFigure = (id, blocks, cuts, captions) => (b) => {
+  const D = b.pen.spec.illustrationDrawing, ex = D.examples.find((x) => x.id === id), all = { ...ex, width: 280, shapes: [...blocks, ...ex.shapes] }, n = blocks.length, cell = b.w / captions.length;
+  captions.forEach((caption, i) => {
+    const art = drawIllustration(all, D, { only: (_, k) => (i ? k >= n && k < n + cuts[i - 1] : k < n) }), x = Math.round(cell * i + (cell - art.width) / 2), y = Math.round((b.h - 40 - art.height) / 2), last = i === captions.length - 1;
+    b.pen.illustration(art, x, y, 1, { faclon: last ? ["a"] : [] });
+    if (last) for (const p of art.points) b.pen.marker(p.id, x + p.marker.x, y + p.marker.y, true);
+    b.note(`${i + 1}. ${caption}`, cell * (i + 0.5), b.h - 28, "middle", b.pen.T.text);
+  });
+};
+/** One worked example with every point marked. */
 const libraryFigure = (id) => (b) => { const i = b.pen.S.illustrations.find((x) => x.id === id), s = Math.min(1, 512 / i.width, 288 / i.height), x = (W - i.width * s) / 2, y = (H - i.height * s) / 2, own = i.shapes.map((q) => q.part); b.pen.illustration(i, x, y, s, { faclon: own.filter(Boolean) }); for (const p of i.points) b.pen.marker(p.id, x + p.marker.x * s, y + p.marker.y * s, own.includes(p.id)); };
 
 const styled = (mk) => ["solid", "dashed", "double"].flatMap((l) => mk(l, `${l[0].toUpperCase()}${l.slice(1)} line`));
@@ -183,6 +194,8 @@ export const architectureFigures = {
     art(b, "conveyor-cameras", W / 2, 168, 0.6, CAMERAS); art(b, "heat-exchanger", W + 32 + W / 2, 168, 0.95);
     b.note("Isometric: a scene, seen from above", W / 2, 340, "middle"); b.note("2D: one machine, seen from the side", W + 32 + W / 2, 340, "middle");
   } },
+  "ill-iso-steps": { w: WIDE, h: 344, draw: stepsFigure("storage-tank", [{ box: [0, 0, 0], size: [180, 160, 14] }, { box: [30, 20, 14], size: [120, 120, 170] }, { box: [150, 70, 74], size: [68, 20, 20] }], [3, 10, 11], ["Block out the parts", "Give them their real shape", "Add supports and movement", "Add what Faclon installs"]) },
+  "ill-2d-steps": { w: WIDE, h: 320, draw: stepsFigure("pressure-vessel", [{ rect: [60, 240, 320, 10] }, { rect: [55, 100, 330, 100] }, { rect: [120, 200, 36, 40] }, { rect: [284, 200, 36, 40] }], [2, 9, 11], ["Block out the parts", "Round the body", "Add supports and a cutaway", "Add what Faclon installs"]) },
   "ill-iso-grid": { draw: (b) => {
     const { pen } = b, c = Math.cos(Math.PI / 6), s = 104, x = 208, y = 168, at = (a, u, z) => `${(x + (a + u) * c).toFixed(1)},${(y + (a - u) / 2 - z).toFixed(1)}`, t = pen.T.illustration;
     const face = (tone, pts) => pen.out.push(`<path d="M${pts.map((p) => at(...p)).join("L")}Z" fill="${pen.hex(t[tone])}" stroke="${pen.hex(t.edge)}" stroke-width="1" stroke-linejoin="round"/>`);

@@ -2,7 +2,9 @@ import type { ChartContext } from "./charts";
 export type ArchitectureNode = { id: string; title: string; kind?: string; detail?: string; icon?: string; format?: string; label?: string; shape?: string; line?: string; component?: boolean; units?: { type: string; name: string }[]; instances?: number; status?: string; badge?: string; category?: string; width?: number; illustration?: string; points?: Record<string, string>; faclon?: string[] };
 export type ArchitectureGroup = { id?: string; title?: string; kind?: string; shape?: string; detail?: string; icon?: string; layout?: "row" | "column"; children: (ArchitectureGroup | ArchitectureNode)[] };
 export type ArchitectureConnector = { from: string; to: string; label?: string; type?: string; direction?: string; start?: string; end?: string; fromSide?: string; toSide?: string };
-export type ArchitectureDiagram = { title: string; description?: string; theme?: string; size?: string; layout?: "row" | "column"; routing?: string; nodeFill?: string; artboard?: "auto" | number; ratio?: string; legend?: Record<string, string>; badgeLegend?: Record<string, string>; children: (ArchitectureGroup | ArchitectureNode)[]; connectors?: ArchitectureConnector[] };
+export type ArchitectureDiagram = { title: string; description?: string; theme?: string; size?: string; layout?: "row" | "column"; routing?: string; nodeFill?: string; artboard?: "auto" | number; ratio?: string; legend?: Record<string, string>; badgeLegend?: Record<string, string>; children: (ArchitectureGroup | ArchitectureNode)[]; connectors?: ArchitectureConnector[]; illustrations?: ArchitectureDrawing[] };
+/** An illustration described with simple shapes; see illustrationDrawing in architecture.json. */
+export type ArchitectureDrawing = { id: string; label?: string; view: string; use?: string; width?: number; points?: { id: string; at: number[]; marker?: string }[]; shapes: Record<string, unknown>[] };
 /** One topic of the guide; figures are ids for renderArchitectureFigure. */
 export type ArchitectureTopic = { id: string; title: string; parts: { title?: string; text: string[]; points?: string[]; table?: { columns: string[]; rows: string[][] }; figures?: { id: string; caption: string; kind?: "do" | "dont"; wide?: boolean }[]; terms?: { term: string; text: string; figure: string }[]; examples?: boolean; icons?: boolean; illustrations?: boolean; slide?: string }[] };
 type Kind = { label: string; use: string; color: string; [k: string]: unknown };
@@ -22,5 +24,7 @@ export function validateArchitecture(spec: ArchitectureSpec, data: ArchitectureD
 export function renderArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, ctx: ChartContext, options?: { icons?: Record<string, unknown> }): string;
 /** Diagram and legend for one deck slide, exactly w × h, as inner SVG without the title. */
 export function fitArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, ctx: ChartContext, w: number, h: number, options?: { icons?: Record<string, unknown> }): { svg: string; step: string };
+/** One illustration on its own, from a description or the id of an example. */
+export function renderArchitectureIllustration(spec: ArchitectureSpec, drawing: ArchitectureDrawing | string, ctx: ChartContext, options?: { theme?: string; faclon?: string[]; background?: boolean }): string;
 /** The section without raw icon and illustration geometry: what get_guidelines("architecture") returns. */
 export function architectureGuidelines(spec: ArchitectureSpec): ArchitectureGuidelines;

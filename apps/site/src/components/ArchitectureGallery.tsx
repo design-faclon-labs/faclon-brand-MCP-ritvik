@@ -108,7 +108,7 @@ export function ArchitectureGuide({ topic }: { topic: Topic }) {
   );
 }
 
-/** Every illustration in the library, with its points marked. */
+/** The worked examples, with their points marked. */
 function ArchitectureIllustrations() {
   const names: Record<string, string> = { isometric: "Isometric", "2d": "2D" };
   return <div className="arch-figs">{architecture.illustrations.map((i) => <Figure key={i.id} id={`library:${i.id}`} caption={`${i.label} (${names[i.view]}). ${i.use}`} />)}</div>;
