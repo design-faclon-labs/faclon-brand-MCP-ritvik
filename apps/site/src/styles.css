@@ -32,6 +32,9 @@ body { background: var(--color-paper); }
 }
 .nav-item:hover { background: color-mix(in srgb, var(--color-mist) 60%, transparent); }
 .nav-item.active { background: var(--color-mist); }
+.nav-title { display: inline-flex; align-items: center; gap: 8px; }
+/* A complete section: status "ready" in sections.json. */
+.nav-done { width: 6px; height: 6px; border-radius: 50%; background: var(--bg-green-intense); flex: none; }
 .chev { color: var(--color-muted); transition: transform .18s; }
 .chev.open { transform: rotate(90deg); }
 .subnav { display: flex; flex-direction: column; padding: 4px 0 8px 12px; }

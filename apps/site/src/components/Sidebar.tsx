@@ -38,7 +38,7 @@ export function Sidebar({ onToggleMenu }: { onToggleMenu: () => void }) {
           return (
             <div key={s.id} className="nav-group">
               <NavLink to={s.id === "introduction" ? "/" : `/${s.id}`} className={`nav-item${active ? " active" : ""}`}>
-                <span>{s.title}</span>
+                <span className="nav-title">{s.title}{s.status === "ready" && <i className="nav-done" role="img" aria-label="Complete" title="Complete" />}</span>
                 {hasSubs && <Chevron open={active} />}
               </NavLink>
               {active && hasSubs && (
