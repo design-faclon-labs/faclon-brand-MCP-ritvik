@@ -1,5 +1,5 @@
 {
-  "$status": "in-progress",
+  "$status": "ready",
   "$note": "Architecture diagram system. Describe the groups, nodes and connectors; layout, routing and the legend are drawn automatically.",
   "references": [
     "arch-platform-01",
