@@ -331,7 +331,7 @@ export function createServer() {
     "get_architecture_kit",
     {
       title: "Architecture diagram kit",
-      description: "Everything needed to draw an architecture diagram (system context, platform, deployment, network zones, data flow): rules, node formats, shapes and line styles, group and connector kinds, endings, routing, badges, artboards, the data shape, the architecture icon set and six reference diagrams with sample data (platform, deployment, context, workflow, operational, hierarchy). Call before render_architecture_diagram. The written guide (typography, spacing, color, alignment, do and don't) is get_guidelines(\"architecture\").",
+      description: "Everything needed to draw an architecture diagram (system context, platform, deployment, network zones, data flow): rules, node formats, shapes and line styles, group and connector kinds, endings, routing, badges, artboards, the data shape, the architecture icon set and seven reference diagrams with sample data (platform, deployment, network, context, workflow, operational, hierarchy). Call before render_architecture_diagram. The written guide (typography, spacing, color, alignment, do and don't) is get_guidelines(\"architecture\").",
       inputSchema: {},
     },
     async () => text(architectureKit())

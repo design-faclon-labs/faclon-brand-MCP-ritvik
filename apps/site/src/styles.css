@@ -356,7 +356,6 @@ body { background: var(--color-paper); }
 @media (max-width: 760px) { .layer-cards { grid-template-columns: 1fr; } }
 
 /* Architecture diagrams */
-.arch-svg { max-width: none; }
 .arch-icons .icon-tile { cursor: default; }
 .arch-icons .icon-tile span:last-child { white-space: normal; text-align: center; line-height: 14px; }
 .arch-topics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; padding: 24px; margin-bottom: 40px; background: var(--color-panel); }

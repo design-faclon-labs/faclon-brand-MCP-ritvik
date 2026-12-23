@@ -10,11 +10,15 @@ function ArchitectureGallery() {
   return <div className="charts">{architectureRefs.map((r) => <DiagramCard key={r.id} id={r.id} />)}</div>;
 }
 
+/** Diagrams are never enlarged, and tall ones shrink to fit the screen; "Open full size" shows them at 100%. */
+const MAX_HEIGHT = 640;
+
 function DiagramCard({ id }: { id: string }) {
   const ref = architectureRefs.find((r) => r.id === id)!;
   const [theme, setTheme] = useState("light");
   const { copied, copy } = useCopy();
   const svg = renderArchitecture(architecture, { ...ref.sample, theme }, chartCtx);
+  const [w, h] = svg.match(/viewBox="0 0 (\S+) ([^"]+)"/)!.slice(1).map(Number);
   const file = () => new Blob([svg], { type: "image/svg+xml" });
   const actions: [string, string, () => void][] = [
     ["Open full size", "open", () => { const url = URL.createObjectURL(file()); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000); }],
@@ -36,7 +40,7 @@ function DiagramCard({ id }: { id: string }) {
         </div>
       </header>
       <div className="chartcard-art">
-        <div className="chart-svg arch-svg" dangerouslySetInnerHTML={{ __html: svg }} />
+        <div className="chart-svg arch-svg" style={{ maxWidth: Math.min(w, (w / h) * MAX_HEIGHT) }} dangerouslySetInnerHTML={{ __html: svg }} />
       </div>
       <Details>
         <div className="chartcard-body">

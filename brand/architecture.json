@@ -5,6 +5,7 @@
   "references": [
     "arch-platform-01",
     "arch-deployment-01",
+    "arch-network-01",
     "arch-context-01",
     "arch-workflow-01",
     "arch-operational-01",
@@ -432,7 +433,7 @@
   },
   "rules": [
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
-    "Pick the diagram type from the reference diagrams: platform, deployment, context, workflow, operational or hierarchy.",
+    "Pick the diagram type from the reference diagrams: platform, deployment, network, context, workflow, operational or hierarchy.",
     "Every icon has a text label. An icon never carries the meaning alone.",
     "The node kind shows who owns it: Faclon (Brand icon block), customer (solid grey outline), third party (dashed outline), person (circle). Do not swap kinds for looks.",
     "Grey is the default. Brand blue marks only what Faclon builds or runs. Green, Orange and Red appear only as status badges.",
@@ -454,7 +455,7 @@
       "parts": [
         {
           "text": [
-            "Six diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
+            "Seven diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
           ],
           "examples": true
         }
@@ -1528,9 +1529,25 @@
       "id": "log",
       "label": "Log / record",
       "icon": "notebook-pen"
+    },
+    {
+      "id": "switch",
+      "label": "Network switch",
+      "icon": "ethernet-port"
+    },
+    {
+      "id": "app-server",
+      "label": "Application server",
+      "icon": "app-window"
+    },
+    {
+      "id": "jump-server",
+      "label": "Jump server / remote access",
+      "icon": "square-terminal"
     }
   ],
   "icons": {
+    "app-window": [["rect", {"x": "2", "y": "4", "width": "20", "height": "16", "rx": "2"}], ["path", {"d": "M14 4v4"}], ["path", {"d": "M18 4v4"}], ["path", {"d": "M2 8h20"}]],
     "bell": [["path", {"d": "M10.268 21a2 2 0 0 0 3.464 0"}], ["path", {"d": "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"}]],
     "bot": [["path", {"d": "M12 8V4H8"}], ["rect", {"width": "16", "height": "12", "x": "4", "y": "8", "rx": "2"}], ["path", {"d": "M2 14h2"}], ["path", {"d": "M20 14h2"}], ["path", {"d": "M15 13v2"}], ["path", {"d": "M9 13v2"}]],
     "boxes": [["path", {"d": "M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z"}], ["path", {"d": "m7 16.5-4.74-2.85"}], ["path", {"d": "m7 16.5 5-3"}], ["path", {"d": "M7 16.5v5.17"}], ["path", {"d": "M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z"}], ["path", {"d": "m17 16.5-5-3"}], ["path", {"d": "m17 16.5 4.74-2.85"}], ["path", {"d": "M17 16.5v5.17"}], ["path", {"d": "M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z"}], ["path", {"d": "M12 8 7.26 5.15"}], ["path", {"d": "m12 8 4.74-2.85"}], ["path", {"d": "M12 13.5V8"}]],
@@ -1552,6 +1569,7 @@
     "database-backup": [["ellipse", {"cx": "12", "cy": "5", "rx": "9", "ry": "3"}], ["path", {"d": "M3 12a9 3 0 0 0 5 2.69"}], ["path", {"d": "M21 9.3V5"}], ["path", {"d": "M3 5v14a9 3 0 0 0 6.47 2.88"}], ["path", {"d": "M12 12v4h4"}], ["path", {"d": "M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16"}]],
     "droplets": [["path", {"d": "M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05"}], ["path", {"d": "M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"}]],
     "engine": [["path", {"d": "M10 3h6"}], ["path", {"d": "M13 3v4"}], ["path", {"d": "M2 10v6"}], ["path", {"d": "M2 13h4"}], ["path", {"d": "M6 16a2 2 0 0 0 2 2h1a2 2 0 0 1 1.6.8l.3.4a2 2 0 0 0 1.6.8h2.264a2 2 0 0 0 1.789-1.106l1.67-3.341a1 1 0 0 1 .895-.553H21a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-3.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 7h-4a1 1 0 0 0-.8.4l-.9 1.2a1 1 0 0 1-.8.4H7a1 1 0 0 0-1 1z"}]],
+    "ethernet-port": [["path", {"d": "M10 8v1"}], ["path", {"d": "M14 8v1"}], ["path", {"d": "M18 8v1"}], ["path", {"d": "M19 17a2 2 0 0 0-1.765 1.059l-.47.882A2 2 0 0 1 15 20H9a2 2 0 0 1-1.765-1.059l-.47-.882A2 2 0 0 0 5 17H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2z"}], ["path", {"d": "M6 8v1"}]],
     "exclamation-mark": [["path", {"d": "M12 15V4"}], ["path", {"d": "M12 20h.01"}]],
     "factory": [["path", {"d": "M12 16h.01"}], ["path", {"d": "M16 16h.01"}], ["path", {"d": "M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"}], ["path", {"d": "M8 16h.01"}]],
     "fan": [["path", {"d": "M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618z"}], ["path", {"d": "M12 12v.01"}]],
@@ -1581,6 +1599,7 @@
     "server": [["rect", {"width": "20", "height": "8", "x": "2", "y": "2", "rx": "2", "ry": "2"}], ["rect", {"width": "20", "height": "8", "x": "2", "y": "14", "rx": "2", "ry": "2"}], ["line", {"x1": "6", "x2": "6.01", "y1": "6", "y2": "6"}], ["line", {"x1": "6", "x2": "6.01", "y1": "18", "y2": "18"}]],
     "shield-check": [["path", {"d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}], ["path", {"d": "m9 12 2 2 4-4"}]],
     "smartphone": [["rect", {"x": "6", "y": "2", "width": "12", "height": "20", "rx": "2", "ry": "2"}], ["path", {"d": "M12 18h.01"}]],
+    "square-terminal": [["path", {"d": "m7 11 2-2-2-2"}], ["path", {"d": "M11 13h4"}], ["rect", {"width": "18", "height": "18", "x": "3", "y": "3", "rx": "2", "ry": "2"}]],
     "user": [["path", {"d": "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"}], ["circle", {"cx": "12", "cy": "7", "r": "4"}]],
     "users": [["path", {"d": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"}], ["path", {"d": "M16 3.128a4 4 0 0 1 0 7.744"}], ["path", {"d": "M22 21v-2a4 4 0 0 0-3-3.87"}], ["circle", {"cx": "9", "cy": "7", "r": "4"}]],
     "webhook": [["path", {"d": "M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"}], ["path", {"d": "m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"}], ["path", {"d": "m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"}]],
