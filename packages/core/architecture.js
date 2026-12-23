@@ -346,9 +346,8 @@ export function renderArchitecture(spec, data, ctx, { icons, bare = false } = {}
   };
   const dash = (d) => (d ? ` stroke-dasharray="${d}"` : "");
   const rect = (x, y, w, h, fill, line, style, r = L.radius) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill ? hex(fill) : "none"}"${line ? ` stroke="${hex(line)}" stroke-width="${st.outline}"${dash(style)}` : ""}/>`);
-  // Left strips that follow the rounded corners: a short tab (heading only) and a full-height bar.
-  const tab = (x, y, w, h, fill, r = L.radius) => out.push(`<path d="M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z" fill="${hex(fill)}"/>`);
-  const strip = (x, y, w, h, fill, r = L.radius) => out.push(`<path d="M${x + Math.max(w, r)},${y}H${x + r}Q${x},${y} ${x},${y + r}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + Math.max(w, r)}${w < r ? `Q${x + w},${y + h} ${x + w},${y + h - r}V${y + r}Q${x + w},${y} ${x + r},${y}` : ""}Z" fill="${hex(fill)}"/>`);
+  // Icon block: a filled left part that follows the rounded corners.
+  const strip = (x, y, w, h, fill, r = L.radius) => out.push(`<path d="M${x + w},${y}H${x + r}Q${x},${y} ${x},${y + r}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + w}Z" fill="${hex(fill)}"/>`);
   const badge = (b, x, y) => { const r = L.badge / 2; out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${hex(T.badges[b.id])}" stroke="${hex(T.canvas)}" stroke-width="${st.badge}"/>`); icon(b.icon, x - r * 0.65, y - r * 0.65, r * 1.3, T.onBlock); };
 
   const fillAt = (x, y) => { let f = T.canvas; for (const g of groups) if (x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h) f = groupFill(g); return f; };
@@ -364,7 +363,6 @@ export function renderArchitecture(spec, data, ctx, { icons, bare = false } = {}
   for (const g of groups) {
     const k = spec.groups[g.kind ?? "location"], c = T.colors[k.color];
     rect(g.x, g.y, g.w, g.h, groupFill(g), c, k.dash);
-    if (k.bar) (k.bar === "full" ? strip : tab)(g.x, g.y, L.bar, k.bar === "full" ? g.h : S.node, c);
     const tx = g.x + g.p + (g.icon ? S.icon + S.pad / 2 : 0), th = g.tl.length * S.title.lineHeight + g.dl.length * S.detail.lineHeight, ty = g.y + (g.head - th) / 2;
     if (g.icon) icon(g.icon, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon, T.text);
     lines(g.dl, S.detail, T.muted, tx, lines(g.tl, S.title, T.text, tx, ty));
@@ -406,8 +404,7 @@ export function renderArchitecture(spec, data, ctx, { icons, bare = false } = {}
       return;
     }
     rect(x, y, w, h, T.node, c, k.dash);
-    if (k.block && name) { strip(x, y, Math.min(S.node, h), h, c); }
-    else if (k.bar) strip(x, y, L.bar, h, c, Math.min(L.radius, h / 2));
+    if (k.block && name) strip(x, y, Math.min(S.node, h), h, c);
   };
   for (const e of leaves) {
     const k = spec.nodes[e.kind ?? "existing"], c = T.colors[k.color];
@@ -444,9 +441,9 @@ export function renderArchitecture(spec, data, ctx, { icons, bare = false } = {}
     let used = sw;
     if (type === "line") connector([[lx, mid], [lx + sw, mid]], Object.keys(spec.connectors).find((x) => spec.connectors[x] === k), "one");
     else if (type === "badge") { used = L.badge; badge({ id: Object.keys(spec.badges).find((x) => spec.badges[x] === k), ...k }, lx + L.badge / 2, mid); }
-    else if (type === "group") { rect(lx, mid - sh / 2, sw, sh, T.fills[0], T.colors[k.color], k.dash, L.legendRadius); if (k.bar) (k.bar === "full" ? strip : tab)(lx, mid - sh / 2, L.bar, k.bar === "full" ? sh : sh / 2, T.colors[k.color], L.legendRadius); }
+    else if (type === "group") { rect(lx, mid - sh / 2, sw, sh, T.fills[0], T.colors[k.color], k.dash, L.legendRadius); }
     else if (k.shape === "circle") { used = sh; shape(k, lx, mid - sh / 2, sh, sh); }
-    else { rect(lx, mid - sh / 2, sw, sh, T.node, T.colors[k.color], k.dash, L.legendRadius); if (k.block) strip(lx, mid - sh / 2, sh, sh, T.colors[k.color], L.legendRadius); else if (k.bar) strip(lx, mid - sh / 2, L.bar, sh, T.colors[k.color], L.legendRadius); }
+    else { rect(lx, mid - sh / 2, sw, sh, T.node, T.colors[k.color], k.dash, L.legendRadius); if (k.block) strip(lx, mid - sh / 2, sh, sh, T.colors[k.color], L.legendRadius); }
     text(S.legend, T.muted, lx + used + L.legendGap, mid + S.legend.size * 0.36, k.label);
     lx += used + L.legendGap + width(k.label, S.legend) + L.legendItemGap;
   }

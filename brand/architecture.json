@@ -23,14 +23,12 @@
       "label": "Faclon component",
       "use": "Anything Faclon builds or runs. Solid Brand icon block and Brand outline.",
       "color": "faclon",
-      "block": true,
-      "bar": true
+      "block": true
     },
     "existing": {
       "label": "Customer system",
-      "use": "What the customer already owns: machines, PLCs, SCADA, historian, MES, ERP. White box with a grey side bar.",
-      "color": "neutral",
-      "bar": true
+      "use": "What the customer already owns: machines, PLCs, SCADA, historian, MES, ERP. White box with a solid grey outline.",
+      "color": "neutral"
     },
     "external": {
       "label": "Third-party service",
@@ -48,9 +46,8 @@
   "groups": {
     "location": {
       "label": "Location",
-      "use": "Where things physically or virtually run: a plant, a data centre, a cloud account. Grey outline with a short bar at the heading.",
-      "color": "neutral",
-      "bar": "heading"
+      "use": "Where things physically or virtually run: a plant, a data centre, a cloud account. Solid grey outline.",
+      "color": "neutral"
     },
     "zone": {
       "label": "Security or network zone",
@@ -60,9 +57,8 @@
     },
     "system": {
       "label": "Faclon platform",
-      "use": "The boundary of the Faclon platform. Brand outline with a full side bar. Use once per diagram where possible.",
-      "color": "faclon",
-      "bar": "full"
+      "use": "The boundary of the Faclon platform. Brand outline. Use once per diagram where possible.",
+      "color": "faclon"
     }
   },
   "connectors": {
@@ -200,7 +196,6 @@
     "descriptionWidth": 960,
     "minWidth": 640,
     "radius": "radius-large",
-    "bar": 4,
     "arrow": 8,
     "badge": 16,
     "legendSwatch": 32,
@@ -219,7 +214,7 @@
   "rules": [
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
     "Every icon has a text label. An icon never carries the meaning alone.",
-    "The node kind shows who owns it: Faclon (Brand icon block), customer (grey side bar), third party (dashed outline), person (circle). Do not swap kinds for looks.",
+    "The node kind shows who owns it: Faclon (Brand icon block), customer (solid grey outline), third party (dashed outline), person (circle). Do not swap kinds for looks.",
     "Grey is the default. Brand blue marks only what Faclon builds or runs. Green, Orange and Red appear only as status badges.",
     "Colour never works alone: every difference also has a shape, line style or label.",
     "Line style shows the kind of flow: solid for data, long dashes for control, dots for scheduled sync. Label a connector with the protocol or the content, in a few words.",
