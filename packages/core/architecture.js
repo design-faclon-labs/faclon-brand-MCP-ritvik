@@ -62,6 +62,7 @@ export function validateArchitecture(spec, data, icons) {
     if (e.over) errs.push(`${at}: elements cannot be restyled`);
     if (isGroup(e)) {
       if (!plain) oneOf(e.kind ?? "location", spec.groups, `${at}: group kind`);
+      if (e.height) { oneOf(e.height, spec.heights, `${at}: height`); if (plain) errs.push(`${at}: an invisible group has no height; set it on the group with a border`); }
       if (e.shape && !["rounded", "square"].includes(e.shape)) errs.push(`${at}: a group is rounded or square`);
       if (!e.children.length) errs.push(`${at}: a group needs at least one child`);
       e.children.forEach((c, i) => visit(c, `${at}.children[${i}]`));
@@ -108,6 +109,7 @@ export function validateArchitecture(spec, data, icons) {
   if (views.size > 1) errs.push("use one view for the whole diagram: isometric or 2D, not both");
   if (used.size > 1) errs.push(`badges serve one purpose per diagram; this one mixes ${[...used].join(" and ")} badges`);
   oneOf(data?.theme ?? "light", spec.themes, "theme"); oneOf(data?.size ?? "standard", spec.sizes, "size");
+  oneOf(data?.align ?? "center", spec.align, "align");
   oneOf(data?.routing ?? "rounded", spec.routing, "routing");
   if (data?.size === "slide" && (data.artboard || data.ratio)) errs.push("a slide is always 16:9 (1920 × 1080): leave out artboard and ratio");
   if (data?.nodeFill) oneOf(data.nodeFill, { white: 1, subtle: 1 }, "nodeFill");
@@ -214,29 +216,30 @@ function measure(e, S, links) {
   return e;
 }
 
-/** Give every element its position. Children fill the cross axis; content is centred on the main axis. */
+/** A group asked to be full height, or an invisible one that holds such a group. */
+const isFull = (e) => isGroup(e) && (e.height === "full" || (e.kind === "none" && e.children.some(isFull)));
+
+/**
+ * Give every element its position. Every element keeps the size its content needs, whatever room there is;
+ * the flow is centred in the height, or starts at the top with align "top". Only height "full" stretches a group.
+ */
 function place(e, x, y, w, h, depth, S) {
   Object.assign(e, { x, y, w, h, depth });
   if (!isGroup(e)) return;
-  const row = e.dir === "row", ix = x + e.p, iy = y + e.head, iw = w - e.p * 2, ih = h - e.head - e.p;
-  // On a slide, nodes in a tall group spread out a little before the rest of the space is left around them.
-  if (S.wide && !row && !e.root) for (let more = true; more; ) { more = false; e.gaps.forEach((g, i) => { if (g < S.gapLinked && e.children[i].fmt !== "bullet" && ih - e.main >= G) { e.gaps[i] += G; e.main += G; more = true; } }); }
-  const free = Math.max(0, (row ? iw : ih) - e.main);
+  const row = e.dir === "row", ix = x + e.p, iy = y + e.head, iw = w - e.p * 2, ih = h - e.head - e.p, middle = (room) => Math.max(0, Math.round(room / 16) * 8), down = (room) => (S.align === "top" ? 0 : middle(room));
   const next = e.kind === "none" ? depth : e.kind === "system" ? 1 : depth + 1; // invisible groups do not count as a level; groups in the Faclon platform start on White
-  const grow = e.children.filter(e.root && S.wide ? isReal : isGroup);
-  const extra = grow.length ? Math.floor(free / grow.length / 16) * 16 : 0;
-  let at = (row ? ix : iy) + (grow.length ? 0 : up(free / 2 - 7, 16));
+  const full = row ? [] : e.children.filter(isFull), free = Math.max(0, (row ? iw : ih) - e.main), extra = full.length ? Math.floor(free / full.length / 16) * 16 : 0;
+  let at = row ? ix + middle(free) : iy + (full.length ? 0 : down(free));
   e.children.forEach((k, i) => {
-    const more = grow.includes(k) ? extra : 0;
     if (row) {
-      const kh = isGroup(k) ? ih : k.h;
-      place(k, at, iy + (isGroup(k) ? 0 : Math.round((ih - kh) / 32) * 16), k.w + more, kh, next, S);
+      const kh = isFull(k) ? ih : k.h;
+      place(k, at, iy + (isFull(k) ? 0 : down(ih - kh)), k.w, kh, next, S);
       at += k.w + (e.gaps[i] ?? 0);
     } else {
-      // Large nodes fill their group; small nodes and free-standing ones are centred; bullets line up on the left.
-      const free = !isGroup(k) && (k.fmt !== "large" || e.plain), kw = free ? k.w : iw;
-      place(k, ix + (free && !(k.fmt === "bullet" && k.label === "right") ? Math.round((iw - kw) / 16) * 8 : 0), at, kw, k.h + more, next, S);
-      at += k.h + (e.gaps[i] ?? 0);
+      // Inside a group with a border, large nodes and groups share the width of the widest one. Everything else is centred; bullets line up on the left.
+      const kw = !e.plain && (isReal(k) || k.fmt === "large") ? iw : k.w, kh = k.h + (full.includes(k) ? extra : 0);
+      place(k, ix + (k.fmt === "bullet" && k.label === "right" ? 0 : middle(iw - kw)), at, kw, kh, next, S);
+      at += kh + (e.gaps[i] ?? 0);
     }
   });
 }
@@ -277,9 +280,10 @@ function direct(l) {
   });
 }
 
-function sides(a, b) {
+/** Sides to connect. dir is the direction of the group that holds both ends: lines follow it when there is room between the boxes. */
+function sides(a, b, dir) {
   const gx = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w)), gy = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h));
-  const horizontal = gy < 0 ? true : gx < 0 ? false : gx >= gy;
+  const horizontal = gy < 0 ? true : gx < 0 ? false : dir ? dir === "row" : gx >= gy;
   if (horizontal) return b.x >= a.x ? ["right", "left"] : ["left", "right"];
   return b.y >= a.y ? ["bottom", "top"] : ["top", "bottom"];
 }
@@ -288,7 +292,7 @@ function sides(a, b) {
 function ports(links, S) {
   const use = new Map();
   for (const l of links) {
-    const auto = sides(l.A, l.B);
+    const auto = sides(l.A, l.B, l.dir);
     l.sa = l.fromSide ?? auto[0]; l.sb = l.toSide ?? auto[1];
     for (const [me, other, s, k] of [[l.A, l.B, l.sa, "pa"], [l.B, l.A, l.sb, "pb"]]) {
       const v = s === "left" || s === "right", o = v ? "y" : "x", d = v ? "h" : "w";
@@ -400,13 +404,13 @@ function placeLabels(links, solid, borders, S) {
 // ---------- drawing ----------
 
 /** Draws single elements at given positions in one theme and size. Real diagrams and the guide's figures share it. */
-export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard", step } = {}) {
+export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard", step, align = "center" } = {}) {
   spec = resolveTokens(spec, ctx.foundations);
   if (step) step = resolveTokens(step, ctx.foundations);
   const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = (ref) => ctx.solid(ref, T.canvas), L = spec.layout, st = step ? spec.slide.stroke : spec.stroke, out = [];
   const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
-  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [] };
+  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], align };
 
   const text = (f, fill, x, y, s, extra = "") => out.push(`<text x="${x}" y="${y}" font-family='${f.family}' font-size="${f.size}" font-weight="${f.weight}" fill="${hex(fill)}"${extra}>${esc(s)}</text>`);
   const lines = (list, f, fill, x, y, extra) => { list.forEach((s, i) => text(f, fill, x, y + i * f.lineHeight + f.lineHeight / 2 + f.size * 0.36, s, extra)); return y + list.length * f.lineHeight; };
@@ -584,6 +588,8 @@ export function drawArchitecture(pen, { root, links, flat, groups, leaves, routi
   const boxOf = (e, p) => { if (!p) return anchor(e, S); const [px] = pointAt(e, p); return { x: px - G, y: e.y + e.top, w: G2, h: e.artH }; };
   for (const l of links) { l.A = boxOf(all[l.from], l.fromPoint); l.B = boxOf(all[l.to], l.toPoint); }
   const within = (g, id) => g.id === id || g.children.some((c) => c.id === id || (isGroup(c) && within(c, id)));
+  const shared = (g, l) => { const c = g.children.find((k) => isGroup(k) && within(k, l.from) && within(k, l.to)); return c ? shared(c, l) : g.dir; };
+  for (const l of links) l.dir = shared(root, l);
   for (const l of links) l.avoid = groups.filter((g) => !within(g, l.from) && !within(g, l.to));
   if (routing === "straight" || routing === "bezier") for (const l of links) direct(l);
   else {
@@ -683,17 +689,11 @@ function turned(data) {
   return { ...data, layout: other[data.layout ?? "row"], children: data.children.map(visit), connectors: (data.connectors ?? []).map((c) => ({ ...c, ...(c.fromSide && { fromSide: side[c.fromSide] }), ...(c.toSide && { toSide: side[c.toSide] }) })) };
 }
 
-/** Give a measured diagram the full w × h: gaps between the top-level parts open first, then groups with a border grow. */
+/** Give a measured diagram the full w × h of a slide: only the gaps between the top-level parts open, up to maxGap. Elements keep their size. */
 function fill(root, w, h, maxGap) {
-  const row = root.dir === "row", n = root.gaps.length, real = root.children.filter(isReal).length;
-  let extra = (row ? w - root.w : h - root.h) + 0;
-  const start = extra, add = (i, v) => { root.gaps[i] += v; extra -= v; };
-  for (let more = n > 0; more && extra >= G; ) { more = false; for (let i = 0; i < n && extra >= G; i++) if (root.gaps[i] < maxGap) { add(i, G); more = true; } }
-  // Groups grow in steps of 16; what is left goes back to the gaps.
-  const each = real ? Math.floor(extra / real / 16) * 16 : 0;
-  let rest = extra - each * real;
-  for (let i = 0; n && rest >= G; i = (i + 1) % n) { root.gaps[i] += G; rest -= G; extra -= G; }
-  root.main += start - extra;
+  const row = root.dir === "row", n = root.gaps.length;
+  let extra = row ? w - root.w : h - root.h;
+  for (let more = n > 0; more && extra >= G * n; ) { more = false; for (let i = 0; i < n; i++) if (root.gaps[i] < maxGap && extra >= G) { root.gaps[i] += G; root.main += G; extra -= G; more = true; } }
   root.w = w; root.h = h;
 }
 
@@ -707,13 +707,12 @@ export function fitArchitecture(spec, data, ctx, w, h, { icons } = {}) {
   spec = withIllustrations(spec, data);
   let need;
   for (const d of [data, turned(data)]) for (const step of spec.slide.steps) {
-    const pen = architecturePen(spec, ctx, { icons, theme: d.theme, step }), { S, L } = pen, edge = pen.st.outline / 2;
+    const pen = architecturePen(spec, ctx, { icons, theme: d.theme, step, align: d.align }), { S, L } = pen, edge = pen.st.outline / 2;
     const body = planArchitecture(pen, d), legend = legendOf(pen, d, body), spots = legendSpots(legend, pen, w, 0);
     const ly = h - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * (Math.max(S.legend.lineHeight, 16) + L.legendRowGap);
     const W = Math.floor((w - edge * 2) / G) * G, H = Math.floor((ly - L.legendTop - L.headerGap - edge) / G) * G;
     if (body.root.w > W || body.root.h > H) { need ??= [body.root.w, body.root.h, W, H]; continue; }
     fill(body.root, W, H, spec.slide.maxGap);
-    S.wide = true;
     pen.out.push(`<g transform="translate(${(w - W) / 2},${edge})">`);
     drawArchitecture(pen, body, 0, 0, W, H);
     pen.out.push("</g>");
@@ -731,7 +730,7 @@ export function renderArchitecture(spec, data, ctx, { icons } = {}) {
   if (data?.size === "slide") throw new Error("A slide needs the deck master: use renderArchitectureSlide in layouts.js");
   checked(spec, data, icons);
   spec = withIllustrations(spec, data);
-  const pen = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size }), { S, T, L } = pen;
+  const pen = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size, align: data.align }), { S, T, L } = pen;
   const body = planArchitecture(pen, data), { root } = body, M = L.margin, legend = legendOf(pen, data, body), rowH = Math.max(S.legend.lineHeight, 16) + L.legendRowGap;
 
   const layoutAt = (W) => {

@@ -16,6 +16,7 @@
     "theme": "light (default) | dark",
     "size": "standard (documents, web) | slide (decks: a full 16:9 slide with the deck title and logo)",
     "layout": "row (default, left to right) | column",
+    "align": "center (default) | top; where the flow sits in the height, see align",
     "routing": "rounded (default) | square | straight | bezier; one per diagram, see routing",
     "nodeFill": "white (default) | subtle",
     "artboard": "optional: auto | 1584 | 1312 | 1080 (default: fits the diagram)",
@@ -23,7 +24,7 @@
     "legend": "optional: reword legend labels by id, e.g. { existing: 'Customer step', pill: 'Start or end' }",
     "badgeLegend": "required with badge: what each means, e.g. { circle: 'Critical asset', text: 'Number of sites' }",
     "children": "[group | node]",
-    "group": "{ id, title, kind: location (default) | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row, children: [group | node] }. kind none is an invisible group used only for layout: { kind: none, layout, children }",
+    "group": "{ id, title, kind: location (default) | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row, height?: hug (default) | full, children: [group | node] }. kind none is an invisible group used only for layout: { kind: none, layout, children }",
     "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
     "illustration": "{ id, title, illustration: id of a drawing in the top-level illustrations list, detail?, points?: { a: 'What point a is' }, faclon?: [parts Faclon installs, drawn in Brand] }. Used like a node. Only named points get a letter and an entry in the key; connect to one with 'id.a'",
     "illustrations": "[{ id, label, view: isometric | 2d, width?, points?: [{ id: 'a', at: [x, y, z] or [x, y] }], shapes: [...] }]. Equipment drawn for this diagram from the user's description; see illustrationDrawing",
@@ -480,6 +481,14 @@
     "legendRowGap": "space-4",
     "legendTop": "space-6",
     "legendRadius": "radius-medium"
+  },
+  "align": {
+    "center": "Default. Every part is centred in the height of the diagram.",
+    "top": "Every part starts at the top. Only when the user asks for it."
+  },
+  "heights": {
+    "hug": "Default. A group is as tall as its content.",
+    "full": "A group takes the full height available. Only when the user asks for it, or when it is a layer that everything beside it belongs to."
   },
   "illustrationDrawing": {
     "use": "How to draw new equipment. Describe it with simple shapes; angles, light, tones, outlines and size are applied automatically.",
@@ -991,6 +1000,7 @@
     "Line style shows the kind of flow: solid for data, long dashes for control, short dashes for a dependency, dots for scheduled sync, double for a redundant link, shaded for an encrypted tunnel. Label a connector with the protocol or the content, in a few words.",
     "Read left to right: plant, edge, platform, apps, people. Use top to bottom only when a layered view explains it better.",
     "Use groups for real boundaries (location, network zone, platform), at most three levels deep. Never group for decoration.",
+    "Every element hugs its content. Never stretch a box to fill empty space, whatever the canvas or slide size. The flow is centred in the height by default; align it to the top, or make a group full height, only when asked.",
     "Keep names short, in sentence case. Put long explanations outside the diagram.",
     "Aim for 15 nodes or fewer. Split a larger system into an overview and detail diagrams.",
     "Show repeated elements once with instances; the number is added to the name.",
@@ -1675,6 +1685,37 @@
           ]
         },
         {
+          "title": "Size and alignment",
+          "text": [
+            "Every box hugs its content: it is only as tall and as wide as the elements inside it need. When the canvas or slide has more room, the room stays around the diagram; no box is stretched to fill it."
+          ],
+          "points": [
+            "Center is the default. Align to the top only when the user asks for it.",
+            "Use full height only when the user asks for it, for example for a zone that spans everything beside it.",
+            "Boxes in one column share the width of the widest one, so their edges line up."
+          ],
+          "figures": [
+            {
+              "id": "size-hug",
+              "caption": "Default: boxes hug their content and the flow is centred.",
+              "kind": "do"
+            },
+            {
+              "id": "size-stretched",
+              "caption": "Don't stretch boxes to fill empty space.",
+              "kind": "dont"
+            },
+            {
+              "id": "size-top",
+              "caption": "On request: the flow is aligned to the top"
+            },
+            {
+              "id": "size-full",
+              "caption": "On request: one box takes the full height"
+            }
+          ]
+        },
+        {
           "title": "Drawing on the grid",
           "text": [
             "Nodes, connectors and the points where they meet all snap to the 8 px grid. Line elements up with each other wherever possible; a 48 px overlay, the height of a node, helps. The diagram tool does this automatically."
@@ -1712,7 +1753,7 @@
           ],
           "points": [
             "The slide title is the diagram title. Do not repeat it inside the diagram.",
-            "The diagram fills the space below the title. Gaps open up when there is room, and boxes get tighter when there is not.",
+            "The diagram is centred in the space below the title. Boxes hug their content and are never stretched to fill the slide; only the gaps between the main parts open up.",
             "A flow that is too tall for the slide is turned to read left to right.",
             "If a diagram still does not fit, split it into an overview slide and detail slides. Do not shrink it.",
             "Use White or Dark slides, not Grey."
