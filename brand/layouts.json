@@ -1868,7 +1868,7 @@
       "surface": "light",
       "renderer": "architecture",
       "source": "Architecture Diagrams section",
-      "whenToUse": "Show any architecture diagram in a deck: platform, deployment, network, vision, context, workflow, operational or hierarchy.",
+      "whenToUse": "Show any architecture diagram in a deck: platform, deployment, vision, context, workflow, operational or hierarchy.",
       "slots": {
         "title": "Headline on the deck master; {phrase} highlights",
         "diagram": "{ children, connectors, … } as in render_architecture_diagram (see get_architecture_kit)",

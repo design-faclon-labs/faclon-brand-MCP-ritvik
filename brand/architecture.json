@@ -4,7 +4,6 @@
   "references": [
     "arch-platform-01",
     "arch-deployment-01",
-    "arch-network-01",
     "arch-vision-01",
     "arch-context-01",
     "arch-workflow-01",
@@ -532,7 +531,7 @@
   },
   "rules": [
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
-    "Pick the diagram type from the reference diagrams: platform, deployment, network, vision, context, workflow, operational or hierarchy.",
+    "Pick the diagram type from the reference diagrams: platform, deployment, vision, context, workflow, operational or hierarchy.",
     "Use an illustration only for equipment the reader must picture, such as where cameras sit on a conveyor. One view per diagram, isometric or 2D, in neutral greys with only the parts Faclon installs in Brand, with every marked point named in the key.",
     "Every icon has a text label. An icon never carries the meaning alone.",
     "The node kind shows who owns it: Faclon (Brand icon block), customer (solid grey outline), third party (dashed outline), person (circle). Do not swap kinds for looks.",
@@ -555,7 +554,7 @@
       "parts": [
         {
           "text": [
-            "Eight diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
+            "Seven diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
           ],
           "examples": true
         }
@@ -1248,7 +1247,7 @@
               ]
             ]
           },
-          "slide": "arch-network-01"
+          "slide": "arch-platform-01"
         }
       ]
     },

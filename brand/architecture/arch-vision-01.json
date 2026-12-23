@@ -2,7 +2,7 @@
   "id": "arch-vision-01",
   "title": "Vision architecture: cameras on a conveyor",
   "whenToUse": "Show where cameras or sensors sit on real equipment and how their data reaches I/O Sense: vision, tracking and position detection projects.",
-  "notFor": "Systems where the equipment itself does not matter (use the platform or network reference).",
+  "notFor": "Systems where the equipment itself does not matter (use the platform or deployment reference).",
   "keywords": [
     "vision",
     "camera",
