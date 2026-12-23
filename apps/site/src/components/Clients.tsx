@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { logoOrLockup } from "@brand/core/layouts";
-import { brandForLayouts, clients, colors, foundations, illustrationSvg, partners, people, siteTheme } from "../brand";
+import { brandForLayouts, clients, colors, foundations, illustrationSvg, partners, people, siteTheme, technologies } from "../brand";
 
 const url = (file: string) => "/" + file.replace(/^brand\/assets\//, "brand-assets/");
 
@@ -104,6 +104,22 @@ export function CobrandExamples() {
 }
 
 /** Partner logos for co-branding: light version on White, dark version on Dark. */
+/** Logos of third-party technologies, placed in architecture diagrams by name. */
+export function TechnologyLibrary() {
+  return (
+    <div className="clientgrid">
+      {technologies.items.map((t) => (
+        <div key={t.id} className="clienttile">
+          <CopyMenu file={t.file} format="svg" />
+          <div className="clientart tech"><img src={url(t.file)} alt={t.name} loading="lazy" /></div>
+          <span className="type-body-small-medium">{t.name}</span>
+          <span className="type-body-xsmall-regular muted"><code>{t.id}</code></span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function PartnerLibrary() {
   return (
     <div className="clientgrid">

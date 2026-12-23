@@ -1,14 +1,14 @@
 import { productSvg, type ProductLogo } from "@brand/core/products";
 import { type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { brand, colors, data, dataviz, iconData, layouts, logoData, clients, mcpUrl, sectionList, styleClass, type, weightName, infographics, architecture } from "../brand";
+import { brand, colors, data, dataviz, iconData, layouts, logoData, clients, mcpUrl, sectionList, styleClass, type, weightName, infographics, architecture, technologies } from "../brand";
 import { LogoInline, logoPng, logoSvg } from "../components/LogoArt";
 import { IconBrowser } from "../components/IconBrowser";
 import { ChartGallery, ChartRoles } from "../components/ChartGallery";
 import { BorderWidthScale, ElevationScale, RadiusScale, SpacingScale } from "../components/Foundations";
 import { ArchitectureGuide, ArchitectureTopics } from "../components/ArchitectureGallery";
 import { InfographicGallery } from "../components/InfographicGallery";
-import { ClientLibrary, CobrandExamples, IllustrationLibrary, PartnerLibrary, PeopleLibrary } from "../components/Clients";
+import { ClientLibrary, CobrandExamples, IllustrationLibrary, PartnerLibrary, TechnologyLibrary, PeopleLibrary } from "../components/Clients";
 import { DeckMaster, DeckTextSizes, DocMaster, GenericLayouts, SurfaceCards, TemplateGallery } from "../components/Layouts";
 import { Block, CodeBlock, CopyField, Details, Pending, Status, useCopy } from "../components/ui";
 import { ColorHierarchy, ColorRoles, Tabs } from "../components/ColorRoles";
@@ -315,6 +315,7 @@ const tools = [
   ["get_tokens", "Exact values as CSS variables or W3C design tokens."],
   ["list_assets", "Logo files and other brand assets."],
   ["list_product_logos", "Logos of the Faclon products, as URL and SVG, with their rules."],
+  ["list_technology_logos", "Logos of third-party platforms and vendors for diagrams and slides."],
   ["check_colour", "Is a hex in the palette? If not, the nearest palette colours."],
   ["search_icons", "Find icons in the Lucide library by meaning."],
   ["get_icon", "SVG for one icon, Grey by default."],
@@ -364,6 +365,7 @@ const renderers: Record<string, Renderer> = {
   clients: (sub) =>
     sub === "library" ? <ClientLibrary /> :
     sub === "partners" ? (<><p className="type-body-medium-regular muted">Partner logos for the Faclon | partner co-brand lockup (see Logo → Co-branding). AI tools pass a partner by id, e.g. <code>hpe</code>.</p><PartnerLibrary /></>) :
+    sub === "technologies" ? (<><p className="type-body-medium-regular muted">{technologies.summary}</p><TechnologyLibrary /><Rules rules={technologies.rules} /></>) :
     sub === "usage" ? (
       <Rules rules={["Use the logo files exactly as provided — never recolour, redraw or crop a client logo.", "Logos tagged PNG or JPEG are images, not vectors: use them at or below their natural size.", "On a deck, use the Clients template; for one industry, pass its id (e.g. metals).", "A company listed in two industries appears once on a slide."]} />
     ) : null,

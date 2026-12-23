@@ -525,7 +525,7 @@ export function renderBlocks(layouts, template, content, brand, options = {}) {
   const surface = options.surface ?? template.surface ?? "light";
   const rows = mergeBlocks(template.rows ?? [], c.blocks ?? {});
   const assetUrl = (f) => (brand.assetBase !== undefined && /^brand\/assets\//.test(f) ? `${brand.assetBase}/${f.replace(/^brand\/assets\//, "brand-assets/")}` : f);
-  const body = blocksBody(deck.blocks, rows, surface, { color: brand.color, typo: brand.typo, foundations: brand.foundations, charts: brand.charts, products: brand.logo?.products?.items, assetUrl }, c.footnote, template.space ?? {});
+  const body = blocksBody(deck.blocks, rows, surface, { color: brand.color, typo: brand.typo, foundations: brand.foundations, charts: brand.charts, products: brand.logo?.products?.items, technologies: brand.architecture?.technologies, assetUrl }, c.footnote, template.space ?? {});
   return renderSlide(layouts, { ...template, renderer: undefined, sample: undefined }, { title: c.title, partner: c.partner, body }, brand, { ...options, surface });
 }
 

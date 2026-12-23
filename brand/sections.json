@@ -71,7 +71,7 @@
     "id": "clients",
     "title": "Client & Partner Logos",
     "status": "ready",
-    "summary": "Client logos by industry, and partner logos for co-branding. Use them as provided.",
+    "summary": "Client logos by industry, partner logos for co-branding, and logos of the technologies we connect to. Use them as provided.",
     "subsections": [
       [
         "library",
@@ -80,6 +80,10 @@
       [
         "partners",
         "Partner logos"
+      ],
+      [
+        "technologies",
+        "Technology logos"
       ],
       [
         "usage",
@@ -255,11 +259,15 @@
     "id": "architecture",
     "title": "Architecture Diagrams",
     "status": "in-progress",
-    "summary": "How to draw system, platform and deployment architecture: nodes, connectors, icons, illustrations, type, spacing and color, with seven diagram types to start from.",
+    "summary": "How to draw system, platform and deployment architecture: nodes, connectors, icons, illustrations, type, spacing and color, with thirteen diagram types to start from.",
     "subsections": [
       [
         "examples",
         "Examples"
+      ],
+      [
+        "reference",
+        "From a reference image"
       ],
       [
         "nodes",
@@ -296,6 +304,10 @@
       [
         "additional",
         "Additional elements"
+      ],
+      [
+        "lanes",
+        "Lanes, sequences and data models"
       ],
       [
         "clarity",

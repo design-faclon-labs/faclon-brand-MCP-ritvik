@@ -8,7 +8,7 @@ import * as infographicsCore from "@brand/core/infographics";
 import * as illustrationsCore from "@brand/core/illustrations";
 import * as layouts from "@brand/core/layouts";
 import * as arch from "@brand/core/architecture";
-import { productSvg } from "@brand/core/products";
+import { productSvg, type TechnologyLogos } from "@brand/core/products";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -199,6 +199,14 @@ export function listProductLogos() {
   return { summary: d.summary, rules: d.rules, products: d.items.map((p) => ({ id: p.id, name: p.name, aliases: p.aliases, url: `${base}/${p.file.replace(/^brand\/assets\//, "brand-assets/")}`, svg: productSvg(p) })) };
 }
 
+// ---- Third-party technology logos ----
+const technologies = () => readJson<TechnologyLogos>("technologies.json");
+export function listTechnologyLogos(query?: string) {
+  const d = technologies(), base = assetBase(), q = query?.toLowerCase();
+  const found = d.items.filter((t) => !q || [t.id, t.name, ...(t.aliases ?? [])].some((n) => n.toLowerCase().includes(q)));
+  return { summary: d.summary, rules: d.rules, technologies: found.map((t) => ({ id: t.id, name: t.name, aliases: t.aliases, url: `${base}/${t.file.replace(/^brand\/assets\//, "brand-assets/")}` })) };
+}
+
 export const partnersData = () =>
   existsSync(join(BRAND_DIR, "partners.json")) ? readJson<layouts.PartnersData>("partners.json") : { partners: [] };
 export function listPartnerLogos() {
@@ -225,7 +233,7 @@ const publicAsset = (file: string) => `${assetBase()}/${file.replace(/^brand\/as
 export const renderInfographic = (id: string, data?: unknown) => infographicsCore.renderInfographic(infographicRef(id), data, chartCtx(), { assetUrl: publicAsset });
 
 // ---- Architecture diagrams ----
-const architecture = () => ({ ...readJson<arch.ArchitectureSpec>("architecture.json"), illustrations: readJson<{ items: arch.ArchitectureIllustration[] }>("architecture-illustrations.json").items, products: productLogos().items });
+const architecture = () => arch.assembleArchitecture({ architecture: readJson("architecture.json"), illustrations: readJson("architecture-illustrations.json"), logo: readJson("logo.json"), technologies: technologies() });
 /** Everything needed to describe a diagram: rules, element kinds, data shape, icon set and the reference diagrams. */
 export function architectureKit() {
   const { $status, $note, layout, stroke, guide, ...spec } = arch.architectureGuidelines(architecture());

@@ -1,0 +1,137 @@
+{
+  "id": "arch-swimlane-01",
+  "title": "Swimlane: who does what, step by step",
+  "whenToUse": "Show a process shared by several teams or systems: each lane is a team, and steps at the same moment line up across the lanes.",
+  "notFor": "A process with one owner (use the workflow reference).",
+  "keywords": [
+    "swimlane",
+    "lanes",
+    "process",
+    "teams",
+    "roles",
+    "responsibility",
+    "handover"
+  ],
+  "sample": {
+    "title": "Swimlane: from anomaly to repair",
+    "description": "Illustrative example. Replace the teams and steps with the plant's own process.",
+    "layout": "column",
+    "legend": {
+      "faclon": "Faclon step",
+      "existing": "Team step",
+      "system": "Faclon platform",
+      "data": "Next step"
+    },
+    "children": [
+      {
+        "id": "ops",
+        "title": "Operations",
+        "kind": "lane",
+        "layout": "row",
+        "children": [
+          {
+            "id": "ack",
+            "title": "Confirm the alert",
+            "icon": "review",
+            "step": 3
+          },
+          {
+            "id": "stop",
+            "title": "Plan the stop",
+            "icon": "work-order",
+            "step": 4
+          },
+          {
+            "id": "back",
+            "title": "Restart the line",
+            "icon": "start",
+            "step": 6
+          }
+        ]
+      },
+      {
+        "id": "fac",
+        "title": "Faclon platform",
+        "kind": "system",
+        "layout": "row",
+        "children": [
+          {
+            "id": "watch",
+            "title": "I/O Sense",
+            "kind": "faclon",
+            "detail": "Detects the anomaly",
+            "step": 1
+          },
+          {
+            "id": "why",
+            "title": "Bruce AI",
+            "kind": "faclon",
+            "detail": "Finds the likely cause",
+            "step": 2
+          },
+          {
+            "id": "order",
+            "title": "Create work order",
+            "kind": "faclon",
+            "icon": "work-order",
+            "step": 4
+          }
+        ]
+      },
+      {
+        "id": "mnt",
+        "title": "Maintenance",
+        "kind": "lane",
+        "layout": "row",
+        "children": [
+          {
+            "id": "fix",
+            "title": "Inspect and repair",
+            "icon": "maintenance",
+            "step": 5
+          },
+          {
+            "id": "close",
+            "title": "Record the result",
+            "icon": "log",
+            "step": 6
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "watch",
+        "to": "why"
+      },
+      {
+        "from": "why",
+        "to": "ack"
+      },
+      {
+        "from": "ack",
+        "to": "stop"
+      },
+      {
+        "from": "ack",
+        "to": "order"
+      },
+      {
+        "from": "order",
+        "to": "fix"
+      },
+      {
+        "from": "stop",
+        "to": "fix"
+      },
+      {
+        "from": "fix",
+        "to": "close"
+      },
+      {
+        "from": "fix",
+        "to": "back"
+      }
+    ]
+  }
+}

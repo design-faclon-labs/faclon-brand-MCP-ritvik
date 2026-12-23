@@ -8,3 +8,5 @@ export function productsIn(products: ProductLogo[] | undefined, title: string | 
 export function productMark(p: ProductLogo, x: number, y: number, size: number): string;
 /** Standalone SVG. */
 export function productSvg(p: ProductLogo, size?: number, style?: string): string;
+export type TechnologyLogo = ProductLogo & { source: string };
+export type TechnologyLogos = { summary: string; items: TechnologyLogo[]; rules: string[] };

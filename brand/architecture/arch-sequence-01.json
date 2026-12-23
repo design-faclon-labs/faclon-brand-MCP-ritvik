@@ -1,0 +1,94 @@
+{
+  "id": "arch-sequence-01",
+  "title": "Sequence: messages in time order",
+  "whenToUse": "Show which system calls which, in what order, and what comes back: integrations, API flows, sign-in and alert handling.",
+  "notFor": "Where systems run or how they are connected physically (use the deployment or network reference).",
+  "keywords": [
+    "sequence",
+    "messages",
+    "API",
+    "integration",
+    "time",
+    "request",
+    "response",
+    "UML"
+  ],
+  "sample": {
+    "title": "Sequence: from sensor reading to work order",
+    "description": "Illustrative example. Replace the systems and messages with the agreed integration.",
+    "type": "sequence",
+    "children": [
+      {
+        "id": "plc",
+        "title": "PLC",
+        "icon": "plc"
+      },
+      {
+        "id": "gw",
+        "title": "Edge gateway",
+        "kind": "faclon",
+        "icon": "gateway"
+      },
+      {
+        "id": "io",
+        "title": "I/O Sense",
+        "kind": "faclon"
+      },
+      {
+        "id": "ai",
+        "title": "Bruce AI",
+        "kind": "faclon"
+      },
+      {
+        "id": "erp",
+        "title": "SAP",
+        "kind": "external"
+      }
+    ],
+    "connectors": [
+      {
+        "from": "plc",
+        "to": "gw",
+        "label": "Reading (OPC UA)"
+      },
+      {
+        "from": "gw",
+        "to": "gw",
+        "label": "Buffer and check"
+      },
+      {
+        "from": "gw",
+        "to": "io",
+        "label": "Publish (MQTT)"
+      },
+      {
+        "from": "io",
+        "to": "ai",
+        "label": "Limit crossed"
+      },
+      {
+        "from": "ai",
+        "to": "io",
+        "label": "Likely cause",
+        "type": "reply"
+      },
+      {
+        "from": "io",
+        "to": "erp",
+        "label": "Create work order"
+      },
+      {
+        "from": "erp",
+        "to": "io",
+        "label": "Order number",
+        "type": "reply"
+      },
+      {
+        "from": "io",
+        "to": "plc",
+        "label": "New setpoint",
+        "type": "control"
+      }
+    ]
+  }
+}

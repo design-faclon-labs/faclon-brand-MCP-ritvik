@@ -1,0 +1,166 @@
+{
+  "id": "arch-network-02",
+  "title": "Network: zones and addresses",
+  "whenToUse": "Show network segments, VLANs, IP addresses and firewalls for IT and security teams.",
+  "notFor": "Business audiences (use the platform or context reference).",
+  "keywords": [
+    "network",
+    "IP address",
+    "VLAN",
+    "subnet",
+    "firewall",
+    "switch",
+    "DMZ",
+    "segmentation"
+  ],
+  "sample": {
+    "title": "Network: zones and addresses in one plant",
+    "description": "Illustrative addresses. Replace them with the plant's own plan and check who may see it.",
+    "children": [
+      {
+        "id": "ot",
+        "title": "OT network",
+        "kind": "zone",
+        "icon": "network",
+        "detail": "VLAN 10 · 10.0.10.0/24",
+        "children": [
+          {
+            "id": "plc",
+            "title": "PLCs",
+            "detail": "10.0.10.11 to .16",
+            "icon": "plc",
+            "instances": 6
+          },
+          {
+            "id": "scada",
+            "title": "SCADA server",
+            "detail": "10.0.10.20",
+            "icon": "scada"
+          },
+          {
+            "id": "hist",
+            "title": "Historian",
+            "detail": "10.0.10.30",
+            "icon": "historian"
+          }
+        ]
+      },
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "sw",
+            "title": "OT switch",
+            "detail": "10.0.10.1",
+            "icon": "switch",
+            "format": "small"
+          },
+          {
+            "id": "fw1",
+            "title": "Plant firewall",
+            "detail": "10.0.20.1",
+            "icon": "firewall",
+            "format": "small"
+          }
+        ]
+      },
+      {
+        "id": "dmz",
+        "title": "DMZ",
+        "kind": "zone",
+        "icon": "security",
+        "detail": "VLAN 20 · 10.0.20.0/24",
+        "children": [
+          {
+            "id": "gw",
+            "title": "Edge gateway",
+            "kind": "faclon",
+            "detail": "10.0.20.10",
+            "icon": "gateway"
+          },
+          {
+            "id": "jump",
+            "title": "Jump server",
+            "detail": "10.0.20.20",
+            "icon": "jump-server"
+          }
+        ]
+      },
+      {
+        "id": "fw2",
+        "title": "IT firewall",
+        "detail": "10.0.30.1",
+        "icon": "firewall",
+        "format": "small"
+      },
+      {
+        "id": "it",
+        "title": "IT network",
+        "kind": "zone",
+        "icon": "server",
+        "detail": "VLAN 30 · 10.0.30.0/24",
+        "children": [
+          {
+            "id": "ad",
+            "title": "Identity provider",
+            "detail": "10.0.30.10",
+            "icon": "identity"
+          },
+          {
+            "id": "proxy",
+            "title": "Internet proxy",
+            "detail": "10.0.30.20",
+            "icon": "internet"
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "plc",
+        "to": "sw",
+        "direction": "both"
+      },
+      {
+        "from": "scada",
+        "to": "sw",
+        "direction": "both"
+      },
+      {
+        "from": "hist",
+        "to": "sw",
+        "direction": "both"
+      },
+      {
+        "from": "sw",
+        "to": "fw1"
+      },
+      {
+        "from": "fw1",
+        "to": "gw",
+        "label": "OPC UA 4840"
+      },
+      {
+        "from": "jump",
+        "to": "fw1",
+        "type": "control",
+        "fromSide": "left",
+        "toSide": "right"
+      },
+      {
+        "from": "gw",
+        "to": "fw2",
+        "label": "HTTPS 443"
+      },
+      {
+        "from": "fw2",
+        "to": "proxy"
+      },
+      {
+        "from": "ad",
+        "to": "fw2",
+        "type": "dependency"
+      }
+    ]
+  }
+}

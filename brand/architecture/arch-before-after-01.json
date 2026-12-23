@@ -1,0 +1,180 @@
+{
+  "id": "arch-before-after-01",
+  "title": "Before and after: today and with Faclon",
+  "whenToUse": "Compare the current situation with the proposed one, using the same systems in the same places so only the change stands out.",
+  "notFor": "Explaining the platform on its own (use the platform reference).",
+  "keywords": [
+    "before",
+    "after",
+    "as-is",
+    "to-be",
+    "comparison",
+    "today",
+    "proposal"
+  ],
+  "sample": {
+    "title": "Before and after: how plant data reaches people",
+    "description": "Illustrative example. Keep the systems that stay in the same place on both sides.",
+    "children": [
+      {
+        "id": "now",
+        "title": "Today",
+        "kind": "location",
+        "layout": "row",
+        "children": [
+          {
+            "kind": "none",
+            "children": [
+              {
+                "id": "p1",
+                "title": "PLCs",
+                "icon": "plc"
+              },
+              {
+                "id": "h1",
+                "title": "Historian",
+                "icon": "historian"
+              },
+              {
+                "id": "e1",
+                "title": "ERP",
+                "icon": "erp"
+              }
+            ]
+          },
+          {
+            "kind": "none",
+            "children": [
+              {
+                "id": "x1",
+                "title": "Manual reports",
+                "detail": "Collected by hand",
+                "icon": "report"
+              }
+            ]
+          },
+          {
+            "kind": "none",
+            "children": [
+              {
+                "id": "u1",
+                "title": "Plant team",
+                "kind": "actor",
+                "icon": "team"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "new",
+        "title": "With Faclon",
+        "kind": "location",
+        "layout": "row",
+        "children": [
+          {
+            "kind": "none",
+            "children": [
+              {
+                "id": "p2",
+                "title": "PLCs",
+                "icon": "plc"
+              },
+              {
+                "id": "h2",
+                "title": "Historian",
+                "icon": "historian"
+              },
+              {
+                "id": "e2",
+                "title": "ERP",
+                "icon": "erp"
+              }
+            ]
+          },
+          {
+            "kind": "none",
+            "children": [
+              {
+                "id": "c2",
+                "title": "I/O Connect",
+                "kind": "faclon"
+              },
+              {
+                "id": "s2",
+                "title": "I/O Sense",
+                "kind": "faclon"
+              },
+              {
+                "id": "b2",
+                "title": "Bruce AI",
+                "kind": "faclon"
+              }
+            ]
+          },
+          {
+            "kind": "none",
+            "children": [
+              {
+                "id": "u2",
+                "title": "Plant team",
+                "kind": "actor",
+                "icon": "team"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "layout": "column",
+    "connectors": [
+      {
+        "from": "p1",
+        "to": "x1",
+        "type": "sync"
+      },
+      {
+        "from": "h1",
+        "to": "x1",
+        "type": "sync"
+      },
+      {
+        "from": "e1",
+        "to": "x1",
+        "type": "sync"
+      },
+      {
+        "from": "x1",
+        "to": "u1"
+      },
+      {
+        "from": "p2",
+        "to": "c2"
+      },
+      {
+        "from": "h2",
+        "to": "c2"
+      },
+      {
+        "from": "e2",
+        "to": "c2"
+      },
+      {
+        "from": "c2",
+        "to": "s2"
+      },
+      {
+        "from": "s2",
+        "to": "b2",
+        "direction": "both"
+      },
+      {
+        "from": "s2",
+        "to": "u2"
+      }
+    ],
+    "legend": {
+      "sync": "Manual or scheduled"
+    }
+  }
+}

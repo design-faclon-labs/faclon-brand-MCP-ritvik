@@ -35,6 +35,13 @@ const count = (e) => (e.instances > 1 ? `${e.title} (${e.instances})` : e.title)
 const ownsProduct = (e) => (isGroup(e) ? e.kind === "system" : e.kind === "faclon");
 const productOf = (e, products) => (ownsProduct(e) && e.format !== "bullet" && !e.over?.noLogo ? findProduct(products, e.product ?? e.title) : undefined);
 
+/** The third-party technology an element stands for: named by `logo`, or by a title that is exactly its name. `logo: false` keeps the icon. */
+const canBrand = (e) => (isGroup(e) ? !["system", "lane", "none"].includes(e.kind) : ["existing", "external"].includes(e.kind ?? "existing"));
+const techOf = (e, technologies) => (canBrand(e) && e.logo !== false && e.format !== "bullet" ? findProduct(technologies, e.logo ?? e.title) : undefined);
+
+/** Everything the renderer needs, from the brand files. Every loader of architecture.json uses this. */
+export const assembleArchitecture = ({ architecture, illustrations, logo, technologies }) => ({ ...architecture, illustrations: illustrations?.items ?? [], products: logo?.products?.items ?? [], technologies: technologies?.items ?? [] });
+
 /** "belt.a" is point a of the illustration "belt"; anything else is an element id. */
 const endOf = (ref, ids) => { const i = String(ref).lastIndexOf("."); return ids.has(ref) || i < 0 || !ids.has(ref.slice(0, i)) ? [ref] : [ref.slice(0, i), ref.slice(i + 1)]; };
 
@@ -58,6 +65,23 @@ export function validateArchitecture(spec, data, icons) {
   spec = withIllustrations(spec, data);
   const oneOf = (v, set, what) => { if (!(v in set)) errs.push(`${what} "${v}" is not one of: ${Object.keys(set).join(", ")}`); };
   if (!data?.title) errs.push("title is required: name the diagram type and its scope");
+  // Grid cells and lane steps: every child says where it is, and nothing shares a place.
+  const cells = (kids, layout, at) => {
+    const seen = new Set(), stepped = kids.some((k) => k.step !== undefined);
+    if (stepped && layout === "grid") errs.push(`${at}: use step in a row or column, and col and row in a grid`);
+    for (const k of kids) {
+      const who = k.id ?? "an invisible group", whole = (v) => Number.isInteger(v) && v >= 1 && v <= 24;
+      if (layout === "grid") {
+        if (!whole(k.col) || !whole(k.row)) { errs.push(`${at}: in a grid, ${who} needs col and row (1, 2, 3 …)`); continue; }
+        for (const s of ["colSpan", "rowSpan"]) if (k[s] !== undefined && !whole(k[s])) errs.push(`${who}: ${s} is a whole number`);
+        for (let c = 0; c < (k.colSpan ?? 1); c++) for (let r = 0; r < (k.rowSpan ?? 1); r++) { const id = `${k.col + c},${k.row + r}`; if (seen.has(id)) errs.push(`${at}: two elements at col ${k.col + c}, row ${k.row + r}`); seen.add(id); }
+      } else if (stepped) {
+        if (!whole(k.step)) errs.push(`${at}: every element in this lane needs a step (1, 2, 3 …); ${who} has none`);
+        else if (seen.has(k.step)) errs.push(`${at}: two elements at step ${k.step}; put them in one invisible group ({ kind: none, step, children })`);
+        seen.add(k.step);
+      } else if (k.col !== undefined || k.row !== undefined) errs.push(`${who}: col and row need layout: "grid" on ${at}`);
+    }
+  };
   const visit = (e, path) => {
     const at = e.id ?? path, plain = isGroup(e) && e.kind === "none";
     if (!e.id && !plain) errs.push(`${path}: every element needs an id`);
@@ -67,7 +91,11 @@ export function validateArchitecture(spec, data, icons) {
     if (e.over) errs.push(`${at}: elements cannot be restyled`);
     if (e.product && !findProduct(spec.products, e.product)) errs.push(`${at}: product "${e.product}" is not one of: ${(spec.products ?? []).map((p) => p.id).join(", ")}`);
     else if (e.product && !ownsProduct(e)) errs.push(`${at}: product belongs on a Faclon component (kind faclon) or a Faclon platform group (kind system)`);
+    if (e.logo && !findProduct(spec.technologies, e.logo)) errs.push(`${at}: no technology logo "${e.logo}". Use an id from list_technology_logos, or leave it out and use an icon`);
+    else if (e.logo && !canBrand(e)) errs.push(`${at}: logo is for customer systems, third-party services and locations; Faclon components use product`);
+    if (e.layout) oneOf(e.layout, { row: 1, column: 1, grid: 1 }, `${at}: layout`);
     if (isGroup(e)) {
+      cells(e.children, e.layout, at);
       if (!plain) oneOf(e.kind ?? "location", spec.groups, `${at}: group kind`);
       if (e.height) { oneOf(e.height, spec.heights, `${at}: height`); if (plain) errs.push(`${at}: an invisible group has no height; set it on the group with a border`); }
       if (e.shape && !["rounded", "square"].includes(e.shape)) errs.push(`${at}: a group is rounded or square`);
@@ -77,7 +105,7 @@ export function validateArchitecture(spec, data, icons) {
       const art = spec.illustrations?.find((i) => i.id === e.illustration);
       if (!art) errs.push(`${at}: illustration "${e.illustration}" is not drawn yet. Describe it in the top-level illustrations list (see illustrationDrawing), from what the user said about the equipment`);
       if (art) views.add(art.view);
-      for (const k of ["kind", "icon", "product", "format", "shape", "line", "status", "badge", "instances", "units", "component", "width"]) if (e[k] !== undefined) errs.push(`${at}: an illustration takes only title, detail, points and faclon, not ${k}`);
+      for (const k of ["kind", "icon", "product", "logo", "fields", "format", "shape", "line", "status", "badge", "instances", "units", "component", "width"]) if (e[k] !== undefined) errs.push(`${at}: an illustration takes only title, detail, points and faclon, not ${k}`);
       const parts = art ? partsOf(art) : [];
       for (const p of e.faclon ?? []) if (art && !parts.includes(p)) errs.push(`${at}: illustration "${art.id}" has no part "${p}" for Faclon; it has ${parts.join(", ") || "none"}`);
       for (const [p, label] of Object.entries(e.points ?? {})) {
@@ -89,7 +117,7 @@ export function validateArchitecture(spec, data, icons) {
       oneOf(kind, spec.nodes, `${at}: node kind`);
       if (e.format) oneOf(e.format, spec.formats, `${at}: format`);
       if (person && e.format === "large") errs.push(`${at}: a person is a small or bullet node`);
-      if (e.format === "small" && !e.icon && !productOf(e, spec.products)) errs.push(`${at}: a small node always needs an icon`);
+      if (e.format === "small" && !e.icon && !productOf(e, spec.products) && !techOf(e, spec.technologies)) errs.push(`${at}: a small node always needs an icon`);
       if (e.label) oneOf(e.label, { below: 1, right: 1 }, `${at}: label`);
       if (e.shape && e.format === "bullet") oneOf(e.shape, spec.bulletShapes, `${at}: bullet shape`);
       else if (e.shape) {
@@ -101,6 +129,11 @@ export function validateArchitecture(spec, data, icons) {
         oneOf(e.line, spec.nodeLines, `${at}: line`);
         if (e.line === "dashed" && kind !== "faclon") errs.push(`${at}: a dashed line means planned and works only on Faclon components; third-party services are already dashed`);
       }
+      if (e.fields) {
+        if (e.format && e.format !== "large") errs.push(`${at}: fields need a large node`);
+        if (e.units?.length) errs.push(`${at}: use fields or units, not both`);
+        for (const f of e.fields) if (!f.name || (f.key && !["PK", "FK"].includes(f.key))) errs.push(`${at}: fields are { name, type?, key?: PK | FK }`);
+      }
       for (const u of e.units ?? []) if (!u.name || !spec.deploymentUnits.some((d) => d.id === u.type)) errs.push(`${at}: units are { type: ${spec.deploymentUnits.map((d) => d.id).join(" | ")}, name }`);
       if (e.status) oneOf(e.status, spec.badges, `${at}: status`);
       if (e.badge) {
@@ -111,8 +144,17 @@ export function validateArchitecture(spec, data, icons) {
     }
     if (e.icon && icons && !icons.has(e.icon)) errs.push(`${at}: no icon "${e.icon}". Use a name from the architecture icon set, or search_icons`);
   };
+  const sequence = data?.type === "sequence";
+  if (data?.type) oneOf(data.type, spec.types, "type");
+  if (data?.layout) oneOf(data.layout, { row: 1, column: 1, grid: 1 }, "layout");
+  if (sequence) {
+    if ((data.children ?? []).some((e) => isGroup(e) || e.illustration || e.format === "bullet")) errs.push("a sequence takes only participants: large or small nodes, no groups, bullets or illustrations");
+    if (!data.connectors?.length) errs.push("a sequence needs connectors: the messages, in order from top to bottom");
+    if (data.layout && data.layout !== "row") errs.push("a sequence always runs from top to bottom; leave out layout");
+  }
   if (!data?.children?.length) errs.push("children is required: at least one group or node");
   (data?.children ?? []).forEach((c, i) => visit(c, `children[${i}]`));
+  cells(data?.children ?? [], data?.layout, "the diagram");
   if (views.size > 1) errs.push("use one view for the whole diagram: isometric or 2D, not both");
   if (used.size > 1) errs.push(`badges serve one purpose per diagram; this one mixes ${[...used].join(" and ")} badges`);
   oneOf(data?.theme ?? "light", spec.themes, "theme"); oneOf(data?.size ?? "standard", spec.sizes, "size");
@@ -134,7 +176,8 @@ export function validateArchitecture(spec, data, icons) {
     if (c.direction) oneOf(c.direction, { one: 1, both: 1, none: 1 }, `connector ${c.from} → ${c.to}: direction`);
     for (const side of ["fromSide", "toSide"]) if (c[side]) oneOf(c[side], { left: 1, right: 1, top: 1, bottom: 1 }, `connector ${c.from} → ${c.to}: ${side}`);
     const inside = (a, b) => ids.has(a) && isGroup(ids.get(a)) && (function has(g) { return g.children.some((x) => x.id === b || (isGroup(x) && has(x))); })(ids.get(a));
-    if (endOf(c.from, ids)[0] === endOf(c.to, ids)[0] || inside(c.from, c.to) || inside(c.to, c.from)) errs.push(`connector ${c.from} → ${c.to}: cannot connect an element to itself or to its own group`);
+    if (c.type === "reply" && !sequence) errs.push(`connector ${c.from} → ${c.to}: reply is only for a sequence; use direction: both`);
+    if ((!sequence && endOf(c.from, ids)[0] === endOf(c.to, ids)[0]) || inside(c.from, c.to) || inside(c.to, c.from)) errs.push(`connector ${c.from} → ${c.to}: cannot connect an element to itself or to its own group`);
   }
   return errs;
 }
@@ -144,7 +187,8 @@ export function validateArchitecture(spec, data, icons) {
 /** Smallest size of every element; stores lines, sizes and gaps on a private copy. */
 function measure(e, S, links) {
   const product = productOf(e, S.products);
-  if (product) { e.logo = product; e.icon = product.id; }
+  const tech = product ? undefined : techOf(e, S.technologies);
+  if (product ?? tech) { e.own = product; e.tech = tech; e.icon = (product ?? tech).id; }
   if (!isGroup(e)) {
     const n = S.nodes[e.kind ?? "existing"], pad = S.pad, fmt = (e.fmt = formatOf(e, S)), text = () => e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight;
     e.units ??= [];
@@ -173,6 +217,14 @@ function measure(e, S, links) {
       if (S.hug) e.w = Math.min(e.w, up(e.textX + pad + aside + Math.max(width(count(e), S.title), width(e.detail ?? "", S.detail), ...e.units.map((u) => S.unitCode + width(u.name, S.detail))), 16));
       e.tl = wrap(count(e), S.title, e.w - e.textX - pad - aside);
       e.dl = wrap(e.detail, S.detail, e.w - e.textX - pad - aside);
+      if (e.fields) {
+        // A record: heading, then one row per field with its key on the left and its type on the right.
+        const key = e.fields.some((f) => f.key) ? S.unitCode + S.smallGap : 0;
+        e.w = Math.max(e.w, up(pad * 2 + key + Math.max(...e.fields.map((f) => width(f.name, S.detail) + (f.type ? S.pad * 2 + width(f.type, S.detail) : 0))), 16));
+        e.tl = wrap(count(e), S.title, e.w - e.textX - pad); e.dl = wrap(e.detail, S.detail, e.w - e.textX - pad); e.keyW = key;
+        e.top = Math.max(S.node, up(text() + pad)); e.h = up(e.top + e.fields.length * S.detail.lineHeight + pad, 16);
+        return e;
+      }
       // One or two lines fit the default height; from three lines the node grows.
       e.h = e.tl.length + e.dl.length + e.units.length > 2 ? Math.max(S.node, up(text() + e.units.length * S.detail.lineHeight + pad, 16)) : S.node;
       return e;
@@ -190,6 +242,11 @@ function measure(e, S, links) {
   }
   e.children.forEach((c) => measure(c, S, links));
   e.dir = e.layout ?? "column";
+  if (e.dir === "grid" || e.children.some((c) => c.step)) measureTracks(e, S, links);
+  // Lanes side by side share their steps, so the same step lines up in every lane.
+  const lanes = e.children.filter((c) => c.cells?.lane);
+  if (lanes.length > 1 && lanes.every((c) => c.dir === lanes[0].dir)) shareSteps(lanes, S, links);
+  if (e.cells) return e;
   const row = e.dir === "row", kids = e.children;
   // A gap crossed by a connector gets room for the line, its arrowhead and its label.
   const holds = (k, id) => k.id === id || (isGroup(k) && k.children.some((x) => holds(x, id)));
@@ -200,29 +257,81 @@ function measure(e, S, links) {
     for (const l of links) {
       const a = idx(l.from), b = idx(l.to);
       if (a < 0 || b < 0 || Math.min(a, b) > i || Math.max(a, b) <= i) continue;
-      const wide = l.lines?.length ? Math.max(...l.lines.map((t) => width(t, S.label))) : 0;
-      g = Math.max(g, S.gapLinked, row && wide && Math.abs(a - b) === 1 ? wide + S.gapLabel : 0, !row && l.lines?.length ? l.lines.length * S.label.lineHeight + S.gapLabel : 0);
+      g = Math.max(g, S.gapLinked, ...(Math.abs(a - b) === 1 || !row ? [labelRoom(l, row, S)] : []));
     }
     return tight && !g ? 0 : up(g || S.gap, 16);
   });
-  const sum = e.gaps.reduce((a, b) => a + b, 0);
-  const main = kids.reduce((a, k) => a + (row ? k.w : k.h), 0) + sum;
+  const main = kids.reduce((a, k) => a + (row ? k.w : k.h), 0) + sum(e.gaps);
   const cross = Math.max(...kids.map((k) => (row ? k.h : k.w)));
+  frame(e, row ? main : cross, row ? cross : main, S);
+  e.main = main;
+  return e;
+}
+
+/** Room a label needs on a line between neighbours. Dashed, double and tunnel lines get more, so their pattern stays readable next to the label. */
+function labelRoom(l, across, S) {
+  if (!l.lines?.length) return 0;
+  return (across ? Math.max(...l.lines.map((t) => width(t, S.label))) : l.lines.length * S.label.lineHeight) + S.gapLabel + (l.patterned ? S.gapPattern : 0);
+}
+
+/** Heading, padding and outer size of a group around content of w × h. */
+function frame(e, w, h, S) {
   const plain = (e.plain = e.root || e.kind === "none");
   if (plain) { e.head = 0; e.p = 0; e.tl = []; e.dl = []; }
   else {
     e.p = S.groupPad;
-    const inner = Math.max(row ? main : cross, up(Math.min(S.nodeWidth, width(e.title, S.title) + S.icon + e.p), 16));
+    const inner = Math.max(w, up(Math.min(S.nodeWidth, width(e.title, S.title) + S.icon + e.p), 16));
     const tx = e.icon ? (e.block ? S.node + S.pad - e.p : S.icon + S.pad / 2) : 0;
     e.tl = wrap(e.title, S.title, inner - tx);
     e.dl = wrap(e.detail, S.detail, inner - tx);
     e.head = Math.max(S.node, up(e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight + e.p, 16));
     e.minInner = inner;
   }
-  e.w = up((plain ? (row ? main : cross) : e.minInner) + e.p * 2, 16);
-  e.h = up((row ? cross : main) + e.head + e.p);
-  e.main = main;
-  return e;
+  e.w = up((plain ? w : e.minInner) + e.p * 2, 16);
+  e.h = up(h + e.head + e.p);
+}
+
+/** Children at fixed places: a grid (col, row) or the steps of a lane. Tracks hug their content; an empty place keeps the size of a node. */
+function measureTracks(e, S, links) {
+  const lane = e.dir !== "grid", flow = e.dir === "column" ? "row" : "col";
+  for (const k of e.children) k.cell = lane ? { col: 1, row: 1, [flow]: k.step, cs: 1, rs: 1 } : { col: k.col, row: k.row, cs: k.colSpan ?? 1, rs: k.rowSpan ?? 1 };
+  e.cells = { lane, flow, col: sizeTracks(e.children, "col", S, links), row: sizeTracks(e.children, "row", S, links) };
+  settle(e, S);
+}
+function sizeTracks(kids, axis, S, links) {
+  const across = axis === "col", span = across ? "cs" : "rs", dim = across ? "w" : "h", n = Math.max(...kids.map((k) => k.cell[axis] + k.cell[span] - 1));
+  const size = Array(n).fill(0), gaps = Array(n - 1).fill(kids.some(isReal) ? S.gapGroup : S.gap);
+  const holds = (k, id) => k.id === id || (isGroup(k) && k.children.some((x) => holds(x, id))), at = (id) => kids.find((k) => holds(k, id))?.cell;
+  for (const l of links) {
+    const a = at(l.from), b = at(l.to);
+    if (!a || !b) continue;
+    const [p, q] = a[axis] <= b[axis] ? [a, b] : [b, a], end = p[axis] + p[span] - 1;
+    for (let i = end; i < q[axis]; i++) gaps[i - 1] = Math.max(gaps[i - 1], S.gapLinked, q[axis] - end === 1 ? labelRoom(l, across, S) : 0);
+  }
+  for (const k of kids) if (k.cell[span] === 1) size[k.cell[axis] - 1] = Math.max(size[k.cell[axis] - 1], k[dim]);
+  // An empty place still takes room, so gaps in the reference stay gaps.
+  const usual = Math.min(...size.filter(Boolean), across ? S.nodeWidth : S.node);
+  for (let i = 0; i < n; i++) if (!size[i]) size[i] = usual;
+  for (const k of kids) if (k.cell[span] > 1) {
+    const from = k.cell[axis] - 1, to = from + k.cell[span], have = sum(size.slice(from, to)) + sum(gaps.slice(from, to - 1));
+    if (k[dim] > have) size[to - 1] += k[dim] - have;
+  }
+  return { size: size.map((v) => up(v, 16)), gaps: gaps.map((v) => up(v, 16)) };
+}
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+const extent = (t) => sum(t.size) + sum(t.gaps);
+/** Size of the group around its tracks. */
+function settle(e, S) {
+  const w = extent(e.cells.col), h = extent(e.cells.row);
+  e.gaps = []; e.main = e.dir === "column" ? h : w;
+  frame(e, w, h, S);
+}
+/** One set of steps for all lanes: the widest box and the widest gap of each step count for every lane. */
+function shareSteps(lanes, S, links) {
+  const { flow } = lanes[0].cells, all = lanes.flatMap((e) => e.children), track = sizeTracks(all.map((k) => ({ ...k, cell: { ...k.cell } })), flow, S, links);
+  for (const e of lanes) { e.cells[flow] = { size: [...track.size], gaps: [...track.gaps] }; settle(e, S); }
+  const side = flow === "col" ? "w" : "h", most = Math.max(...lanes.map((e) => e[side]));
+  for (const e of lanes) e[side] = most;
 }
 
 /** A group asked to be full height, or an invisible one that holds such a group. */
@@ -237,6 +346,17 @@ function place(e, x, y, w, h, depth, S) {
   if (!isGroup(e)) return;
   const row = e.dir === "row", ix = x + e.p, iy = y + e.head, iw = w - e.p * 2, ih = h - e.head - e.p, middle = (room) => Math.max(0, Math.round(room / 16) * 8), down = (room) => (S.align === "top" ? 0 : middle(room));
   const next = e.kind === "none" ? depth : e.kind === "system" ? 1 : depth + 1; // invisible groups do not count as a level; groups in the Faclon platform start on White
+  if (e.cells) {
+    const { col, row: rows } = e.cells, x0 = ix + (e.cells.lane && !e.plain ? 0 : middle(iw - extent(col))), y0 = iy + (e.cells.lane && !e.plain ? 0 : down(ih - extent(rows)));
+    const at = (t, i, n) => [sum(t.size.slice(0, i - 1)) + sum(t.gaps.slice(0, i - 1)), sum(t.size.slice(i - 1, i - 1 + n)) + sum(t.gaps.slice(i - 1, i - 2 + n))];
+    for (const k of e.children) {
+      const [cx, cw] = at(col, k.cell.col, k.cell.cs), [cy, ch] = at(rows, k.cell.row, k.cell.rs);
+      // A box that spans several places in the reference covers them.
+      const kw = k.cell.cs > 1 && (isReal(k) || k.fmt === "large") ? cw : k.w, kh = k.cell.rs > 1 && (isReal(k) || k.fmt === "large") ? ch : k.h;
+      place(k, x0 + cx + middle(cw - kw), y0 + cy + middle(ch - kh), kw, kh, next, S);
+    }
+    return;
+  }
   const full = row ? [] : e.children.filter(isFull), free = Math.max(0, (row ? iw : ih) - e.main), extra = full.length ? Math.floor(free / full.length / 16) * 16 : 0;
   let at = row ? ix + middle(free) : iy + (full.length ? 0 : down(free));
   e.children.forEach((k, i) => {
@@ -390,6 +510,7 @@ function placeLabels(links, solid, borders, S) {
   const done = [];
   for (const l of links) {
     if (!l.lines?.length) continue;
+    const clear = l.patterned ? 56 : 24;
     const w = up(Math.max(...l.lines.map((t) => width(t, S.label))) + G), h = l.lines.length * S.label.lineHeight;
     let best = null;
     l.pts.slice(1).forEach((q, i) => {
@@ -397,7 +518,7 @@ function placeLabels(links, solid, borders, S) {
       for (let k = l.routing === "bezier" ? len / 2 : 0; k <= len; k += l.routing === "bezier" ? len : G) {
         const cx = p[0] + ((q[0] - p[0]) * k) / (len || 1), cy = p[1] + ((q[1] - p[1]) * k) / (len || 1), b = { x: cx - w / 2, y: cy - h / 2, w, h };
         let bad = Math.abs(k - len / 2) / 40 - len / 400;
-        if (p[1] === q[1] && len < w + 24) bad += 4;
+        if (p[1] === q[1] && len < w + clear) bad += 4;
         for (const s of solid) if (hits(b, s, 2)) bad += 60;
         for (const d of done) if (hits(b, d, 4)) bad += 80;
         for (const g of borders) for (const s of [[[g.x, g.y], [g.x + g.w, g.y]], [[g.x, g.y + g.h], [g.x + g.w, g.y + g.h]], [[g.x, g.y], [g.x, g.y + g.h]], [[g.x + g.w, g.y], [g.x + g.w, g.y + g.h]]]) if (hits(b, segBox(...s), 2)) bad += 25;
@@ -419,7 +540,7 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = (ref) => ctx.solid(ref, T.canvas), L = spec.layout, lineWidth = step ? spec.slide.stroke : spec.stroke, st = { ...lineWidth, outline: lineWidth.outline / zoom, connector: lineWidth.connector / zoom, badge: lineWidth.badge / zoom }, out = [];
   const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
-  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], products: spec.products ?? [], align };
+  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], products: spec.products ?? [], technologies: spec.technologies ?? [], align };
 
   const text = (f, fill, x, y, s, extra = "") => out.push(`<text x="${x}" y="${y}" font-family='${f.family}' font-size="${f.size}" font-weight="${f.weight}" fill="${hex(fill)}"${extra}>${esc(s)}</text>`);
   const lines = (list, f, fill, x, y, extra) => { list.forEach((s, i) => text(f, fill, x, y + i * f.lineHeight + f.lineHeight / 2 + f.size * 0.36, s, extra)); return y + list.length * f.lineHeight; };
@@ -429,6 +550,13 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   };
   /** The logo of a Faclon product: always its own colours, on every theme. */
   const logo = (p, x, y, px) => out.push(productMark(p, x, y, px));
+  /** The icon of an element, or the logo of a third-party technology. On Dark a logo sits on a White tile. */
+  const glyph = (e, x, y, px, color, out = 4) => {
+    if (!e.tech) return icon(e.icon, x, y, px, color);
+    if (theme === "dark") rect(x - out, y - out, px + out * 2, px + out * 2, "bg-white", null, null, L.legendRadius);
+    const inset = theme === "dark" ? 4 - out : 0;
+    logo(e.tech, x + inset, y + inset, px - inset * 2);
+  };
   /** One outline: rounded, square, pill, circle, hexagon, diamond or triangle. */
   const shape = (kind, x, y, w, h, { fill, line, dash, r = L.radius } = {}) => {
     const paint = `fill="${fill ? hex(fill) : "none"}"${line ? ` stroke="${hex(line)}" stroke-width="${st.outline}"${dash ? ` stroke-dasharray="${dash}"` : ""}` : ""}`;
@@ -458,18 +586,23 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   const badgeWidth = (b) => (spec.badges[b] || BADGE_SHAPES.includes(b) ? L.badge : Math.max(L.badge, width(b, S.badgeText) + L.badge * 0.75));
 
   /** Ending at q for a line leaving in direction (ux, uy); returns how far the line itself stops short. */
-  const ENDS = { arrow: 7, bar: 0, circle: 8, "circle-open": 8, diamond: 10, "diamond-open": 10, none: 0 };
+  const ENDS = { arrow: 7, bar: 0, circle: 8, "circle-open": 8, diamond: 10, "diamond-open": 10, one: 0, many: 0, reply: 0, none: 0 };
   const ending = (id, [x, y], [ux, uy], c) => {
     const at = (a, b) => `${x - ux * a - uy * b},${y - uy * a + ux * b}`, a = L.arrow, open = id.endsWith("-open");
     const paint = `fill="${hex(open ? T.canvas : c)}"${open ? ` stroke="${hex(c)}" stroke-width="${st.connector}"` : ""}`;
-    if (id === "arrow") out.push(`<path d="M${x},${y}L${at(a, a / 2)}L${at(a, -a / 2)}Z" fill="${hex(c)}"/>`);
+    if (id === "reply") out.push(`<path d="M${at(a, a / 1.6)}L${at(0, 0)}L${at(a, -a / 1.6)}" fill="none" stroke="${hex(c)}" stroke-width="${st.connector}"/>`);
+    else if (id === "arrow") out.push(`<path d="M${x},${y}L${at(a, a / 2)}L${at(a, -a / 2)}Z" fill="${hex(c)}"/>`);
     else if (id === "bar") out.push(`<path d="M${at(1, a / 2 + 1)}L${at(1, -a / 2 - 1)}" fill="none" stroke="${hex(c)}" stroke-width="${st.connector}"/>`);
+    else if (id === "one") out.push(`<path d="M${at(6, 6)}L${at(6, -6)}M${at(10, 6)}L${at(10, -6)}" fill="none" stroke="${hex(c)}" stroke-width="${st.connector}"/>`);
+    else if (id === "many") out.push(`<path d="M${at(0, 6)}L${at(11, 0)}L${at(0, -6)}M${at(15, 6)}L${at(15, -6)}" fill="none" stroke="${hex(c)}" stroke-width="${st.connector}"/>`);
     else if (id.startsWith("circle")) out.push(`<circle cx="${x - ux * 4}" cy="${y - uy * 4}" r="${open ? 3.25 : 4}" ${paint}/>`);
     else if (id.startsWith("diamond")) out.push(`<path d="M${at(0.5, 0)}L${at(5, 4)}L${at(9.5, 0)}L${at(5, -4)}Z" ${paint}/>`);
   };
   const unit = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; };
   /** pts: corner points, or the two ends of a bezier with the sides (sa, sb) it leaves from. */
   const connector = (pts, type, { start = "none", end = "arrow", routing = "rounded", sa = "right", sb = "left" } = {}) => {
+    // An answer has an open arrowhead, so it never looks like a command.
+    if (type === "reply" && end === "arrow") end = "reply";
     const k = spec.connectors[type], c = T.colors[k.color], n = pts.length, curve = routing === "bezier";
     const back = (s) => DIRS[OUT[s]].map((v) => -v);
     const da = curve ? back(sa) : unit(pts[1], pts[0]), db = curve ? back(sb) : unit(pts[n - 2], pts[n - 1]);
@@ -502,14 +635,14 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   };
   /** The mark of a small node: filled for Faclon and people, outlined for the rest. */
   const mark = (e, x, y, w, h, px) => {
-    if (e.logo) return logo(e.logo, x, y, h);
+    if (e.own) return logo(e.own, x, y, h);
     const v = look(e), filled = v.k.block || v.k.shape === "circle", kind = shapeOf(e, S), styled = e.line === "dashed" || e.line === "double";
     if (filled && styled) { shape(kind, x, y, w, h, { fill: v.fill, line: v.c, dash: v.dash }); shape(kind, x + 4, y + 4, w - 8, h - 8, { fill: v.block, r: L.legendRadius }); }
     else {
       shape(kind, x, y, w, h, filled ? { fill: v.block } : { fill: v.fill, line: v.c, dash: v.dash });
       if (e.line === "double") shape(kind, x + 4, y + 4, w - 8, h - 8, { line: v.c, r: L.legendRadius });
     }
-    if (e.icon && px) icon(e.icon, x + (w - px) / 2, y + (h - px) / 2, px, filled ? T.onBlock : T.text);
+    if (e.icon && px) glyph(e, x + (w - px) / 2, y + (h - px) / 2, px, filled ? T.onBlock : T.text);
   };
   const bullet = (e, cx, cy) => { const b = L.bullet, tri = e.shape === "triangle" ? 1 : 0; shape(e.shape ?? "circle", cx - b / 2 - tri, cy - b / 2 - tri, b + tri * 2, b + tri * 2, { fill: look(e).block }); };
 
@@ -542,14 +675,23 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     } else {
       shape(kind, e.x, e.y, e.w, e.h, { fill: v.solid ? v.block : v.fill, line: v.c, dash: v.dash });
       if (e.line === "double") shape(kind, e.x + 4, e.y + 4, e.w - 8, e.h - 8, { line: v.solid ? T.onBlock : v.c, r: L.legendRadius });
-      const block = v.k.block && !v.solid && e.icon && !e.logo, rows = e.tl.length + e.dl.length + e.units.length, many = rows > 2;
-      if (block) strip(e.x, e.y, S.node, e.h, v.block, kind === "square" ? 0 : L.radius);
-      const th = e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight + e.units.length * S.detail.lineHeight, ty = e.y + (many ? S.pad / 2 : (e.h - th) / 2);
-      if (e.logo) logo(e.logo, e.x + (S.node - L.productLogo) / 2, e.y + (many ? (S.node - L.productLogo) / 2 : (e.h - L.productLogo) / 2), L.productLogo);
-      else if (e.icon) icon(e.icon, e.x + (block ? (S.node - S.icon) / 2 : S.pad), e.y + (many ? (S.node - S.icon) / 2 : (e.h - S.icon) / 2), S.icon, block || v.solid ? T.onBlock : T.text);
+      const block = v.k.block && !v.solid && e.icon && !e.own, rows = e.tl.length + e.dl.length + e.units.length, many = !e.fields && rows > 2, headH = e.fields ? e.top : e.h;
+      if (block) strip(e.x, e.y, S.node, headH, v.block, kind === "square" ? 0 : L.radius);
+      const th = e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight + e.units.length * S.detail.lineHeight, ty = e.y + (many ? S.pad / 2 : (headH - th) / 2);
+      if (e.own) logo(e.own, e.x + (S.node - L.productLogo) / 2, e.y + (many ? (S.node - L.productLogo) / 2 : (headH - L.productLogo) / 2), L.productLogo);
+      else if (e.icon) glyph(e, e.x + (block ? (S.node - S.icon) / 2 : S.pad), e.y + (many ? (S.node - S.icon) / 2 : (headH - S.icon) / 2), S.icon, block || v.solid ? T.onBlock : T.text);
       const centre = e.over?.centre, tx = centre ? e.x + e.w / 2 : e.x + e.textX, extra = centre ? mid : "", tf = e.over?.titleStyle ? ctx.font(e.over.titleStyle) : S.title;
       let y = lines(e.dl, S.detail, v.detail, tx, lines(e.tl, tf, v.title, tx, ty, extra), extra);
       for (const u of e.units) { lines([u.type], S.title, v.title, tx, y); y = lines([u.name], S.detail, v.detail, tx + S.unitCode, y); }
+      if (e.fields) {
+        out.push(`<line x1="${e.x}" y1="${e.y + e.top}" x2="${e.x + e.w}" y2="${e.y + e.top}" stroke="${hex(v.c)}" stroke-width="${st.outline}"/>`);
+        e.fields.forEach((f, i) => {
+          const fy = e.y + e.top + S.pad / 2 + i * S.detail.lineHeight;
+          if (f.key) lines([f.key], { ...S.detail, weight: S.title.weight }, v.title, e.x + S.pad, fy);
+          lines([f.name], S.detail, v.title, e.x + S.pad + e.keyW, fy);
+          if (f.type) lines([f.type], S.detail, v.detail, e.x + e.w - S.pad, fy, ' text-anchor="end"');
+        });
+      }
       if (e.component) icon(spec.component.icon, e.x + e.w - S.pad - L.badge, e.y + (S.node - L.badge) / 2, L.badge, v.solid ? T.onBlock : T.text);
     }
     const b = e.status ?? e.badge;
@@ -561,10 +703,10 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     const k = spec.groups[g.kind ?? "location"], c = g.over && "line" in g.over ? g.over.line : T.colors[k.color], r = g.shape === "square" ? 0 : L.radius;
     if (k.tab) rect(g.x, g.y - G, S.node, G, groupFill(g), c, k.dash, 0);
     rect(g.x, g.y, g.w, g.h, groupFill(g), c, k.dash, k.tab ? 0 : r);
-    const block = g.block && g.icon && !g.logo, tx = g.x + (block ? S.node + S.pad : g.p + (g.icon ? S.icon + S.pad / 2 : 0)), th = g.tl.length * S.title.lineHeight + g.dl.length * S.detail.lineHeight, ty = g.y + (block && g.tl.length + g.dl.length > 2 ? S.pad / 2 : (g.head - th) / 2);
-    if (block) { strip(g.x, g.y, S.node, S.node, c, r); icon(g.icon, g.x + (S.node - S.icon) / 2, g.y + (S.node - S.icon) / 2, S.icon, T.onBlock); }
-    else if (g.logo) logo(g.logo, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon);
-    else if (g.icon) icon(g.icon, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon, T.text);
+    const block = g.block && g.icon && !g.own, tx = g.x + (block ? S.node + S.pad : g.p + (g.icon ? S.icon + S.pad / 2 : 0)), th = g.tl.length * S.title.lineHeight + g.dl.length * S.detail.lineHeight, ty = g.y + (block && g.tl.length + g.dl.length > 2 ? S.pad / 2 : (g.head - th) / 2);
+    if (block) { strip(g.x, g.y, S.node, S.node, c, r); glyph(g, g.x + (S.node - S.icon) / 2, g.y + (S.node - S.icon) / 2, S.icon, T.onBlock); }
+    else if (g.own) logo(g.own, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon);
+    else if (g.icon) glyph(g, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon, T.text, 1);
     lines(g.dl, S.detail, T.muted, tx, lines(g.tl, S.title, T.text, tx, ty));
   };
   const svg = (W, H, label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}"><rect width="${W}" height="${H}" fill="${hex(T.canvas)}"/>${out.join("")}</svg>`;
@@ -575,15 +717,58 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
 export function planArchitecture(pen, data) {
   const { S } = pen, ids = new Set(), collect = (list) => list.forEach((e) => { if (e.id) ids.add(e.id); if (isGroup(e)) collect(e.children); }), routing = data.routing ?? "rounded", ends = { one: ["none", "arrow"], both: ["arrow", "arrow"], none: ["none", "none"] };
   collect(data.children);
-  const links = (data.connectors ?? []).map((c) => { const [start, end] = ends[c.direction ?? "one"]; const [from, fromPoint] = endOf(c.from, ids), [to, toPoint] = endOf(c.to, ids); return { type: "data", start, end, ...c, from, to, ...(fromPoint && { fromPoint, fromSide: "top" }), ...(toPoint && { toPoint, toSide: "top" }), routing, lines: c.label ? wrap(c.label, S.label, S.labelWidth) : [] }; });
+  const patterned = (type) => !!(pen.spec.connectors[type]?.dash || pen.spec.connectors[type]?.style);
+  const links = (data.connectors ?? []).map((c) => { const [start, end] = ends[c.direction ?? "one"]; const [from, fromPoint] = endOf(c.from, ids), [to, toPoint] = endOf(c.to, ids); return { type: "data", start, end, ...c, from, to, ...(fromPoint && { fromPoint, fromSide: "top" }), ...(toPoint && { toPoint, toSide: "top" }), routing, patterned: patterned(c.type ?? "data"), lines: c.label ? wrap(c.label, S.label, S.labelWidth) : [] }; });
+  if (data.type === "sequence") return planSequence(pen, data, links);
   const root = measure({ root: true, id: "", title: "", layout: data.layout ?? "row", children: structuredClone(data.children) }, { ...S, gapLinked: S.gapLinked * (routing === "bezier" ? 2 : 1) }, links);
   const flat = [];
   (function walk(e) { for (const c of e.children) { flat.push(c); if (isGroup(c)) walk(c); } })(root);
   return { root, links, flat, routing, tint: data.nodeFill === "subtle", groups: flat.filter((e) => isGroup(e) && e.kind !== "none"), leaves: flat.filter((e) => !isGroup(e)) };
 }
 
+/** A sequence: participants in a row, their lifelines, and one message per row in the order given. */
+function planSequence(pen, data, links) {
+  const { S } = pen, kids = structuredClone(data.children).map((e) => measure(e, S, [])), at = (id) => kids.findIndex((k) => k.id === id);
+  const label = (l) => (l.lines.length ? Math.max(...l.lines.map((t) => width(t, S.label))) : 0);
+  // Labels sit above their line, on one line where they fit, so the distance between lifelines follows the longest one.
+  const mid = [0];
+  for (let i = 1; i < kids.length; i++) {
+    let d = kids[i - 1].w / 2 + kids[i].w / 2 + S.gap;
+    for (const l of links) {
+      const a = Math.min(at(l.from), at(l.to)), b = Math.max(at(l.from), at(l.to));
+      if (b === i && a < b) d = Math.max(d, label(l) + S.gapLinked - (mid[i - 1] - mid[a]));
+      if (a === b && a === i - 1) d = Math.max(d, label(l) + S.gapLinked * 2);
+    }
+    mid.push(up(mid[i - 1] + d));
+  }
+  const left = kids[0].w / 2, last = kids.length - 1, own = links.filter((l) => at(l.from) === last && at(l.to) === last).map((l) => label(l) + S.gapLinked * 1.5);
+  const head = Math.max(...kids.map((k) => k.h));
+  let y = head + S.gap;
+  for (const l of links) { const self = l.from === l.to; y += l.lines.length * S.label.lineHeight + S.smallGap * 2; l.y = up(y); y = l.y + (self ? S.gap : 0) + S.smallGap; }
+  const root = { root: true, id: "", dir: "sequence", children: kids, gaps: [], w: up(left + mid[last] + Math.max(kids[last].w / 2, ...own), 16), h: up(y + S.gap, 16) };
+  return { root, links, flat: kids, routing: "square", tint: data.nodeFill === "subtle", groups: [], leaves: kids, sequence: { mid: mid.map((m) => m + left), head, w: root.w, bottom: root.h } };
+}
+function drawSequence(pen, { root, links, leaves, sequence, tint }, x, y) {
+  const { S, T, st } = pen, ox = x + Math.max(0, Math.floor((root.w - sequence.w) / 2 / G) * G), at = (id) => ox + sequence.mid[leaves.findIndex((k) => k.id === id)];
+  if (S.align !== "top") y += Math.max(0, Math.floor((root.h - sequence.bottom) / 2 / G) * G);
+  leaves.forEach((e, i) => { e.x = ox + sequence.mid[i] - e.w / 2; e.y = y + sequence.head - e.h; });
+  for (const e of leaves) pen.out.push(`<line x1="${at(e.id)}" y1="${e.y + e.h}" x2="${at(e.id)}" y2="${y + sequence.bottom}" stroke="${pen.hex(T.lifeline)}" stroke-width="${st.outline}" stroke-dasharray="4 4"/>`);
+  for (const l of links) {
+    const a = at(l.from), b = at(l.to), ly = y + l.y, self = l.from === l.to, w = l.lines.length ? up(Math.max(...l.lines.map((t) => width(t, S.label)))) : 0, th = l.lines.length * S.label.lineHeight;
+    pen.connector(self ? [[a, ly], [a + S.gapLinked, ly], [a + S.gapLinked, ly + S.gap], [a, ly + S.gap]] : [[a, ly], [b, ly]], l.type, { ...l, routing: "square" });
+    if (!w) continue;
+    const cx = self ? a + S.smallGap + w / 2 : (a + b) / 2, ty = ly - th - S.smallGap / 2;
+    pen.rect(cx - w / 2 - 2, ty, w + 4, th, T.canvas, null, null, 0);
+    pen.lines(l.lines, S.label, T.text, cx, ty, ' text-anchor="middle"');
+  }
+  for (const e of leaves) pen.node(Object.assign(e, { bg: T.canvas, tint }));
+  return Object.fromEntries(leaves.map((e) => [e.id, e]));
+}
+
 /** Place a planned body at x, y, route its connectors inside W × H and draw it. Returns the elements by id. */
-export function drawArchitecture(pen, { root, links, flat, groups, leaves, routing, tint }, x, y, W, H) {
+export function drawArchitecture(pen, body, x, y, W, H) {
+  if (body.sequence) return drawSequence(pen, body, x, y);
+  const { root, links, flat, groups, leaves, routing, tint } = body;
   const { S, T } = pen, G2 = G * 2;
   place(root, x, y, root.w, root.h, -1, S);
   const all = Object.fromEntries(flat.map((e) => [e.id, e]));
@@ -602,7 +787,7 @@ export function drawArchitecture(pen, { root, links, flat, groups, leaves, routi
   const boxOf = (e, p) => { if (!p) return anchor(e, S); const [px] = pointAt(e, p); return { x: px - G, y: e.y + e.top, w: G2, h: e.artH }; };
   for (const l of links) { l.A = boxOf(all[l.from], l.fromPoint); l.B = boxOf(all[l.to], l.toPoint); }
   const within = (g, id) => g.id === id || g.children.some((c) => c.id === id || (isGroup(c) && within(c, id)));
-  const shared = (g, l) => { const c = g.children.find((k) => isGroup(k) && within(k, l.from) && within(k, l.to)); return c ? shared(c, l) : g.dir; };
+  const shared = (g, l) => { const c = g.children.find((k) => isGroup(k) && within(k, l.from) && within(k, l.to)); return c ? shared(c, l) : g.dir === "grid" ? undefined : g.dir; };
   for (const l of links) l.dir = shared(root, l);
   for (const l of links) l.avoid = groups.filter((g) => !within(g, l.from) && !within(g, l.to));
   if (routing === "straight" || routing === "bezier") for (const l of links) direct(l);
@@ -664,7 +849,7 @@ function legendOf(pen, data, { leaves, groups, links }) {
   for (const k of used(spec.nodeLines, boxes, (e) => e.line)) if (spec.nodeLines[k].label) add(sw, name(k, spec.nodeLines[k].label), (x, y) => { pen.rect(x, y, sw, sh, T.node, T.colors.faclon, spec.nodeLines[k].dash, L.legendRadius); if (k === "double") pen.rect(x + 3, y + 3, sw - 6, sh - 6, null, T.colors.faclon, null, 2); });
   if (boxes.some((e) => e.component)) add(sh, name("component", spec.component.label), (x, y) => pen.icon(spec.component.icon, x, y, sh, T.text));
   for (const k of used(spec.groups, groups, (g) => g.kind ?? "location")) add(sw, name(k, spec.groups[k].label), (x, y) => { const g = spec.groups[k], c = T.colors[g.color]; if (g.tab) pen.rect(x, y, 12, 4, pen.groupFill({ kind: k, depth: 0 }), c, null, 0); pen.rect(x, y + (g.tab ? 4 : 0), sw, sh - (g.tab ? 4 : 0), pen.groupFill({ kind: k, depth: 0 }), c, g.dash, g.tab ? 0 : L.legendRadius); });
-  for (const k of used(spec.connectors, links, (l) => l.type)) { const plain = links.filter((l) => l.type === k).every((l) => l.end === "none"); add(sw, name(k, spec.connectors[k].label), (x, y) => pen.connector([[x, y + sh / 2], [x + sw, y + sh / 2]], k, { end: plain ? "none" : "arrow" })); }
+  for (const k of used(spec.connectors, links, (l) => l.type)) { const plain = links.filter((l) => l.type === k).every((l) => l.end !== "arrow" && l.start !== "arrow"); add(sw, name(k, spec.connectors[k].label), (x, y) => pen.connector([[x, y + sh / 2], [x + sw, y + sh / 2]], k, { end: plain ? "none" : "arrow" })); }
   for (const k of Object.keys(spec.endings)) if (spec.endings[k].label && links.some((l) => l.start === k || l.end === k)) add(sw, name(k, spec.endings[k].label), (x, y) => pen.connector([[x, y + sh / 2], [x + sw, y + sh / 2]], "data", { end: k }));
   for (const k of used(spec.badges, boxes, (e) => e.status)) add(L.badge, name(k, spec.badges[k].label), (x, y) => pen.badge(k, x + L.badge / 2, y + sh / 2));
   for (const [k, label] of Object.entries(data.badgeLegend ?? {})) {
@@ -696,55 +881,50 @@ function drawLegend(pen, legend, spots, y, x1, x2) {
   });
 }
 
-/** The same diagram turned from top-to-bottom to left-to-right, or back. Groups with a border keep their own layout. */
-function turned(data) {
-  const other = { row: "column", column: "row" }, side = { left: "top", top: "left", right: "bottom", bottom: "right" };
-  const visit = (e) => (isGroup(e) ? { ...e, ...(e.kind === "none" && { layout: other[e.layout ?? "column"] }), children: e.children.map(visit) } : e);
-  return { ...data, layout: other[data.layout ?? "row"], children: data.children.map(visit), connectors: (data.connectors ?? []).map((c) => ({ ...c, ...(c.fromSide && { fromSide: side[c.fromSide] }), ...(c.toSide && { toSide: side[c.toSide] }) })) };
-}
-
 /** Give a measured diagram the full w × h of a slide: only the gaps between the top-level parts open, up to maxGap. Elements keep their size. */
 function fill(root, w, h, maxGap) {
   const row = root.dir === "row", n = root.gaps.length;
   let extra = row ? w - root.w : h - root.h;
   for (let more = n > 0; more && extra >= G * n; ) { more = false; for (let i = 0; i < n; i++) if (root.gaps[i] < maxGap && extra >= G) { root.gaps[i] += G; root.main += G; extra -= G; more = true; } }
-  root.w = w; root.h = h;
+  root.w = Math.max(w, root.w); root.h = Math.max(h, root.h);
 }
 
 /**
- * Draw a planned diagram as large as the area allows: scaled as a whole until it meets the full width or the full height,
+ * Draw a planned diagram as large as the area allows: scaled as a whole, up or down, until it meets the full width or the full height,
  * then centred. Boxes keep hugging their content; only the gaps between the main parts open up in the direction that has room left.
  */
 function drawToFit(pen, data, body, { spec, ctx, icons, step }, x, y, w, h) {
-  const { root } = body, zoom = Math.max(1, Math.min(spec.slide.maxScale, w / root.w, h / root.h)), snap = (v) => Math.floor(v / zoom / G + 1e-6) * G, W = snap(w), H = snap(h);
+  const { root } = body, zoom = Math.min(spec.slide.maxScale, w / root.w, h / root.h), snap = (v) => Math.floor(v / zoom / G + 1e-6) * G, W = snap(w), H = snap(h);
   // Outlines and connectors keep their width at every scale.
   const big = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size, step, align: data.align, zoom });
   fill(root, W, H, spec.slide.maxGap);
   drawArchitecture(big, body, 0, 0, W, H);
   const n = (v) => Math.round(v * 1e4) / 1e4;
-  pen.out.push(`<g transform="translate(${n(x + (w - W * zoom) / 2)},${n(y + (data.align === "top" ? 0 : (h - H * zoom) / 2))})${zoom > 1 ? ` scale(${n(zoom)})` : ""}">${big.out.join("")}</g>`);
+  pen.out.push(`<g transform="translate(${n(x + (w - W * zoom) / 2)},${n(y + (data.align === "top" ? 0 : (h - H * zoom) / 2))})${zoom === 1 ? "" : ` scale(${n(zoom)})`}" data-smallest-text="${n(Math.min(...Object.entries(big.S).filter(([k]) => ["title", "detail", "label"].includes(k)).map(([, f]) => f.size)) * zoom)}">${big.out.join("")}</g>`);
 }
 
 /**
  * The diagram and its legend for one deck slide, exactly w × h, without title: { svg (inner markup) }.
- * Tries the steps in spec.slide from roomy to compact, then the same turned sideways. Text never goes below the deck minimum.
+ * Uses the first step in spec.slide, from roomy to compact, that fits at full size. A diagram too large for all of them is
+ * scaled down as a whole, from the step that keeps the text largest. The arrangement given in the data never changes.
  */
 export function fitArchitecture(spec, data, ctx, w, h, { icons } = {}) {
   data = { ...data, size: "slide" };
   checked(spec, data, icons);
   spec = withIllustrations(spec, data);
-  let need;
-  for (const d of [data, turned(data)]) for (const step of spec.slide.steps) {
-    const pen = architecturePen(spec, ctx, { icons, theme: d.theme, step, align: d.align }), { S, L } = pen, edge = pen.st.outline / 2;
-    const body = planArchitecture(pen, d), legend = legendOf(pen, d, body), spots = legendSpots(legend, pen, w, 0);
+  let best;
+  for (const step of spec.slide.steps) {
+    const pen = architecturePen(spec, ctx, { icons, theme: data.theme, step, align: data.align }), { S, L } = pen, edge = pen.st.outline / 2;
+    const body = planArchitecture(pen, data), legend = legendOf(pen, data, body), spots = legendSpots(legend, pen, w, 0);
     const ly = h - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * (Math.max(S.legend.lineHeight, 16) + L.legendRowGap);
-    const W = Math.floor((w - edge * 2) / G) * G, H = Math.floor((ly - L.legendTop - L.headerGap - edge) / G) * G;
-    if (body.root.w > W || body.root.h > H) { need ??= [body.root.w, body.root.h, W, H]; continue; }
-    drawToFit(pen, d, body, { spec, ctx, icons, step }, edge, edge, w - edge * 2, H);
-    drawLegend(pen, legend, spots, ly, 0, w);
-    return { svg: pen.out.join(""), step: step.id };
+    const H = Math.floor((ly - L.legendTop - L.headerGap - edge) / G) * G, scale = Math.min(1, (w - edge * 2) / body.root.w, H / body.root.h), text = scale * S.title.size;
+    if (!best || text > best.text) best = { pen, body, legend, spots, ly, H, edge, step, text };
+    if (scale === 1) { best = { pen, body, legend, spots, ly, H, edge, step, text }; break; }
   }
-  throw new Error(`This diagram is too large for one slide at the deck's minimum text size (it needs about ${need[0]} × ${need[1]} px; the slide has ${need[2]} × ${need[3]} px). Split it into an overview slide and detail slides, or use fewer nodes.`);
+  const { pen, body, legend, spots, ly, H, edge, step } = best;
+  drawToFit(pen, data, body, { spec, ctx, icons, step }, edge, edge, w - edge * 2, H);
+  drawLegend(pen, legend, spots, ly, 0, w);
+  return { svg: pen.out.join(""), step: step.id };
 }
 
 /**
@@ -768,7 +948,7 @@ export function renderArchitecture(spec, data, ctx, { icons } = {}) {
   let fit = layoutAt(up(Math.max(root.w + M * 2, L.minWidth)));
   if (data.artboard) {
     const ratio = data.ratio ? spec.artboards.ratios[data.ratio] : 0, widths = data.artboard === "auto" ? spec.artboards.widths : [Number(data.artboard)];
-    const ok = widths.filter((w) => w >= root.w + M * 2).sort((a, b) => a - b).map(layoutAt).find((f) => !ratio || f.H <= f.W / ratio);
+    const ok = widths.filter((w) => w >= root.w + M * 2).sort((a, b) => a - b).map(layoutAt).find((f) => !ratio || f.H <= f.W / ratio) ?? (ratio ? layoutAt(Math.max(...widths)) : undefined);
     if (!ok) throw new Error(`Diagram does not fit: it needs ${fit.W} × ${fit.H} px, more than artboard ${data.artboard}${data.ratio ? ` at ${data.ratio}` : ""}. Use a larger artboard, another ratio, or split the diagram.`);
     fit = ok;
     if (ratio) fit.H = Math.round(fit.W / ratio);
@@ -800,6 +980,6 @@ export function renderArchitectureIllustration(spec, drawing, ctx, { theme = "li
 }
 
 /** Architecture section without the raw icon and illustration geometry (what the MCP returns). */
-export function architectureGuidelines({ icons, illustrations = [], products = [], ...spec }) {
-  return { ...spec, products: products.map(({ id, name }) => ({ id, name })), illustrations: illustrations.map(({ shapes, points, ...i }) => ({ ...i, points: points.map((p) => p.id), parts: partsOf({ shapes }) })) };
+export function architectureGuidelines({ icons, illustrations = [], products = [], technologies = [], ...spec }) {
+  return { ...spec, products: products.map(({ id, name }) => ({ id, name })), technologies: technologies.map(({ id, name }) => ({ id, name })), illustrations: illustrations.map(({ shapes, points, ...i }) => ({ ...i, points: points.map((p) => p.id), parts: partsOf({ shapes }) })) };
 }

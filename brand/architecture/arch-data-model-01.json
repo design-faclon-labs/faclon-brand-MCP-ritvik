@@ -1,0 +1,173 @@
+{
+  "id": "arch-data-model-01",
+  "title": "Data model: tables and relations",
+  "whenToUse": "Show the main records, their fields and how they relate: data design, integration mapping and handover to IT.",
+  "notFor": "Data moving between systems (use the platform or sequence reference).",
+  "keywords": [
+    "data model",
+    "entity",
+    "table",
+    "ERD",
+    "schema",
+    "fields",
+    "relation",
+    "primary key"
+  ],
+  "sample": {
+    "title": "Data model: plant, assets and readings",
+    "description": "Illustrative example. Replace the tables and fields with the agreed model.",
+    "layout": "grid",
+    "legend": {
+      "data": "Relation"
+    },
+    "children": [
+      {
+        "id": "plant",
+        "title": "Plant",
+        "icon": "plant",
+        "fields": [
+          {
+            "name": "plant_id",
+            "type": "uuid",
+            "key": "PK"
+          },
+          {
+            "name": "name",
+            "type": "text"
+          },
+          {
+            "name": "time_zone",
+            "type": "text"
+          }
+        ],
+        "col": 1,
+        "row": 1
+      },
+      {
+        "id": "asset",
+        "title": "Asset",
+        "icon": "machine",
+        "fields": [
+          {
+            "name": "asset_id",
+            "type": "uuid",
+            "key": "PK"
+          },
+          {
+            "name": "plant_id",
+            "type": "uuid",
+            "key": "FK"
+          },
+          {
+            "name": "name",
+            "type": "text"
+          },
+          {
+            "name": "type",
+            "type": "text"
+          }
+        ],
+        "col": 2,
+        "row": 1
+      },
+      {
+        "id": "sensor",
+        "title": "Sensor",
+        "icon": "sensor",
+        "fields": [
+          {
+            "name": "sensor_id",
+            "type": "uuid",
+            "key": "PK"
+          },
+          {
+            "name": "asset_id",
+            "type": "uuid",
+            "key": "FK"
+          },
+          {
+            "name": "unit",
+            "type": "text"
+          }
+        ],
+        "col": 3,
+        "row": 1
+      },
+      {
+        "id": "order",
+        "title": "Work order",
+        "icon": "work-order",
+        "fields": [
+          {
+            "name": "order_id",
+            "type": "uuid",
+            "key": "PK"
+          },
+          {
+            "name": "asset_id",
+            "type": "uuid",
+            "key": "FK"
+          },
+          {
+            "name": "status",
+            "type": "text"
+          },
+          {
+            "name": "due",
+            "type": "date"
+          }
+        ],
+        "col": 2,
+        "row": 2
+      },
+      {
+        "id": "read",
+        "title": "Reading",
+        "icon": "analytics",
+        "fields": [
+          {
+            "name": "sensor_id",
+            "type": "uuid",
+            "key": "FK"
+          },
+          {
+            "name": "time",
+            "type": "timestamp"
+          },
+          {
+            "name": "value",
+            "type": "number"
+          }
+        ],
+        "col": 3,
+        "row": 2
+      }
+    ],
+    "connectors": [
+      {
+        "from": "plant",
+        "to": "asset",
+        "start": "one",
+        "end": "many"
+      },
+      {
+        "from": "asset",
+        "to": "sensor",
+        "start": "one",
+        "end": "many"
+      },
+      {
+        "from": "asset",
+        "to": "order",
+        "start": "one",
+        "end": "many"
+      },
+      {
+        "from": "sensor",
+        "to": "read",
+        "start": "one",
+        "end": "many"
+      }
+    ]
+  }
+}

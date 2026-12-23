@@ -1,0 +1,209 @@
+{
+  "id": "arch-rollout-01",
+  "title": "Rollout: several sites on one platform",
+  "whenToUse": "Show how plants join one platform over time: what is live today and what is planned, site by site.",
+  "notFor": "A dated plan (use a roadmap infographic).",
+  "keywords": [
+    "rollout",
+    "multi-site",
+    "sites",
+    "plants",
+    "phases",
+    "scale",
+    "planned"
+  ],
+  "sample": {
+    "title": "Rollout: four plants on one platform",
+    "description": "Illustrative example. Replace the sites and phases with the agreed plan.",
+    "children": [
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "s1",
+            "title": "Plant A",
+            "kind": "location",
+            "icon": "plant",
+            "detail": "Phase 1",
+            "layout": "row",
+            "children": [
+              {
+                "id": "m1",
+                "title": "Machines and PLCs",
+                "icon": "plc"
+              },
+              {
+                "id": "g1",
+                "title": "Edge gateway",
+                "kind": "faclon",
+                "icon": "gateway"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "Plant B",
+            "kind": "location",
+            "icon": "plant",
+            "detail": "Phase 1",
+            "layout": "row",
+            "children": [
+              {
+                "id": "m2",
+                "title": "Machines and PLCs",
+                "icon": "plc"
+              },
+              {
+                "id": "g2",
+                "title": "Edge gateway",
+                "kind": "faclon",
+                "icon": "gateway"
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "Plant C",
+            "kind": "location",
+            "icon": "plant",
+            "detail": "Phase 2",
+            "layout": "row",
+            "children": [
+              {
+                "id": "m3",
+                "title": "Machines and PLCs",
+                "icon": "plc"
+              },
+              {
+                "id": "g3",
+                "title": "Edge gateway",
+                "kind": "faclon",
+                "icon": "gateway",
+                "line": "dashed"
+              }
+            ]
+          },
+          {
+            "id": "s4",
+            "title": "Plant D",
+            "kind": "location",
+            "icon": "plant",
+            "detail": "Phase 3",
+            "layout": "row",
+            "children": [
+              {
+                "id": "m4",
+                "title": "Machines and PLCs",
+                "icon": "plc"
+              },
+              {
+                "id": "g4",
+                "title": "Edge gateway",
+                "kind": "faclon",
+                "icon": "gateway",
+                "line": "dashed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "platform",
+        "title": "Faclon platform",
+        "kind": "system",
+        "icon": "platform",
+        "children": [
+          {
+            "id": "uns",
+            "title": "UNS",
+            "kind": "faclon",
+            "detail": "One data model for all plants"
+          },
+          {
+            "id": "io",
+            "title": "I/O Sense",
+            "kind": "faclon",
+            "detail": "Dashboards and reports"
+          },
+          {
+            "id": "ai",
+            "title": "Bruce AI",
+            "kind": "faclon",
+            "detail": "AI agents"
+          }
+        ]
+      },
+      {
+        "id": "people",
+        "title": "Teams",
+        "kind": "location",
+        "icon": "team",
+        "children": [
+          {
+            "id": "site",
+            "title": "Plant teams",
+            "kind": "actor",
+            "icon": "team"
+          },
+          {
+            "id": "hq",
+            "title": "Head office",
+            "kind": "actor",
+            "icon": "user"
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "m1",
+        "to": "g1"
+      },
+      {
+        "from": "m2",
+        "to": "g2"
+      },
+      {
+        "from": "m3",
+        "to": "g3"
+      },
+      {
+        "from": "m4",
+        "to": "g4"
+      },
+      {
+        "from": "g1",
+        "to": "uns"
+      },
+      {
+        "from": "g2",
+        "to": "uns"
+      },
+      {
+        "from": "g3",
+        "to": "uns"
+      },
+      {
+        "from": "g4",
+        "to": "uns"
+      },
+      {
+        "from": "uns",
+        "to": "io"
+      },
+      {
+        "from": "io",
+        "to": "ai",
+        "direction": "both"
+      },
+      {
+        "from": "io",
+        "to": "site"
+      },
+      {
+        "from": "ai",
+        "to": "hq"
+      }
+    ]
+  }
+}

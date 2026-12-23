@@ -106,6 +106,7 @@ export const architectureFigures = {
   "icons-products": { draw: (b) => b.grid(4, b.pen.S.products.slice(0, 7).map((p) => node(p.name, { kind: "faclon", format: "small", width: 112 }))) },
   "products-large": { draw: (b) => b.grid(2, ["I/O Sense", "I/O Connect", "Bruce AI", "DeepSense"].map((t) => node(t, { kind: "faclon", width: 208 }))) },
   "products-icon": { draw: (b) => b.grid(2, [["I/O Sense", "dashboard"], ["I/O Connect", "integration"], ["Bruce AI", "agent"], ["DeepSense", "ml"]].map(([t, icon]) => node(t, { icon, kind: "faclon", width: 208, over: { noLogo: true } }))) },
+  "tech-logos": { w: WIDE, h: 200, draw: (b) => b.grid(4, ["SAP", "AWS", "Siemens", "PostgreSQL", "Azure", "Power BI", "Apache Kafka", "Rockwell"].map((t) => node(t, { width: 240, kind: ["AWS", "Azure", "Power BI"].includes(t) ? "external" : undefined }))) },
   "logo-square": { draw: (b, { logo }) => {
     const [e] = b.put(label({ icon: "logo" }), W / 2, H / 2 + 16), x = e.x + 16, y = e.y + (e.h - 24) / 2, [, , vw, vh] = logo.mark.viewBox.split(/\s+/).map(Number), k = 24 / Math.max(vw, vh);
     b.pen.out.push(`<g transform="translate(${x + (24 - vw * k) / 2},${y + (24 - vh * k) / 2}) scale(${k})" fill="${b.pen.hex("brand")}">${logo.mark.paths.map((d) => `<path d="${d}"/>`).join("")}</g>`);
@@ -203,6 +204,21 @@ export const architectureFigures = {
   "size-full": { draw: (b) => flowFigure(b, { full: true }) },
   "fit-full": { draw: (b) => fitFigure(b) },
   "fit-small": { draw: (b) => fitFigure(b, 0.5) },
+  "ref-same": { draw: (b) => referenceFigure(b, "column") },
+  "ref-turned": { draw: (b) => referenceFigure(b, "row") },
+  "ref-grid": { w: WIDE, h: 320, draw: (b) => {
+    const at = (title, col, row, o) => node(title, { id: title, col, row, ...o });
+    const [, , , , last] = b.put([at("Col 1, row 1", 1, 1), at("Col 2, row 1", 2, 1), at("Col 1, row 2", 1, 2), at("Col 3, row 2", 3, 2, { kind: "faclon" }), at("Col 1 to 3, row 3", 1, 3, { colSpan: 3 })], WIDE / 2, 160, { layout: "grid" });
+    const [first] = [last], cw = (last.w - 0) / 3, y = 160 - 24;
+    b.frame(first.x + cw + 16, y, cw - 32, 48); b.note("Empty place", first.x + first.w / 2, y + 24, "middle", b.pen.T.colors.faclon);
+  } },
+  "lane-steps": { w: WIDE, h: 360, draw: (b) => {
+    const s = (title, step, o) => node(title, { id: title, step, width: 176, ...o }), lane = (title, kind, children) => ({ id: title, title, kind, layout: "row", children });
+    b.put([lane("Operations", "lane", [s("Step 2", 2), s("Step 4", 4)]), lane("Faclon platform", "system", [s("Step 1", 1, { kind: "faclon" }), s("Step 3", 3, { kind: "faclon" })])], WIDE / 2, 180, { layout: "column", connectors: [{ from: "Step 1", to: "Step 2" }, { from: "Step 2", to: "Step 3" }, { from: "Step 3", to: "Step 4" }] });
+  } },
+  "sequence": { w: WIDE, h: 360, draw: (b) => b.put([node("Gateway", { id: "g", kind: "faclon" }), node("I/O Sense", { id: "s", kind: "faclon" }), node("ERP", { id: "e" })], WIDE / 2, 180, { type: "sequence", connectors: [{ from: "g", to: "s", label: "Reading" }, { from: "s", to: "s", label: "Check limits" }, { from: "s", to: "e", label: "Create order" }, { from: "e", to: "s", label: "Order number", type: "reply" }] }) },
+  "data-table": { draw: (b) => b.put(node("Asset", { icon: "machine", fields: [{ name: "asset_id", type: "uuid", key: "PK" }, { name: "plant_id", type: "uuid", key: "FK" }, { name: "name", type: "text" }] }), W / 2, H / 2) },
+  "data-endings": { draw: (b) => { const { pen } = b, { S, T } = pen; [["one", "Exactly one"], ["many", "One or more"]].forEach(([end, t], i) => { const y = H / 2 - 32 + i * 64; pen.connector([[W / 2 - 160, y], [W / 2 - 24, y]], "data", { end }); pen.rect(W / 2 - 24, y - 16, 8, 32, T.node, T.colors.neutral, null, 0); pen.lines([t], S.detail, T.text, W / 2 + 8, y - S.detail.lineHeight / 2); }); } },
   "ill-iso-steps": { w: WIDE, h: 344, draw: stepsFigure("storage-tank", [{ box: [0, 0, 0], size: [180, 160, 14] }, { box: [30, 20, 14], size: [120, 120, 170] }, { box: [150, 70, 74], size: [68, 20, 20] }], [3, 10, 11], ["Block out the parts", "Give them their real shape", "Add supports and movement", "Add what Faclon installs"]) },
   "ill-2d-steps": { w: WIDE, h: 320, draw: stepsFigure("pressure-vessel", [{ rect: [60, 240, 320, 10] }, { rect: [55, 100, 330, 100] }, { rect: [120, 200, 36, 40] }, { rect: [284, 200, 36, 40] }], [2, 9, 11], ["Block out the parts", "Round the body", "Add supports and a cutaway", "Add what Faclon installs"]) },
   "ill-iso-grid": { draw: (b) => {
@@ -267,6 +283,12 @@ export const architectureFigures = {
   "vocab-zone": { h: 192, draw: (b) => b.put(node("OT network", { kind: "zone", icon: "security", children: [child("Element")] }), W / 2, 96) },
   "vocab-subsystem": { h: 192, draw: (b) => b.put(node("Subsystem", { kind: "subsystem", icon: "orchestration", children: [child("Element")] }), W / 2, 104) },
 };
+
+/** Three levels as the user drew them, or turned. */
+function referenceFigure(b, layout) {
+  const l = (id, title, o) => node(title, { id, width: layout === "row" ? 144 : 240, ...o });
+  b.put([l("a", "Enterprise"), l("b", "Supervision", { kind: "faclon" }), l("c", "Control")], W / 2, H / 2, { layout, connectors: [{ from: "c", to: "b" }, { from: "b", to: "a" }] });
+}
 
 /** The same flow in a 16:9 slide, at the given size or fitted to the space. */
 function fitFigure(b, scale) {

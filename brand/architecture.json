@@ -8,14 +8,21 @@
     "arch-context-01",
     "arch-workflow-01",
     "arch-operational-01",
-    "arch-hierarchy-01"
+    "arch-hierarchy-01",
+    "arch-swimlane-01",
+    "arch-sequence-01",
+    "arch-network-02",
+    "arch-data-model-01",
+    "arch-rollout-01",
+    "arch-before-after-01"
   ],
   "dataShape": {
     "title": "required: diagram type and scope, e.g. 'Deployment architecture: …'",
     "description": "optional, one line",
     "theme": "light (default) | dark",
     "size": "standard (documents, web) | slide (decks: a full 16:9 slide with the deck title and logo)",
-    "layout": "row (default, left to right) | column",
+    "type": "optional: sequence, for messages between systems in time order. children are then the participants (no groups) and connectors the messages, in order; a message may go from a participant to itself",
+    "layout": "row (default, left to right) | column | grid (every child has col and row). Never changed by the tool",
     "align": "center (default) | top; where the flow sits in the height, see align",
     "routing": "rounded (default) | square | straight | bezier; one per diagram, see routing",
     "nodeFill": "white (default) | subtle",
@@ -24,11 +31,12 @@
     "legend": "optional: reword legend labels by id, e.g. { existing: 'Customer step', pill: 'Start or end' }",
     "badgeLegend": "required with badge: what each means, e.g. { circle: 'Critical asset', text: 'Number of sites' }",
     "children": "[group | node]",
-    "group": "{ id, title, kind: location (default) | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row, height?: hug (default) | full, children: [group | node] }. product?: id from products (only with kind system). kind none is an invisible group used only for layout: { kind: none, layout, children }",
-    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, product?: id from products, only with kind faclon (shows the product logo instead of an icon; automatic when the title is a product name), format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
+    "group": "{ id, title, logo?: id from technologies (a cloud account on AWS), kind: location (default) | lane | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row | grid, height?: hug (default) | full, children: [group | node] }. product?: id from products (only with kind system). kind none is an invisible group used only for layout: { kind: none, layout, children }",
+    "position": "Any child: in a grid { col, row, colSpan?, rowSpan? } (1, 2, 3 …; leave a place empty to keep a gap); in a lane { step } (1, 2, 3 …). Lanes are groups of kind lane next to each other whose children have a step: the same step lines up in every lane, and a lane may skip steps. Put two elements of one step in { kind: none, step, children }",
+    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, product?: id from products, only with kind faclon (shows the product logo instead of an icon; automatic when the title is a product name), logo?: id from technologies, for customer systems and third-party services (automatic when the title is exactly its name; false keeps the icon), fields?: [{ name, type?, key?: PK | FK }] (a table in a data model), format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
     "illustration": "{ id, title, illustration: id of a drawing in the top-level illustrations list, detail?, points?: { a: 'What point a is' }, faclon?: [parts Faclon installs, drawn in Brand] }. Used like a node. Only named points get a letter and an entry in the key; connect to one with 'id.a'",
     "illustrations": "[{ id, label, view: isometric | 2d, width?, points?: [{ id: 'a', at: [x, y, z] or [x, y] }], shapes: [...] }]. Equipment drawn for this diagram from the user's description; see illustrationDrawing",
-    "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel, start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom }]"
+    "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel | reply (sequence only), start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | one | many | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom }]"
   },
   "nodes": {
     "faclon": {
@@ -166,6 +174,11 @@
       "use": "Where things physically or virtually run: a plant, a data centre, a cloud account. Solid grey outline.",
       "color": "neutral"
     },
+    "lane": {
+      "label": "Team or role",
+      "use": "A lane in a swimlane diagram: who does the steps. Solid grey outline; a lane of Faclon steps uses the platform group instead.",
+      "color": "neutral"
+    },
     "zone": {
       "label": "Security or network zone",
       "use": "Elements sharing one network or security rule: OT network, DMZ. Dashed outline.",
@@ -219,6 +232,12 @@
       "color": "line",
       "style": "double"
     },
+    "reply": {
+      "label": "Reply",
+      "use": "The answer to an earlier message. Only in a sequence.",
+      "color": "line",
+      "dash": "6 6"
+    },
     "tunnel": {
       "label": "Encrypted tunnel",
       "use": "A VPN or other private connection over a shared network.",
@@ -246,6 +265,14 @@
       "label": "Part of",
       "use": "The element belongs to the other and cannot exist without it."
     },
+    "one": {
+      "label": "Exactly one",
+      "use": "Data models: one record on this side."
+    },
+    "many": {
+      "label": "One or more",
+      "use": "Data models: one or more records on this side."
+    },
     "diamond-open": {
       "label": "Shared by",
       "use": "The element is used by the other but exists on its own."
@@ -253,6 +280,46 @@
     "none": {
       "use": "A plain relation without direction."
     }
+  },
+  "types": {
+    "sequence": {
+      "label": "Sequence",
+      "use": "Messages between systems in time order, from top to bottom."
+    }
+  },
+  "fromReference": {
+    "summary": "How to recreate an architecture from a picture: a screenshot, an old slide, a photo of a whiteboard or a PDF page. The placement in the picture is final. Only the design changes to Faclon.",
+    "keep": [
+      "The placement of every box. Boxes stacked vertically stay stacked vertically, boxes side by side stay side by side, and left, right, above and below stay as they are.",
+      "Rows, columns, nesting, the order of items and any empty places.",
+      "Every connector: which boxes it joins, the side it leaves and enters, its direction, its line style and its label. Lines that share or cross a path in the picture are the user's decision.",
+      "Every name, protocol, port, address and number, in the user's own words."
+    ],
+    "change": [
+      "Colours, type, spacing, corner radius, outlines, icons and arrowheads become Faclon.",
+      "Product and vendor names get their logo when there is one. Never copy a logo or icon out of the picture.",
+      "The legend is added automatically.",
+      "Decoration without meaning, such as shadows, gradients and 3D effects, is left out."
+    ],
+    "steps": [
+      "Read the picture and list every group, every box with its text and every connector with its two ends, direction, style and label. Count them.",
+      "Mark the position of everything: draw an invisible grid over the picture and note the column and row of each box and group. Note which boxes span several columns or rows.",
+      "Choose the layout that gives the same picture. Use row or column when the items simply follow each other. Use layout grid with col and row for everything else, at the top level and inside groups, and leave empty places empty. Use lanes with step for a swimlane, and type sequence for a sequence diagram.",
+      "Set fromSide and toSide on every connector to the sides used in the picture.",
+      "Decide who owns each part from what the picture or the user says. Ask which parts Faclon builds or installs when it is not clear.",
+      "Ask about anything you cannot read. Never guess a name, a number or a connection.",
+      "Render, look at the result next to the picture and compare: the same number of groups, boxes and connectors, the same placement, the same ends and directions. Fix the data and render again until it matches."
+    ],
+    "ask": [
+      "Which parts does Faclon build, install or run?",
+      "Any text or line that cannot be read clearly.",
+      "Whether it is for a slide or a document, if the user did not say."
+    ],
+    "avoid": [
+      "Turning a vertical arrangement into a horizontal one, or the other way round, to fill the slide.",
+      "Merging, splitting, adding or dropping boxes.",
+      "Improving the architecture. If something looks wrong, recreate it as it is and mention it."
+    ]
   },
   "routing": {
     "rounded": {
@@ -318,6 +385,7 @@
         "actor": "grey-50"
       },
       "tunnel": "grey-300",
+      "lifeline": "grey-500",
       "text": "text-grey-normal",
       "muted": "text-grey-subtle",
       "divider": "border-light",
@@ -376,6 +444,7 @@
         "actor": "grey-1200"
       },
       "tunnel": "grey-1000",
+      "lifeline": "grey-700",
       "text": "text-on-dark-normal",
       "muted": "text-on-dark-subtle",
       "divider": "border-dark",
@@ -472,6 +541,7 @@
     "arrow": 8,
     "badge": 16,
     "productLogo": 32,
+    "gapPattern": "space-8",
     "marker": 20,
     "bullet": 8,
     "smallGap": "space-4",
@@ -936,7 +1006,7 @@
     ]
   },
   "slide": {
-    "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram is scaled as a whole until it meets the full width or the full height of the area below the title.",
+    "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram is scaled as a whole, up or down, until it meets the full width or the full height of the area below the title.",
     "maxGap": 160,
     "maxScale": 2,
     "stroke": {
@@ -993,7 +1063,10 @@
   },
   "rules": [
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
-    "Pick the diagram type from the reference diagrams: platform, deployment, vision, context, workflow, operational or hierarchy.",
+    "Pick the diagram type from the reference diagrams: platform, deployment, vision, context, workflow, operational, hierarchy, swimlane, sequence, network, data model, rollout, or before and after.",
+    "When the user shares a picture as a reference, its layout is final. Follow fromReference: keep every box where it is, never stack a horizontal arrangement vertically or the other way round, and keep every connector between the same boxes and sides.",
+    "Lines that share or cross a path are the user's decision. Do not reroute them on your own; when the user wants a line somewhere else, set fromSide and toSide.",
+    "Third-party platforms and vendors show their logo with their name, from technologies. Without a logo there, use an icon and the name.",
     "Use an illustration only for equipment the reader must picture, such as where cameras sit on a conveyor. Draw it from what the user says about their equipment and ask when a detail is missing; the example drawings show the style and are not a set to pick from. One view per diagram, isometric or 2D, in neutral greys with only the parts Faclon installs in Brand, with every marked point named in the key.",
     "A Faclon product always shows its own logo, never an icon: I/O Sense, Bruce AI, DeepSense, I/O Connect, UNS, Foundry and Forge. A Faclon box or platform group named after a product gets the logo automatically; set product when the name says something else, such as a step that Bruce AI does.",
     "Every icon has a text label. An icon never carries the meaning alone.",
@@ -1004,9 +1077,9 @@
     "Read left to right: plant, edge, platform, apps, people. Use top to bottom only when a layered view explains it better.",
     "Use groups for real boundaries (location, network zone, platform), at most three levels deep. Never group for decoration.",
     "Every element hugs its content. Never stretch a box to fill empty space, whatever the canvas or slide size. The flow is centred in the height by default; align it to the top, or make a group full height, only when asked.",
-    "Fit the diagram to the available space. On a slide or a fixed-ratio canvas such as 16:9, scale the whole diagram up until it meets the full width or the full height, whichever comes first, to at most twice its size. Outlines keep their width. Never leave a small diagram in the middle of an empty slide.",
+    "Fit the diagram to the available space. On a slide or a fixed-ratio canvas such as 16:9, scale the whole diagram up until it meets the full width or the full height, whichever comes first, to at most twice its size. Outlines keep their width. Never leave a small diagram in the middle of an empty slide. A diagram that is too large is designed by the same rules and then scaled down as a whole; its arrangement never changes and it is not split. When its smallest text ends up under 10 px, tell the user.",
     "Keep names short, in sentence case. Put long explanations outside the diagram.",
-    "Aim for 15 nodes or fewer. Split a larger system into an overview and detail diagrams.",
+    "Aim for 15 nodes or fewer. Split a larger system into an overview and detail diagrams only when the user wants that.",
     "Show repeated elements once with instances; the number is added to the name.",
     "Use status badges for one purpose at a time, and never invent a status, site count or figure.",
     "Everything sits on the 8 px grid. Do not move, restyle or redraw parts of a rendered diagram by hand.",
@@ -1019,9 +1092,96 @@
       "parts": [
         {
           "text": [
-            "Seven diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
+            "Thirteen diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
           ],
           "examples": true
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "From a reference image",
+      "parts": [
+        {
+          "text": [
+            "Most diagrams start from something that exists: a screenshot, an old slide, a photo of a whiteboard. The layout in that picture is final. Recreate it with the Faclon design and change nothing else."
+          ],
+          "figures": [
+            {
+              "id": "ref-same",
+              "caption": "Boxes stacked vertically stay stacked vertically.",
+              "kind": "do"
+            },
+            {
+              "id": "ref-turned",
+              "caption": "Don't turn the arrangement to fill the space.",
+              "kind": "dont"
+            }
+          ]
+        },
+        {
+          "title": "What stays",
+          "text": [],
+          "points": [
+            "The placement of every box. Boxes stacked vertically stay stacked vertically, boxes side by side stay side by side, and left, right, above and below stay as they are.",
+            "Rows, columns, nesting, the order of items and any empty places.",
+            "Every connector: which boxes it joins, the side it leaves and enters, its direction, its line style and its label. Lines that share or cross a path in the picture are the user's decision.",
+            "Every name, protocol, port, address and number, in the user's own words."
+          ]
+        },
+        {
+          "title": "What becomes Faclon",
+          "text": [],
+          "points": [
+            "Colours, type, spacing, corner radius, outlines, icons and arrowheads become Faclon.",
+            "Product and vendor names get their logo when there is one. Never copy a logo or icon out of the picture.",
+            "The legend is added automatically.",
+            "Decoration without meaning, such as shadows, gradients and 3D effects, is left out."
+          ]
+        },
+        {
+          "title": "How to do it",
+          "text": [],
+          "points": [
+            "Read the picture and list every group, every box with its text and every connector with its two ends, direction, style and label. Count them.",
+            "Mark the position of everything: draw an invisible grid over the picture and note the column and row of each box and group. Note which boxes span several columns or rows.",
+            "Choose the layout that gives the same picture. Use row or column when the items simply follow each other. Use layout grid with col and row for everything else, at the top level and inside groups, and leave empty places empty. Use lanes with step for a swimlane, and type sequence for a sequence diagram.",
+            "Set fromSide and toSide on every connector to the sides used in the picture.",
+            "Decide who owns each part from what the picture or the user says. Ask which parts Faclon builds or installs when it is not clear.",
+            "Ask about anything you cannot read. Never guess a name, a number or a connection.",
+            "Render, look at the result next to the picture and compare: the same number of groups, boxes and connectors, the same placement, the same ends and directions. Fix the data and render again until it matches."
+          ]
+        },
+        {
+          "title": "Place boxes on a grid",
+          "text": [
+            "When boxes do not simply follow each other in a row or a column, give each one a column and a row. A place without a box stays empty, and a box can cover several places."
+          ],
+          "figures": [
+            {
+              "id": "ref-grid",
+              "caption": "Column and row of every box, with one place left empty",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Ask the user",
+          "text": [],
+          "points": [
+            "Which parts does Faclon build, install or run?",
+            "Any text or line that cannot be read clearly.",
+            "Whether it is for a slide or a document, if the user did not say."
+          ]
+        },
+        {
+          "title": "Avoid",
+          "text": [],
+          "points": [
+            "Turning a vertical arrangement into a horizontal one, or the other way round, to fill the slide.",
+            "Merging, splitting, adding or dropping boxes.",
+            "Improving the architecture. If something looks wrong, recreate it as it is and mention it."
+          ]
         }
       ]
     },
@@ -1220,9 +1380,28 @@
           ]
         },
         {
+          "title": "Technology and vendor logos",
+          "text": [
+            "Third-party platforms, vendors and software show their own logo next to their name, such as SAP, AWS or Siemens. See Client & Partner Logos → Technology logos for the full list."
+          ],
+          "points": [
+            "The logo is added automatically when the name is exactly a name in the list. When the name says something else, such as a cloud account, choose the logo.",
+            "The logo takes the place of the icon, at 24 px. On Dark it sits on a White tile.",
+            "The logo keeps its own colours. The box stays grey, because the colour of a box says who owns it.",
+            "A logo shows that a system is used. It does not mean a partnership."
+          ],
+          "figures": [
+            {
+              "id": "tech-logos",
+              "caption": "Third-party logos in boxes",
+              "wide": true
+            }
+          ]
+        },
+        {
           "title": "Other logos",
           "text": [
-            "Use a customer or third-party logo only when the brand itself matters, and as a last resort. Third-party logos need permission and must follow the owner's guidelines. A square logo sits in a 24 × 24 px space on White. For a wide or tall logo, write the company name instead, with an icon or with none. The diagram tool does not place these logos: it writes the name."
+            "Use a customer logo, or a third-party logo that is not in the list, only when the brand itself matters, and as a last resort. Third-party logos need permission and must follow the owner's guidelines. A square logo sits in a 24 × 24 px space on White. For a wide or tall logo, write the company name instead, with an icon or with none. The diagram tool does not place these logos: it writes the name."
           ],
           "figures": [
             {
@@ -1805,8 +1984,8 @@
           "points": [
             "The slide title is the diagram title. Do not repeat it inside the diagram.",
             "The diagram is scaled as a whole until it meets the full width or the full height of the space below the title, up to twice its size. Boxes hug their content and are never stretched on their own; only the gaps between the main parts open up.",
-            "A flow that is too tall for the slide is turned to read left to right.",
-            "If a diagram still does not fit, split it into an overview slide and detail slides. Do not shrink it.",
+            "A diagram that is too large is scaled down as a whole. Its arrangement never changes, and it is not split.",
+            "A slide reads best with text of 14 px or more. When a large diagram ends up under 10 px, tell the user, who decides whether to show less.",
             "Use White or Dark slides, not Grey."
           ],
           "table": {
@@ -1841,7 +2020,7 @@
               ],
               [
                 "Text",
-                "From 16 px names and 14 px details, larger when the diagram is scaled up; never below 14 px"
+                "From 16 px names and 14 px details, scaled with the diagram"
               ]
             ]
           },
@@ -2011,6 +2190,58 @@
               "id": "add-multiple",
               "caption": "Repeated small and large nodes",
               "wide": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lanes",
+      "title": "Lanes, sequences and data models",
+      "parts": [
+        {
+          "title": "Swimlanes",
+          "text": [
+            "Each lane is a team or a system. Give every element a step: the same step lines up in all lanes, and a lane can skip steps."
+          ],
+          "points": [
+            "Put two elements that happen at the same moment in one lane into the same step.",
+            "Lanes are the one case where boxes share a length, so the steps can line up."
+          ],
+          "figures": [
+            {
+              "id": "lane-steps",
+              "caption": "Steps line up across lanes; empty steps stay empty",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Sequences",
+          "text": [
+            "Participants sit in a row, and each message is one line, from top to bottom in time order. A reply has a dashed line with an open arrowhead."
+          ],
+          "figures": [
+            {
+              "id": "sequence",
+              "caption": "A request, a check inside one system, and the reply",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Data models",
+          "text": [
+            "A table is a box with one row per field: the key on the left, the type on the right. The line endings say how many records can be on each side."
+          ],
+          "figures": [
+            {
+              "id": "data-table",
+              "caption": "A table with its fields"
+            },
+            {
+              "id": "data-endings",
+              "caption": "Exactly one, and one or more"
             }
           ]
         }
