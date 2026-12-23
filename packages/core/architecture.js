@@ -115,6 +115,7 @@ export function validateArchitecture(spec, data, icons) {
     } else {
       const kind = e.kind ?? "existing", person = spec.nodes[kind]?.shape === "circle";
       oneOf(kind, spec.nodes, `${at}: node kind`);
+      if (e.width !== undefined && !(Number.isFinite(e.width) && e.width > 0)) errs.push(`${at}: width is a number of px`);
       if (e.format) oneOf(e.format, spec.formats, `${at}: format`);
       if (person && e.format === "large") errs.push(`${at}: a person is a small or bullet node`);
       if (e.format === "small" && !e.icon && !productOf(e, spec.products) && !techOf(e, spec.technologies)) errs.push(`${at}: a small node always needs an icon`);
@@ -175,6 +176,16 @@ export function validateArchitecture(spec, data, icons) {
     oneOf(c.type ?? "data", spec.connectors, `connector ${c.from} → ${c.to}: type`);
     if (c.direction) oneOf(c.direction, { one: 1, both: 1, none: 1 }, `connector ${c.from} → ${c.to}: direction`);
     for (const side of ["fromSide", "toSide"]) if (c[side]) oneOf(c[side], { left: 1, right: 1, top: 1, bottom: 1 }, `connector ${c.from} → ${c.to}: ${side}`);
+    if (c.through !== undefined) {
+      const at = `connector ${c.from} → ${c.to}: through`, routed = !["straight", "bezier"].includes(data.routing);
+      if (!Array.isArray(c.through)) errs.push(`${at} is a list of group ids`);
+      else if (sequence || !routed) errs.push(`${at} needs routing rounded or square`);
+      else for (const id of c.through) {
+        const g = ids.get(id), holds = (e, x) => e.id === x || (isGroup(e) && e.children.some((k) => holds(k, x)));
+        if (!g || !isReal(g)) errs.push(`${at}: "${id}" is not a group with a border`);
+        else if ([c.from, c.to].some((end) => holds(g, endOf(end, ids)[0]))) errs.push(`${at}: "${id}" holds one end of the line, so it needs no through`);
+      }
+    }
     const inside = (a, b) => ids.has(a) && isGroup(ids.get(a)) && (function has(g) { return g.children.some((x) => x.id === b || (isGroup(x) && has(x))); })(ids.get(a));
     if (c.type === "reply" && !sequence) errs.push(`connector ${c.from} → ${c.to}: reply is only for a sequence; use direction: both`);
     if ((!sequence && endOf(c.from, ids)[0] === endOf(c.to, ids)[0]) || inside(c.from, c.to) || inside(c.to, c.from)) errs.push(`connector ${c.from} → ${c.to}: cannot connect an element to itself or to its own group`);
@@ -352,7 +363,7 @@ function place(e, x, y, w, h, depth, S) {
     for (const k of e.children) {
       const [cx, cw] = at(col, k.cell.col, k.cell.cs), [cy, ch] = at(rows, k.cell.row, k.cell.rs);
       // A box that spans several places in the reference covers them.
-      const kw = k.cell.cs > 1 && (isReal(k) || k.fmt === "large") ? cw : k.w, kh = k.cell.rs > 1 && (isReal(k) || k.fmt === "large") ? ch : k.h;
+      const kw = k.cell.cs > 1 && (isReal(k) || k.fmt === "large") ? cw : k.w, kh = isFull(k) || (k.cell.rs > 1 && (isReal(k) || k.fmt === "large")) ? ch : k.h;
       place(k, x0 + cx + middle(cw - kw), y0 + cy + middle(ch - kh), kw, kh, next, S);
     }
     return;
@@ -465,41 +476,51 @@ function router(W, H, boxes, borders) {
     mark(edge[0], b.x, b.y + o, b.x + b.w, b.y + o); mark(edge[0], b.x, b.y + b.h + o, b.x + b.w, b.y + b.h + o);
     mark(edge[1], b.x + o, b.y, b.x + o, b.y + b.h); mark(edge[1], b.x + b.w + o, b.y, b.x + b.w + o, b.y + b.h);
   }
-  return (l) => {
+  // A line that goes through zones is searched in stages: up to the near side of a zone, then inside it to the far side, and so on.
+  const search = (l, via) => {
+    const L4 = N * 4, K = via.length * 2, area = (x0, y0, x1, y1) => { const m = new Uint8Array(N); mark(m, x0, y0, x1, y1); return m; };
+    const inside = via.map((z) => area(z.x, z.y, z.x + z.w, z.y + z.h));
+    const reach = via.flatMap((z) => {
+      const edges = z.across ? [z.x, z.x + z.w].map((x) => area(x, z.y + G, x, z.y + z.h - G)) : [z.y, z.y + z.h].map((y) => area(z.x + G, y, z.x + z.w - G, y));
+      return z.back ? edges.reverse() : edges;
+    });
     const ds = OUT[l.sa], de = (OUT[l.sb] + 2) % 4;
     const cell = ([x, y]) => (y / G) * cols + x / G, start = cell(l.pa), goal = cell(l.pb);
     const gc = goal % cols, gr = (goal - gc) / cols;
     // Running through a group suggests a connection to it, so lines go around groups that hold neither end.
     const foreign = new Uint8Array(N);
     for (const b of l.avoid ?? []) mark(foreign, b.x, b.y, b.x + b.w, b.y + b.h);
-    const cost = new Float64Array(N * 4).fill(Infinity), prev = new Int32Array(N * 4).fill(-1), heap = [];
+    const cost = new Float64Array(L4 * (K + 1)).fill(Infinity), prev = new Int32Array(L4 * (K + 1)).fill(-1), heap = [];
     const push = (f, s) => { let i = heap.push([f, s]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
     const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let m = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c][0] < heap[m][0]) m = c; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
     cost[start * 4 + ds] = 0; push(0, start * 4 + ds);
     let end = -1;
     while (heap.length) {
-      const [, s] = pop(), d = s % 4, n = (s - d) / 4, c = n % cols, r = (n - c) / cols;
-      if (n === goal && d === de) { end = s; break; }
+      const [, s] = pop(), d = s % 4, k = Math.floor(s / L4), n = (s - k * L4 - d) / 4, c = n % cols, r = (n - c) / cols;
+      if (n === goal && d === de && k === K) { end = s; break; }
       for (let nd = 0; nd < 4; nd++) {
         if ((nd + 2) % 4 === d || (n === start && nd !== ds)) continue;
         const nc = c + DIRS[nd][0], nr = r + DIRS[nd][1];
         if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
         const m = nr * cols + nc, ax = nd % 2;
         if (blocked[m] && m !== goal) continue;
+        if (k % 2 && !inside[(k - 1) / 2][m]) continue;
         const g = cost[s] + 1 + (nd !== d ? 6 : 0) + (near[m] ? 1 : 0) + (foreign[m] ? 3 : 0) + (edge[ax][m] ? 3 : 0) + (used[ax][m] ? 30 : 0) + (used[1 - ax][m] ? 5 : 0);
-        const t = m * 4 + nd;
+        const t = (k < K && reach[k][m] ? k + 1 : k) * L4 + m * 4 + nd;
         if (g < cost[t]) { cost[t] = g; prev[t] = s; push(g + Math.abs(nc - gc) + Math.abs(nr - gr), t); }
       }
     }
     if (end < 0) return null;
     const pts = [];
     for (let s = end; s >= 0; s = prev[s]) {
-      const d = s % 4, n = (s - d) / 4;
+      const d = s % 4, n = ((s % L4) - d) / 4;
       used[d % 2][n] = 1;
       pts.unshift([(n % cols) * G, Math.floor(n / cols) * G]);
     }
     return pts.filter((p, i) => !i || i === pts.length - 1 || !((pts[i - 1][0] === p[0] && p[0] === pts[i + 1][0]) || (pts[i - 1][1] === p[1] && p[1] === pts[i + 1][1])));
   };
+  // Without room inside a zone, the line may still cross it but does not have to.
+  return (l) => (l.via?.length && search(l, l.via)) || search(l, []);
 }
 
 const hits = (a, b, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
@@ -789,7 +810,16 @@ export function drawArchitecture(pen, body, x, y, W, H) {
   const within = (g, id) => g.id === id || g.children.some((c) => c.id === id || (isGroup(c) && within(c, id)));
   const shared = (g, l) => { const c = g.children.find((k) => isGroup(k) && within(k, l.from) && within(k, l.to)); return c ? shared(c, l) : g.dir === "grid" ? undefined : g.dir; };
   for (const l of links) l.dir = shared(root, l);
-  for (const l of links) l.avoid = groups.filter((g) => !within(g, l.from) && !within(g, l.to));
+  // Zones a line may pass through, with the zones around them, are not avoided. Nodes and headings always are.
+  for (const l of links) l.avoid = groups.filter((g) => !within(g, l.from) && !within(g, l.to) && !(l.through ?? []).some((id) => within(g, id)));
+  for (const l of links) if (l.through?.length) {
+    // From the nearest zone to the farthest. A zone between the two ends in the width is crossed from side to side, otherwise from top to bottom.
+    const cx = (b) => b.x + b.w / 2, cy = (b) => b.y + b.h / 2, far = (z) => Math.abs(cx(z) - cx(l.A)) + Math.abs(cy(z) - cy(l.A));
+    l.via = l.through.map((id) => all[id]).sort((a, b) => far(a) - far(b)).map((z) => {
+      const across = (cx(z) - cx(l.A)) * (cx(z) - cx(l.B)) < 0;
+      return { x: z.x, y: z.y, w: z.w, h: z.h, across, back: across ? cx(l.A) > cx(z) : cy(l.A) > cy(z) };
+    });
+  }
   if (routing === "straight" || routing === "bezier") for (const l of links) direct(l);
   else {
     ports(links, S);
@@ -889,6 +919,22 @@ function fill(root, w, h, maxGap) {
   root.w = Math.max(w, root.w); root.h = Math.max(h, root.h);
 }
 
+/** Size of what is really drawn: boxes with their offset outlines, lines and labels. A sequence includes its lifelines. */
+function drawnSize({ flat, links, sequence }) {
+  if (sequence) return [sequence.w, sequence.bottom];
+  const xs = [], ys = [], add = (x, y) => { xs.push(x); ys.push(y); };
+  for (const e of flat) if (e.kind !== "none") { add(e.x, e.y - (e.pile ?? 0)); add(e.x + e.w + (e.pile ?? 0), e.y + e.h); }
+  for (const l of links) { l.pts.forEach(([x, y]) => add(x, y)); if (l.box) { add(l.box.x, l.box.y); add(l.box.x + l.box.w, l.box.y + l.box.h); } }
+  return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+}
+
+/** How much of the slide area a diagram of dw × dh fills, and what to change when a target in spec.slide.fill is missed. */
+function fillReport({ fill: F }, dw, dh, w, h) {
+  const part = (v) => Math.min(1, Math.round(v * 100) / 100), fw = part(dw / w), fh = part(dh / h);
+  const hint = fw >= F.width && fh >= F.height ? "" : ` data-layout-hint="${dw / dh > w / h ? F.hints.wide : F.hints.tall}"`;
+  return ` data-fill-width="${fw.toFixed(2)}" data-fill-height="${fh.toFixed(2)}"${hint}`;
+}
+
 /**
  * Draw a planned diagram as large as the area allows: scaled as a whole, up or down, until it meets the full width or the full height,
  * then centred. Boxes keep hugging their content; only the gaps between the main parts open up in the direction that has room left.
@@ -899,8 +945,9 @@ function drawToFit(pen, data, body, { spec, ctx, icons, step }, x, y, w, h) {
   const big = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size, step, align: data.align, zoom });
   fill(root, W, H, spec.slide.maxGap);
   drawArchitecture(big, body, 0, 0, W, H);
+  const report = data.size === "slide" ? fillReport(spec.slide, ...drawnSize(body).map((v) => v * zoom), w, h) : "";
   const n = (v) => Math.round(v * 1e4) / 1e4;
-  pen.out.push(`<g transform="translate(${n(x + (w - W * zoom) / 2)},${n(y + (data.align === "top" ? 0 : (h - H * zoom) / 2))})${zoom === 1 ? "" : ` scale(${n(zoom)})`}" data-smallest-text="${n(Math.min(...Object.entries(big.S).filter(([k]) => ["title", "detail", "label"].includes(k)).map(([, f]) => f.size)) * zoom)}">${big.out.join("")}</g>`);
+  pen.out.push(`<g transform="translate(${n(x + (w - W * zoom) / 2)},${n(y + (data.align === "top" ? 0 : (h - H * zoom) / 2))})${zoom === 1 ? "" : ` scale(${n(zoom)})`}" data-smallest-text="${n(Math.min(...Object.entries(big.S).filter(([k]) => ["title", "detail", "label"].includes(k)).map(([, f]) => f.size)) * zoom)}"${report}>${big.out.join("")}</g>`);
 }
 
 /**

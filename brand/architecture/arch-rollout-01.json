@@ -151,7 +151,8 @@
             "kind": "actor",
             "icon": "user"
           }
-        ]
+        ],
+        "layout": "row"
       }
     ],
     "connectors": [

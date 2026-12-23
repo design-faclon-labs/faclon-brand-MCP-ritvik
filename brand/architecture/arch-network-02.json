@@ -65,24 +65,50 @@
         ]
       },
       {
-        "id": "dmz",
-        "title": "DMZ",
-        "kind": "zone",
-        "icon": "security",
-        "detail": "VLAN 20 · 10.0.20.0/24",
+        "kind": "none",
         "children": [
           {
-            "id": "gw",
-            "title": "Edge gateway",
-            "kind": "faclon",
-            "detail": "10.0.20.10",
-            "icon": "gateway"
+            "id": "dmz",
+            "title": "DMZ",
+            "kind": "zone",
+            "icon": "security",
+            "detail": "VLAN 20 · 10.0.20.0/24",
+            "children": [
+              {
+                "id": "gw",
+                "title": "Edge gateway",
+                "kind": "faclon",
+                "detail": "10.0.20.10",
+                "icon": "gateway"
+              },
+              {
+                "id": "jump",
+                "title": "Jump server",
+                "detail": "10.0.20.20",
+                "icon": "jump-server"
+              }
+            ]
           },
           {
-            "id": "jump",
-            "title": "Jump server",
-            "detail": "10.0.20.20",
-            "icon": "jump-server"
+            "id": "it",
+            "title": "IT network",
+            "kind": "zone",
+            "icon": "server",
+            "detail": "VLAN 30 · 10.0.30.0/24",
+            "children": [
+              {
+                "id": "ad",
+                "title": "Identity provider",
+                "detail": "10.0.30.10",
+                "icon": "identity"
+              },
+              {
+                "id": "proxy",
+                "title": "Internet proxy",
+                "detail": "10.0.30.20",
+                "icon": "internet"
+              }
+            ]
           }
         ]
       },
@@ -92,27 +118,6 @@
         "detail": "10.0.30.1",
         "icon": "firewall",
         "format": "small"
-      },
-      {
-        "id": "it",
-        "title": "IT network",
-        "kind": "zone",
-        "icon": "server",
-        "detail": "VLAN 30 · 10.0.30.0/24",
-        "children": [
-          {
-            "id": "ad",
-            "title": "Identity provider",
-            "detail": "10.0.30.10",
-            "icon": "identity"
-          },
-          {
-            "id": "proxy",
-            "title": "Internet proxy",
-            "detail": "10.0.30.20",
-            "icon": "internet"
-          }
-        ]
       }
     ],
     "connectors": [

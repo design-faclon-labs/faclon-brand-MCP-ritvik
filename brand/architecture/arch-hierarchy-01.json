@@ -25,9 +25,12 @@
             "format": "bullet",
             "shape": "circle",
             "kind": "faclon",
-            "category": "Plant"
+            "category": "Plant",
+            "label": "below",
+            "width": 208
           }
-        ]
+        ],
+        "layout": "row"
       },
       {
         "kind": "none",
@@ -38,7 +41,9 @@
             "format": "bullet",
             "shape": "diamond",
             "kind": "existing",
-            "category": "Area"
+            "category": "Area",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "kiln",
@@ -46,7 +51,9 @@
             "format": "bullet",
             "shape": "diamond",
             "kind": "existing",
-            "category": "Area"
+            "category": "Area",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "mill",
@@ -54,7 +61,9 @@
             "format": "bullet",
             "shape": "diamond",
             "kind": "existing",
-            "category": "Area"
+            "category": "Area",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "pack",
@@ -62,9 +71,12 @@
             "format": "bullet",
             "shape": "diamond",
             "kind": "existing",
-            "category": "Area"
+            "category": "Area",
+            "label": "below",
+            "width": 208
           }
-        ]
+        ],
+        "layout": "row"
       },
       {
         "kind": "none",
@@ -75,7 +87,9 @@
             "format": "bullet",
             "shape": "square",
             "kind": "actor",
-            "category": "Machine"
+            "category": "Machine",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "drive",
@@ -83,7 +97,9 @@
             "format": "bullet",
             "shape": "square",
             "kind": "actor",
-            "category": "Machine"
+            "category": "Machine",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "burner",
@@ -91,7 +107,9 @@
             "format": "bullet",
             "shape": "square",
             "kind": "actor",
-            "category": "Machine"
+            "category": "Machine",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "cooler",
@@ -99,9 +117,12 @@
             "format": "bullet",
             "shape": "square",
             "kind": "actor",
-            "category": "Machine"
+            "category": "Machine",
+            "label": "below",
+            "width": 208
           }
-        ]
+        ],
+        "layout": "row"
       },
       {
         "kind": "none",
@@ -112,7 +133,9 @@
             "format": "bullet",
             "shape": "triangle",
             "kind": "existing",
-            "category": "Sensor"
+            "category": "Sensor",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "v",
@@ -120,7 +143,9 @@
             "format": "bullet",
             "shape": "triangle",
             "kind": "existing",
-            "category": "Sensor"
+            "category": "Sensor",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "c",
@@ -128,7 +153,9 @@
             "format": "bullet",
             "shape": "triangle",
             "kind": "existing",
-            "category": "Sensor"
+            "category": "Sensor",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "s",
@@ -136,7 +163,9 @@
             "format": "bullet",
             "shape": "triangle",
             "kind": "existing",
-            "category": "Sensor"
+            "category": "Sensor",
+            "label": "below",
+            "width": 208
           },
           {
             "id": "p",
@@ -144,80 +173,110 @@
             "format": "bullet",
             "shape": "triangle",
             "kind": "existing",
-            "category": "Sensor"
+            "category": "Sensor",
+            "label": "below",
+            "width": 208
           }
-        ]
+        ],
+        "layout": "row"
       }
     ],
     "connectors": [
       {
         "from": "plant",
         "to": "raw",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "plant",
         "to": "kiln",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "plant",
         "to": "mill",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "plant",
         "to": "pack",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "kiln",
         "to": "fan",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "kiln",
         "to": "drive",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "kiln",
         "to": "burner",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "kiln",
         "to": "cooler",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "drive",
         "to": "t",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "drive",
         "to": "v",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "drive",
         "to": "c",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "drive",
         "to": "s",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "drive",
         "to": "p",
-        "direction": "none"
+        "direction": "none",
+        "fromSide": "bottom",
+        "toSide": "top"
       }
     ],
     "legend": {
       "data": "Contains"
-    }
+    },
+    "layout": "column"
   }
 }

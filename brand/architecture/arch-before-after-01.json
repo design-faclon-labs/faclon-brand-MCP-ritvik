@@ -20,49 +20,44 @@
         "id": "now",
         "title": "Today",
         "kind": "location",
-        "layout": "row",
+        "layout": "grid",
         "children": [
           {
-            "kind": "none",
-            "children": [
-              {
-                "id": "p1",
-                "title": "PLCs",
-                "icon": "plc"
-              },
-              {
-                "id": "h1",
-                "title": "Historian",
-                "icon": "historian"
-              },
-              {
-                "id": "e1",
-                "title": "ERP",
-                "icon": "erp"
-              }
-            ]
+            "id": "p1",
+            "title": "PLCs",
+            "icon": "plc",
+            "col": 1,
+            "row": 1
           },
           {
-            "kind": "none",
-            "children": [
-              {
-                "id": "x1",
-                "title": "Manual reports",
-                "detail": "Collected by hand",
-                "icon": "report"
-              }
-            ]
+            "id": "h1",
+            "title": "Historian",
+            "icon": "historian",
+            "col": 2,
+            "row": 1
           },
           {
-            "kind": "none",
-            "children": [
-              {
-                "id": "u1",
-                "title": "Plant team",
-                "kind": "actor",
-                "icon": "team"
-              }
-            ]
+            "id": "e1",
+            "title": "ERP",
+            "icon": "erp",
+            "col": 3,
+            "row": 1
+          },
+          {
+            "id": "x1",
+            "title": "Manual reports",
+            "detail": "Collected by hand",
+            "icon": "report",
+            "col": 2,
+            "row": 2
+          },
+          {
+            "id": "u1",
+            "title": "Plant team",
+            "kind": "actor",
+            "icon": "team",
+            "col": 2,
+            "row": 3
           }
         ]
       },
@@ -70,78 +65,83 @@
         "id": "new",
         "title": "With Faclon",
         "kind": "location",
-        "layout": "row",
+        "layout": "grid",
         "children": [
           {
-            "kind": "none",
-            "children": [
-              {
-                "id": "p2",
-                "title": "PLCs",
-                "icon": "plc"
-              },
-              {
-                "id": "h2",
-                "title": "Historian",
-                "icon": "historian"
-              },
-              {
-                "id": "e2",
-                "title": "ERP",
-                "icon": "erp"
-              }
-            ]
+            "id": "p2",
+            "title": "PLCs",
+            "icon": "plc",
+            "col": 1,
+            "row": 1
           },
           {
-            "kind": "none",
-            "children": [
-              {
-                "id": "c2",
-                "title": "I/O Connect",
-                "kind": "faclon"
-              },
-              {
-                "id": "s2",
-                "title": "I/O Sense",
-                "kind": "faclon"
-              },
-              {
-                "id": "b2",
-                "title": "Bruce AI",
-                "kind": "faclon"
-              }
-            ]
+            "id": "h2",
+            "title": "Historian",
+            "icon": "historian",
+            "col": 2,
+            "row": 1
           },
           {
-            "kind": "none",
-            "children": [
-              {
-                "id": "u2",
-                "title": "Plant team",
-                "kind": "actor",
-                "icon": "team"
-              }
-            ]
+            "id": "e2",
+            "title": "ERP",
+            "icon": "erp",
+            "col": 3,
+            "row": 1
+          },
+          {
+            "id": "c2",
+            "title": "I/O Connect",
+            "kind": "faclon",
+            "col": 2,
+            "row": 2
+          },
+          {
+            "id": "s2",
+            "title": "I/O Sense",
+            "kind": "faclon",
+            "col": 2,
+            "row": 3
+          },
+          {
+            "id": "b2",
+            "title": "Bruce AI",
+            "kind": "faclon",
+            "col": 3,
+            "row": 3
+          },
+          {
+            "id": "u2",
+            "title": "Plant team",
+            "kind": "actor",
+            "icon": "team",
+            "col": 2,
+            "row": 4
           }
         ]
       }
     ],
-    "layout": "column",
+    "layout": "row",
     "connectors": [
       {
         "from": "p1",
         "to": "x1",
-        "type": "sync"
+        "type": "sync",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "h1",
         "to": "x1",
-        "type": "sync"
+        "type": "sync",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "e1",
         "to": "x1",
-        "type": "sync"
+        "type": "sync",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "x1",
@@ -149,15 +149,21 @@
       },
       {
         "from": "p2",
-        "to": "c2"
+        "to": "c2",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "h2",
-        "to": "c2"
+        "to": "c2",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "e2",
-        "to": "c2"
+        "to": "c2",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "c2",

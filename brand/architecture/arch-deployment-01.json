@@ -51,40 +51,45 @@
             ]
           },
           {
-            "id": "dmz",
-            "title": "DMZ",
-            "kind": "zone",
-            "icon": "security",
+            "kind": "none",
             "children": [
               {
-                "id": "fw",
-                "title": "Firewall",
-                "icon": "firewall"
+                "id": "dmz",
+                "title": "DMZ",
+                "kind": "zone",
+                "icon": "security",
+                "children": [
+                  {
+                    "id": "fw",
+                    "title": "Firewall",
+                    "icon": "firewall"
+                  },
+                  {
+                    "id": "gw",
+                    "title": "Edge gateway",
+                    "kind": "faclon",
+                    "detail": "Outbound only",
+                    "icon": "gateway"
+                  }
+                ]
               },
               {
-                "id": "gw",
-                "title": "Edge gateway",
-                "kind": "faclon",
-                "detail": "Outbound only",
-                "icon": "gateway"
-              }
-            ]
-          },
-          {
-            "id": "it",
-            "title": "IT network",
-            "kind": "zone",
-            "icon": "server",
-            "children": [
-              {
-                "id": "erp",
-                "title": "ERP",
-                "icon": "erp"
-              },
-              {
-                "id": "idp",
-                "title": "Identity provider",
-                "icon": "identity"
+                "id": "it",
+                "title": "IT network",
+                "kind": "zone",
+                "icon": "server",
+                "children": [
+                  {
+                    "id": "erp",
+                    "title": "ERP",
+                    "icon": "erp"
+                  },
+                  {
+                    "id": "idp",
+                    "title": "Identity provider",
+                    "icon": "identity"
+                  }
+                ]
               }
             ]
           }

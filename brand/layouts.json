@@ -1881,8 +1881,8 @@
         "Always a full 16:9 slide (1920 × 1080). Never paste a diagram with its own title or legend onto another slide.",
         "Title, 50 px margins, 48 px gap below the title and the Faclon logo come from the deck master.",
         "The slide title is the diagram title. It is never repeated inside the diagram, and the short description is left out.",
-        "The diagram is scaled as a whole, up or down, until it meets the full width or the full height of the content area. Its arrangement never changes.",
-        "A large diagram is scaled down as a whole, so its text can be smaller than 14 px. When it ends up under 10 px, tell the user; never split or rearrange it on your own.",
+        "The diagram is scaled as a whole, up or down, until it meets the full width or the full height of the content area. Its arrangement never changes, unless the user asks to fill the space or improve the layout. For a diagram without a reference picture, follow the Fill the slide rule in get_architecture_kit.",
+        "A large diagram is scaled down as a whole, so its text can be smaller than 14 px. When it ends up under 10 px, tell the user; never split or rearrange it on your own, unless the user asks to fill the space or improve the layout.",
         "White or Dark slides only: group fills need the contrast.",
         "One diagram per slide."
       ],

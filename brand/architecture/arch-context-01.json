@@ -25,52 +25,63 @@
           {
             "id": "mes",
             "title": "MES",
-            "icon": "mes"
+            "icon": "mes",
+            "width": 192
           },
           {
             "id": "erp",
             "title": "ERP",
-            "icon": "erp"
+            "icon": "erp",
+            "width": 192
           },
           {
             "id": "lab",
             "title": "Lab system",
-            "icon": "lab"
+            "icon": "lab",
+            "width": 192
           }
         ]
       },
       {
-        "id": "platform",
-        "title": "Faclon platform",
-        "kind": "system",
-        "icon": "platform",
+        "kind": "none",
         "children": [
           {
-            "id": "core",
+            "id": "platform",
             "title": "Faclon platform",
-            "kind": "faclon",
-            "detail": "Connect, model, analyse, act",
-            "icon": "platform"
-          }
-        ]
-      },
-      {
-        "id": "out",
-        "title": "Users and services",
-        "kind": "location",
-        "icon": "team",
-        "children": [
-          {
-            "id": "ops",
-            "title": "Plant team",
-            "kind": "actor",
-            "icon": "team"
+            "kind": "system",
+            "icon": "platform",
+            "children": [
+              {
+                "id": "core",
+                "title": "Faclon platform",
+                "kind": "faclon",
+                "detail": "Connect, model, analyse, act",
+                "icon": "platform",
+                "width": 320
+              }
+            ]
           },
           {
-            "id": "mail",
-            "title": "Email and messaging",
-            "kind": "external",
-            "icon": "alert"
+            "id": "out",
+            "title": "Users and services",
+            "kind": "location",
+            "icon": "team",
+            "children": [
+              {
+                "id": "mail",
+                "title": "Email and messaging",
+                "kind": "external",
+                "icon": "alert"
+              },
+              {
+                "id": "ops",
+                "title": "Plant team",
+                "kind": "actor",
+                "icon": "team",
+                "width": 176
+              }
+            ],
+            "layout": "row"
           }
         ]
       }
@@ -86,22 +97,30 @@
         "to": "core",
         "label": "Orders",
         "type": "sync",
-        "direction": "both"
+        "direction": "both",
+        "fromSide": "right",
+        "toSide": "bottom"
       },
       {
         "from": "lab",
         "to": "core",
-        "label": "Quality results"
+        "label": "Quality results",
+        "fromSide": "right",
+        "toSide": "bottom"
       },
       {
         "from": "core",
         "to": "ops",
-        "label": "Insights"
+        "label": "Insights",
+        "fromSide": "bottom",
+        "toSide": "top"
       },
       {
         "from": "core",
         "to": "mail",
-        "label": "Notifications"
+        "label": "Notifications",
+        "fromSide": "bottom",
+        "toSide": "left"
       }
     ]
   }

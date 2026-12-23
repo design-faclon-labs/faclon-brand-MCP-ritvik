@@ -14,6 +14,7 @@
     "start": "npm run start -w packages/mcp",
     "mcp:stdio": "npm run stdio -w packages/mcp",
     "inspect": "npx @modelcontextprotocol/inspector node packages/mcp/dist/stdio.js",
-    "check": "node scripts/check-brand.mjs"
+    "check": "node scripts/check-brand.mjs",
+    "test": "node --test packages/core/test/*.test.mjs"
   }
 }

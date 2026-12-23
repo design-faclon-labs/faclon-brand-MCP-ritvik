@@ -26,22 +26,26 @@
           {
             "id": "machines",
             "title": "Machines and sensors",
-            "icon": "sensor"
+            "icon": "sensor",
+            "width": 208
           },
           {
             "id": "plc",
             "title": "PLCs",
-            "icon": "plc"
+            "icon": "plc",
+            "width": 208
           },
           {
             "id": "scada",
             "title": "SCADA",
-            "icon": "scada"
+            "icon": "scada",
+            "width": 208
           },
           {
             "id": "hist",
             "title": "Historian",
-            "icon": "historian"
+            "icon": "historian",
+            "width": 208
           }
         ]
       },
@@ -56,7 +60,8 @@
             "title": "Edge gateway",
             "kind": "faclon",
             "detail": "Collects and buffers data",
-            "icon": "gateway"
+            "icon": "gateway",
+            "width": 240
           }
         ]
       },

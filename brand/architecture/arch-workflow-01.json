@@ -15,7 +15,7 @@
   "sample": {
     "title": "Workflow: from alert to action",
     "description": "Illustrative example. Replace the steps with the plant's own process.",
-    "layout": "column",
+    "layout": "grid",
     "legend": {
       "faclon": "Faclon step",
       "existing": "Plant team step",
@@ -27,45 +27,51 @@
         "id": "start",
         "title": "Threshold crossed",
         "icon": "start",
-        "shape": "pill"
+        "shape": "pill",
+        "col": 1,
+        "row": 1
       },
       {
         "id": "analyse",
         "title": "Analyse the signal",
         "kind": "faclon",
         "detail": "Bruce AI",
-        "product": "bruce-ai"
+        "product": "bruce-ai",
+        "col": 2,
+        "row": 1
       },
       {
         "id": "need",
         "title": "Action needed?",
         "icon": "decision",
         "format": "small",
-        "shape": "diamond"
+        "shape": "diamond",
+        "col": 2,
+        "row": 2
       },
       {
-        "kind": "none",
-        "layout": "row",
-        "children": [
-          {
-            "id": "order",
-            "title": "Create work order",
-            "kind": "faclon",
-            "icon": "work-order"
-          },
-          {
-            "id": "log",
-            "title": "Log the event",
-            "kind": "faclon",
-            "icon": "log"
-          }
-        ]
+        "id": "order",
+        "title": "Create work order",
+        "kind": "faclon",
+        "icon": "work-order",
+        "col": 3,
+        "row": 2
       },
       {
         "id": "fix",
         "title": "Inspect and fix",
         "detail": "Maintenance",
-        "icon": "maintenance"
+        "icon": "maintenance",
+        "col": 4,
+        "row": 2
+      },
+      {
+        "id": "log",
+        "title": "Log the event",
+        "kind": "faclon",
+        "icon": "log",
+        "col": 2,
+        "row": 3
       },
       {
         "id": "review",
@@ -73,13 +79,17 @@
         "kind": "faclon",
         "icon": "analytics",
         "line": "dashed",
-        "width": 208
+        "width": 208,
+        "col": 4,
+        "row": 3
       },
       {
         "id": "end",
         "title": "Alert closed",
         "icon": "end",
-        "shape": "pill"
+        "shape": "pill",
+        "col": 4,
+        "row": 4
       }
     ],
     "connectors": [
@@ -95,14 +105,14 @@
         "from": "need",
         "to": "order",
         "label": "Yes",
-        "fromSide": "left",
-        "toSide": "top"
+        "fromSide": "right",
+        "toSide": "left"
       },
       {
         "from": "need",
         "to": "log",
         "label": "No",
-        "fromSide": "right",
+        "fromSide": "bottom",
         "toSide": "top"
       },
       {
@@ -116,8 +126,8 @@
       {
         "from": "log",
         "to": "review",
-        "fromSide": "bottom",
-        "toSide": "right"
+        "fromSide": "right",
+        "toSide": "left"
       },
       {
         "from": "review",

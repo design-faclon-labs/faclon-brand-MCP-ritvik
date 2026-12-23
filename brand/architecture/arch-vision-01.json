@@ -54,34 +54,6 @@
             "kind": "faclon",
             "icon": "switch",
             "format": "small"
-          },
-          {
-            "kind": "none",
-            "layout": "row",
-            "children": [
-              {
-                "id": "dcs",
-                "title": "Machine DCS",
-                "icon": "scada",
-                "width": 208
-              },
-              {
-                "id": "server",
-                "title": "Analytics server",
-                "kind": "faclon",
-                "detail": "I/O Vision, Docker, SSH",
-                "icon": "server",
-                "width": 272
-              },
-              {
-                "id": "ipc",
-                "title": "Industrial PC",
-                "kind": "faclon",
-                "detail": "DCS interlocking",
-                "icon": "edge",
-                "width": 224
-              }
-            ]
           }
         ]
       },
@@ -102,49 +74,81 @@
             ]
           },
           {
+            "kind": "none",
+            "children": [
+              {
+                "id": "dcs",
+                "title": "Machine DCS",
+                "icon": "scada",
+                "width": 256
+              },
+              {
+                "id": "server",
+                "title": "Analytics server",
+                "kind": "faclon",
+                "detail": "I/O Vision, Docker, SSH",
+                "icon": "server",
+                "width": 256
+              },
+              {
+                "id": "ipc",
+                "title": "Industrial PC",
+                "kind": "faclon",
+                "detail": "DCS interlocking",
+                "icon": "edge",
+                "width": 256
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "none",
+        "children": [
+          {
             "id": "dev",
             "title": "Devices",
             "detail": "Static public IP, subdomain, SSL",
             "icon": "devices",
             "width": 288
-          }
-        ]
-      },
-      {
-        "id": "sense",
-        "title": "I/O Sense",
-        "kind": "system",
-        "children": [
-          {
-            "id": "kpi",
-            "title": "KPI dashboard",
-            "kind": "faclon",
-            "icon": "dashboard"
           },
           {
-            "id": "rep",
-            "title": "Reports",
-            "kind": "faclon",
-            "icon": "report"
-          },
-          {
-            "id": "trig",
-            "title": "Triggers and notifications",
-            "kind": "faclon",
-            "icon": "alert",
-            "width": 256
-          },
-          {
-            "id": "hist",
-            "title": "Historian",
-            "kind": "faclon",
-            "icon": "historian"
-          },
-          {
-            "id": "ana",
-            "title": "Analytics",
-            "kind": "faclon",
-            "icon": "analytics"
+            "id": "sense",
+            "title": "I/O Sense",
+            "kind": "system",
+            "children": [
+              {
+                "id": "kpi",
+                "title": "KPI dashboard",
+                "kind": "faclon",
+                "icon": "dashboard"
+              },
+              {
+                "id": "rep",
+                "title": "Reports",
+                "kind": "faclon",
+                "icon": "report"
+              },
+              {
+                "id": "trig",
+                "title": "Triggers and notifications",
+                "kind": "faclon",
+                "icon": "alert",
+                "width": 256
+              },
+              {
+                "id": "hist",
+                "title": "Historian",
+                "kind": "faclon",
+                "icon": "historian"
+              },
+              {
+                "id": "ana",
+                "title": "Analytics",
+                "kind": "faclon",
+                "icon": "analytics"
+              }
+            ]
           }
         ]
       }

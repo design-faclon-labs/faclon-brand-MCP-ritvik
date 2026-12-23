@@ -18,17 +18,52 @@
     "description": "Illustrative example. Replace servers, software and ports with the agreed design.",
     "children": [
       {
-        "id": "eng",
-        "title": "Plant engineer",
-        "kind": "actor",
-        "icon": "operator"
+        "kind": "none",
+        "children": [
+          {
+            "id": "eng",
+            "title": "Plant engineer",
+            "kind": "actor",
+            "icon": "operator"
+          },
+          {
+            "id": "plant",
+            "title": "Production line",
+            "kind": "location",
+            "icon": "plant",
+            "children": [
+              {
+                "id": "gw",
+                "title": "Edge gateway",
+                "kind": "faclon",
+                "icon": "gateway",
+                "units": [
+                  {
+                    "type": "E",
+                    "name": "Collector"
+                  },
+                  {
+                    "type": "I",
+                    "name": "Update agent"
+                  }
+                ]
+              },
+              {
+                "id": "plc",
+                "title": "PLCs",
+                "icon": "plc",
+                "instances": 6
+              }
+            ]
+          }
+        ]
       },
       {
         "id": "dc",
         "title": "Plant data centre",
         "kind": "location",
         "icon": "server",
-        "layout": "row",
+        "layout": "column",
         "children": [
           {
             "id": "app",
@@ -68,7 +103,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "layout": "row"
           },
           {
             "id": "data",
@@ -110,37 +146,8 @@
                   }
                 ]
               }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "plant",
-        "title": "Production line",
-        "kind": "location",
-        "icon": "plant",
-        "children": [
-          {
-            "id": "gw",
-            "title": "Edge gateway",
-            "kind": "faclon",
-            "icon": "gateway",
-            "units": [
-              {
-                "type": "E",
-                "name": "Collector"
-              },
-              {
-                "type": "I",
-                "name": "Update agent"
-              }
-            ]
-          },
-          {
-            "id": "plc",
-            "title": "PLCs",
-            "icon": "plc",
-            "instances": 6
+            ],
+            "layout": "row"
           }
         ]
       }

@@ -31,12 +31,12 @@
     "legend": "optional: reword legend labels by id, e.g. { existing: 'Customer step', pill: 'Start or end' }",
     "badgeLegend": "required with badge: what each means, e.g. { circle: 'Critical asset', text: 'Number of sites' }",
     "children": "[group | node]",
-    "group": "{ id, title, logo?: id from technologies (a cloud account on AWS), kind: location (default) | lane | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row | grid, height?: hug (default) | full, children: [group | node] }. product?: id from products (only with kind system). kind none is an invisible group used only for layout: { kind: none, layout, children }",
+    "group": "{ id, title, logo?: id from technologies (a cloud account on AWS), kind: location (default) | lane | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row | grid, height?: hug (default) | full (in a grid: the full height of its row, so zones in one row that all have it are equally tall), children: [group | node] }. product?: id from products (only with kind system). kind none is an invisible group used only for layout: { kind: none, layout, children }",
     "position": "Any child: in a grid { col, row, colSpan?, rowSpan? } (1, 2, 3 …; leave a place empty to keep a gap); in a lane { step } (1, 2, 3 …). Lanes are groups of kind lane next to each other whose children have a step: the same step lines up in every lane, and a lane may skip steps. Put two elements of one step in { kind: none, step, children }",
-    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, product?: id from products, only with kind faclon (shows the product logo instead of an icon; automatic when the title is a product name), logo?: id from technologies, for customer systems and third-party services (automatic when the title is exactly its name; false keeps the icon), fields?: [{ name, type?, key?: PK | FK }] (a table in a data model), format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
+    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, product?: id from products, only with kind faclon (shows the product logo instead of an icon; automatic when the title is a product name), logo?: id from technologies, for customer systems and third-party services (automatic when the title is exactly its name; false keeps the icon), fields?: [{ name, type?, key?: PK | FK }] (a table in a data model), width?: px, e.g. 176 (large nodes: the box; small nodes with the label below: the label), format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
     "illustration": "{ id, title, illustration: id of a drawing in the top-level illustrations list, detail?, points?: { a: 'What point a is' }, faclon?: [parts Faclon installs, drawn in Brand] }. Used like a node. Only named points get a letter and an entry in the key; connect to one with 'id.a'",
     "illustrations": "[{ id, label, view: isometric | 2d, width?, points?: [{ id: 'a', at: [x, y, z] or [x, y] }], shapes: [...] }]. Equipment drawn for this diagram from the user's description; see illustrationDrawing",
-    "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel | reply (sequence only), start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | one | many | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom }]"
+    "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel | reply (sequence only), start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | one | many | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom, through?: [ids of groups the line crosses without connecting to them, e.g. a DMZ between two firewalls; it still avoids nodes and titles, and needs routing rounded or square] }]"
   },
   "nodes": {
     "faclon": {
@@ -288,11 +288,11 @@
     }
   },
   "fromReference": {
-    "summary": "How to recreate an architecture from a picture: a screenshot, an old slide, a photo of a whiteboard or a PDF page. The placement in the picture is final. Only the design changes to Faclon.",
+    "summary": "How to recreate an architecture from a picture: a screenshot, an old slide, a photo of a whiteboard or a PDF page. The placement in the picture is final, unless the user asks to fill the space or improve the layout. Otherwise only the design changes to Faclon.",
     "keep": [
-      "The placement of every box. Boxes stacked vertically stay stacked vertically, boxes side by side stay side by side, and left, right, above and below stay as they are.",
-      "Rows, columns, nesting, the order of items and any empty places.",
-      "Every connector: which boxes it joins, the side it leaves and enters, its direction, its line style and its label. Lines that share or cross a path in the picture are the user's decision.",
+      "The placement of every box. Boxes stacked vertically stay stacked vertically, boxes side by side stay side by side, and left, right, above and below stay as they are, unless the user asks to fill the space or improve the layout.",
+      "Rows, columns, nesting, the order of items and any empty places, unless the user asks to fill the space or improve the layout.",
+      "Every connector: which boxes it joins, its direction, its line style and its label. The side it leaves and enters stays too, unless the user asks to fill the space or improve the layout. Lines that share or cross a path in the picture are the user's decision.",
       "Every name, protocol, port, address and number, in the user's own words."
     ],
     "change": [
@@ -316,7 +316,7 @@
       "Whether it is for a slide or a document, if the user did not say."
     ],
     "avoid": [
-      "Turning a vertical arrangement into a horizontal one, or the other way round, to fill the slide.",
+      "Turning a vertical arrangement into a horizontal one, or the other way round, to fill the slide, unless the user asks to fill the space or improve the layout.",
       "Merging, splitting, adding or dropping boxes.",
       "Improving the architecture. If something looks wrong, recreate it as it is and mention it."
     ]
@@ -559,7 +559,7 @@
   },
   "heights": {
     "hug": "Default. A group is as tall as its content.",
-    "full": "A group takes the full height available. Only when the user asks for it, or when it is a layer that everything beside it belongs to."
+    "full": "A group takes the full height available; in a grid, the full height of the rows it is in. Only when the user asks for it, or when it is a layer that everything beside it belongs to."
   },
   "illustrationDrawing": {
     "use": "How to draw new equipment. Describe it with simple shapes; angles, light, tones, outlines and size are applied automatically.",
@@ -1006,7 +1006,15 @@
     ]
   },
   "slide": {
-    "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram is scaled as a whole, up or down, until it meets the full width or the full height of the area below the title.",
+    "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram is scaled as a whole, up or down, until it meets the full width or the full height of the area below the title. The renderer keeps the arrangement it is given; it never changes, unless the user asks to fill the space or improve the layout. For a diagram without a reference picture, follow the Fill the slide rule.",
+    "fill": {
+      "width": 0.9,
+      "height": 0.85,
+      "hints": {
+        "wide": "too-wide: stack a row into a column",
+        "tall": "too-tall: spread a column into a row"
+      }
+    },
     "maxGap": 160,
     "maxScale": 2,
     "stroke": {
@@ -1064,7 +1072,7 @@
   "rules": [
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
     "Pick the diagram type from the reference diagrams: platform, deployment, vision, context, workflow, operational, hierarchy, swimlane, sequence, network, data model, rollout, or before and after.",
-    "When the user shares a picture as a reference, its layout is final. Follow fromReference: keep every box where it is, never stack a horizontal arrangement vertically or the other way round, and keep every connector between the same boxes and sides.",
+    "When the user shares a picture as a reference, its layout is final, unless the user asks to fill the space or improve the layout. Follow fromReference: keep every box where it is, never stack a horizontal arrangement vertically or the other way round, and keep every connector between the same boxes and sides.",
     "Lines that share or cross a path are the user's decision. Do not reroute them on your own; when the user wants a line somewhere else, set fromSide and toSide.",
     "Third-party platforms and vendors show their logo with their name, from technologies. Without a logo there, use an icon and the name.",
     "Use an illustration only for equipment the reader must picture, such as where cameras sit on a conveyor. Draw it from what the user says about their equipment and ask when a detail is missing; the example drawings show the style and are not a set to pick from. One view per diagram, isometric or 2D, in neutral greys with only the parts Faclon installs in Brand, with every marked point named in the key.",
@@ -1077,7 +1085,8 @@
     "Read left to right: plant, edge, platform, apps, people. Use top to bottom only when a layered view explains it better.",
     "Use groups for real boundaries (location, network zone, platform), at most three levels deep. Never group for decoration.",
     "Every element hugs its content. Never stretch a box to fill empty space, whatever the canvas or slide size. The flow is centred in the height by default; align it to the top, or make a group full height, only when asked.",
-    "Fit the diagram to the available space. On a slide or a fixed-ratio canvas such as 16:9, scale the whole diagram up until it meets the full width or the full height, whichever comes first, to at most twice its size. Outlines keep their width. Never leave a small diagram in the middle of an empty slide. A diagram that is too large is designed by the same rules and then scaled down as a whole; its arrangement never changes and it is not split. When its smallest text ends up under 10 px, tell the user.",
+    "Fit the diagram to the available space. On a slide or a fixed-ratio canvas such as 16:9, scale the whole diagram up until it meets the full width or the full height, whichever comes first, to at most twice its size. Outlines keep their width. Never leave a small diagram in the middle of an empty slide. A diagram that is too large is designed by the same rules and then scaled down as a whole; its arrangement never changes and it is not split, unless the user asks to fill the space or improve the layout. For a diagram without a reference picture, the Fill the slide rule says when to rearrange it. When its smallest text ends up under 10 px, tell the user.",
+    "Fill the slide. After rendering a slide, check data-fill-width and data-fill-height. Aim for at least 0.90 of the width and 0.85 of the height of the area below the title. If either falls short, rearrange and render again, up to 3 times. If the user shared a reference picture and has not asked for a better layout, keep its arrangement and offer the re-layout instead.\n a. Too wide and short: stack the longest row into a column, starting with the zone that has the most nodes.\n b. Place end nodes under the system they connect to, not beside it.\n c. Let a tall zone span the rows beside it with rowSpan.\n d. Reduce node widths to fit their text, without awkward wraps.\n e. Too tall and narrow: do the reverse.\nNever change nodes, connections, directions, labels or zone membership. Keep the version with the largest text and no crossing lines. If the targets cannot be met, use the best version and tell the user.",
     "Keep names short, in sentence case. Put long explanations outside the diagram.",
     "Aim for 15 nodes or fewer. Split a larger system into an overview and detail diagrams only when the user wants that.",
     "Show repeated elements once with instances; the number is added to the name.",
@@ -1104,7 +1113,7 @@
       "parts": [
         {
           "text": [
-            "Most diagrams start from something that exists: a screenshot, an old slide, a photo of a whiteboard. The layout in that picture is final. Recreate it with the Faclon design and change nothing else."
+            "Most diagrams start from something that exists: a screenshot, an old slide, a photo of a whiteboard. The layout in that picture is final, unless the user asks to fill the space or improve the layout. Recreate it with the Faclon design and change nothing else."
           ],
           "figures": [
             {
@@ -1114,7 +1123,7 @@
             },
             {
               "id": "ref-turned",
-              "caption": "Don't turn the arrangement to fill the space.",
+              "caption": "Don't turn the arrangement to fill the space, unless the user asks to fill the space or improve the layout.",
               "kind": "dont"
             }
           ]
@@ -1123,9 +1132,9 @@
           "title": "What stays",
           "text": [],
           "points": [
-            "The placement of every box. Boxes stacked vertically stay stacked vertically, boxes side by side stay side by side, and left, right, above and below stay as they are.",
-            "Rows, columns, nesting, the order of items and any empty places.",
-            "Every connector: which boxes it joins, the side it leaves and enters, its direction, its line style and its label. Lines that share or cross a path in the picture are the user's decision.",
+            "The placement of every box. Boxes stacked vertically stay stacked vertically, boxes side by side stay side by side, and left, right, above and below stay as they are, unless the user asks to fill the space or improve the layout.",
+            "Rows, columns, nesting, the order of items and any empty places, unless the user asks to fill the space or improve the layout.",
+            "Every connector: which boxes it joins, its direction, its line style and its label. The side it leaves and enters stays too, unless the user asks to fill the space or improve the layout. Lines that share or cross a path in the picture are the user's decision.",
             "Every name, protocol, port, address and number, in the user's own words."
           ]
         },
@@ -1178,7 +1187,7 @@
           "title": "Avoid",
           "text": [],
           "points": [
-            "Turning a vertical arrangement into a horizontal one, or the other way round, to fill the slide.",
+            "Turning a vertical arrangement into a horizontal one, or the other way round, to fill the slide, unless the user asks to fill the space or improve the layout.",
             "Merging, splitting, adding or dropping boxes.",
             "Improving the architecture. If something looks wrong, recreate it as it is and mention it."
           ]
@@ -1984,7 +1993,7 @@
           "points": [
             "The slide title is the diagram title. Do not repeat it inside the diagram.",
             "The diagram is scaled as a whole until it meets the full width or the full height of the space below the title, up to twice its size. Boxes hug their content and are never stretched on their own; only the gaps between the main parts open up.",
-            "A diagram that is too large is scaled down as a whole. Its arrangement never changes, and it is not split.",
+            "A diagram that is too large is scaled down as a whole. Its arrangement never changes, and it is not split, unless the user asks to fill the space or improve the layout. For a diagram without a reference picture, see Fill the slide.",
             "A slide reads best with text of 14 px or more. When a large diagram ends up under 10 px, tell the user, who decides whether to show less.",
             "Use White or Dark slides, not Grey."
           ],
@@ -2025,6 +2034,20 @@
             ]
           },
           "slide": "arch-platform-01"
+        },
+        {
+          "title": "Fill the slide",
+          "text": [
+            "After rendering a slide, check data-fill-width and data-fill-height. Aim for at least 0.90 of the width and 0.85 of the height of the area below the title. If either falls short, rearrange and render again, up to 3 times. If the user shared a reference picture and has not asked for a better layout, keep its arrangement and offer the re-layout instead.",
+            "Never change nodes, connections, directions, labels or zone membership. Keep the version with the largest text and no crossing lines. If the targets cannot be met, use the best version and tell the user."
+          ],
+          "points": [
+            "Too wide and short: stack the longest row into a column, starting with the zone that has the most nodes.",
+            "Place end nodes under the system they connect to, not beside it.",
+            "Let a tall zone span the rows beside it with rowSpan.",
+            "Reduce node widths to fit their text, without awkward wraps.",
+            "Too tall and narrow: do the reverse."
+          ]
         }
       ]
     },
