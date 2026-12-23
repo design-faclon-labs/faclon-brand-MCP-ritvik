@@ -22,6 +22,7 @@ npm run dev          # site dev server on :5173 (run `npm run dev:mcp` alongside
 - Remote: `claude mcp add --transport http brand-design http://localhost:8787/mcp`
 - Local stdio: `node packages/mcp/dist/stdio.js`
 - Tools: `get_brand_overview`, `get_guidelines`, `get_tokens` (css | dtcg), `list_assets`
+- Architecture diagrams: `get_architecture_kit`, `render_architecture_diagram`
 - Resources: `brand://guidelines/<section>`
 
 Guideline JSON is read on every request, so edits in `brand/` go live in the MCP without restart.

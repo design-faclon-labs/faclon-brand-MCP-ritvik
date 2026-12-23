@@ -55,6 +55,19 @@ try {
   }
 } catch (e) { errs.push(`infographics: ${e.message}`); }
 
+// Every architecture diagram must render in each theme and size, and embedded icons must match Lucide.
+let diagrams = 0;
+try {
+  const { renderArchitecture } = await import("@brand/core/architecture");
+  const spec = json("architecture.json");
+  const lucide = JSON.parse(readFileSync(join(root, "node_modules/lucide-static/icon-nodes.json"), "utf8"));
+  for (const [n, node] of Object.entries(spec.icons)) if (JSON.stringify(node) !== JSON.stringify(lucide[n])) errs.push(`architecture icon "${n}" differs from the Lucide library`);
+  for (const i of [...spec.iconSet, ...Object.values(spec.badges)]) if (!spec.icons[i.icon]) errs.push(`architecture icon set: "${i.icon}" is not embedded in icons`);
+  const ctx = chartContext({ color, typo, dataviz, foundations: json("foundations.json") });
+  for (const id of spec.references) for (const theme of Object.keys(spec.themes)) for (const size of Object.keys(spec.sizes))
+    try { renderArchitecture(spec, { ...json(`architecture/${id}.json`).sample, theme, size }, ctx); diagrams++; } catch (e) { errs.push(`architecture ${id} (${theme}, ${size}): ${e.message}`); }
+} catch (e) { errs.push(`architecture: ${e.message}`); }
+
 const layoutsJ = json("layouts.json");
 // Deck text sizes: every type style used on a deck slide (master, blocks, templates, charts on slides) is at or above the minimum.
 {
@@ -114,7 +127,8 @@ for (const t of layoutsJ.templates.filter((t) => t.family === "deck"))
 // Off-palette check: any hex written into the brand data must be a palette colour.
 const paletteHex = new Set((color.groups ?? []).flatMap((g) => Object.values(g.ramp).map((h) => h.toUpperCase())));
 const dataFiles = readdirSync(join(root, "brand")).filter((f) => f.endsWith(".json") && f !== "color.json")
-  .concat(readdirSync(join(root, "brand/data-viz")).filter((f) => f.endsWith(".json")).map((f) => `data-viz/${f}`));
+  .concat(readdirSync(join(root, "brand/data-viz")).filter((f) => f.endsWith(".json")).map((f) => `data-viz/${f}`))
+  .concat(readdirSync(join(root, "brand/architecture")).filter((f) => f.endsWith(".json")).map((f) => `architecture/${f}`));
 for (const f of dataFiles) {
   const walkJson = (v, path) => {
     if (typeof v === "string") { if (/^#[0-9a-f]{6}$/i.test(v) && !paletteHex.has(v.toUpperCase())) errs.push(`off-palette colour ${v} in ${f} at ${path}`); }
@@ -134,7 +148,7 @@ for (const f of dataFiles.filter((x) => x !== "foundations.json")) {
 
 // Spacing guard: gaps, margins and padding must come from spacing tokens, never raw numbers.
 const SPACING_KEYS = /^(gap|gapX|gapY|textGap|pad|padX|padY|margin|metaPad|metaGap)$/;
-for (const f of ["layouts.json", "logo.json", ...readdirSync(join(root, "brand/data-viz")).map((x) => `data-viz/${x}`)]) {
+for (const f of ["layouts.json", "logo.json", "architecture.json", ...readdirSync(join(root, "brand/data-viz")).map((x) => `data-viz/${x}`)]) {
   const walkSp = (v, path) => {
     if (Array.isArray(v)) v.forEach((x, i) => walkSp(x, `${path}[${i}]`));
     else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) {
@@ -155,4 +169,4 @@ if (errs.length) {
   console.error(`✗ Brand check failed (${errs.length}):\n  - ${errs.join("\n  - ")}`);
   process.exit(1);
 }
-console.log(`✓ Brand check passed: ${n} type styles, ${usedStyles.length} used by site; ${usedColors.length} site colours, ${usedRoles.length} font roles resolve; ${charts} chart reference(s) and ${infos} infographic(s) render; ${tokenRefs} spacing/radius/border token references resolve.`);
+console.log(`✓ Brand check passed: ${n} type styles, ${usedStyles.length} used by site; ${usedColors.length} site colours, ${usedRoles.length} font roles resolve; ${charts} chart reference(s) and ${infos} infographic(s) render; ${diagrams} architecture renders (themes × sizes); ${tokenRefs} spacing/radius/border token references resolve.`);

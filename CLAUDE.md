@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Faclon Labs brand guidelines: the JSON and assets in `brand/` are the single source of truth, feeding both a website and an MCP server that AI tools use to design on-brand.
+
+## Commands
+
+```bash
+npm install
+npm run check        # brand consistency check (scripts/check-brand.mjs); fails on any broken reference
+npm run build        # check, then packages/mcp (tsc), then apps/site (tsc -b && vite build)
+npm start            # built site + MCP + API on http://localhost:8787 (PORT, BRAND_DIR, SITE_DIR override)
+npm run dev          # site dev server on :5173; proxies /mcp, /api, /tokens.*, /brand-assets to :8787
+npm run dev:mcp      # MCP/API with tsx watch on :8787; run alongside `npm run dev`
+npm run mcp:stdio    # stdio MCP server (needs a build)
+npm run inspect      # MCP Inspector against the stdio server (needs a build)
+```
+
+There is no linter and no test suite. `npm run check` is the test: it renders every chart, infographic, deck and document template with its sample data. Type errors only surface in `npm run build`.
+
+## Architecture
+
+```
+brand/*.json + assets/ ──> packages/core (pure functions) ──┬─> packages/mcp  (reads brand/ from disk on every call)
+                                                            └─> apps/site     (imports brand/ at build time)
+```
+
+- **`packages/core`** is plain ESM JavaScript with no build step and hand-written `.d.ts` files: update the matching `.d.ts` when changing an export. It must stay free of filesystem and DOM access because it runs in both Node and the browser; callers pass in the brand JSON. It holds reference resolution and tokens (`index.js`), and the renderers that return SVG or HTML strings (`charts`, `infographics`, `layouts`, `blocks`, `illustrations`, `icons`, `architecture`).
+- **`packages/mcp`**: `brand.ts` loads and resolves the JSON, `server.ts` registers the tools and the `brand://guidelines/<section>` resources, `http.ts` is the Express app (stateless, new server per `/mcp` request) and `stdio.ts` the stdio entry.
+- **`apps/site`**: `src/brand.ts` is the site's equivalent of the MCP's `brand.ts`. **The two are parallel wiring**: a new brand file or a new input to a renderer has to be added to both. The site's "Raw data" view is meant to show exactly what `get_guidelines` returns. `applyTheme()` injects the same CSS as `/tokens.css`, so the site wears the live brand tokens.
+- **Vercel**: `api/server.mjs` re-exports the Express app as one function; the site is served statically. New API routes need a rewrite in `vercel.json`, and new files read at runtime outside `brand/` or `packages/core/` need adding to its `includeFiles`.
+
+### References, not values
+
+Brand data stores names, which core resolves at render time:
+
+- **Colours** (`resolveColor`): a family (`brand` = its base step), a step (`grey-100`), an alpha step, or a role from `color.json → usage` (`bg-*`, `border-*`, `text-*`).
+- **Spacing, radius, border width** (`resolveTokens`): `space-5`, `radius-medium`, `border-width-thin` from `foundations.json`.
+- **Type styles**: `<group>-<size>-<weight>`, e.g. `display-small-semibold`, from `typography.json`; the CSS class is `type-<style>`.
+
+`npm run check` enforces this. Rules that commonly trip it:
+
+- No hex in brand JSON that is not in the palette.
+- No raw numbers for gap/pad/margin keys in layouts, logo or chart JSON, and no literal `gap:12px`-style CSS in `layouts.js` or `charts.js`; use `sp("space-*")`.
+- Deck slides use colour *roles* for backgrounds and borders, not palette steps, and no text style below the deck minimum size.
+- It finds the site's type styles, font roles and `siteThemeRefs` by regex over `apps/site/src`, so write those names out literally.
+
+The off-palette, token and spacing scans do not cover `brand/infographics/*.json`; those are only checked by rendering them.
+
+### Adding things
+
+- **Chart or infographic**: add `brand/data-viz/<id>.json` or `brand/infographics/<id>.json` and list the id in `references` in `data-viz.json` / `infographics.json` (unlisted files are ignored). Its `type` selects the renderer in `renderers` (`charts.js`) or `infographicRenderers` (`infographics.js`).
+- **Architecture diagram**: add `brand/architecture/<id>.json` and list it in `references` in `architecture.json`. Data describes structure only; `architecture.js` does layout, connector routing and the legend, so fix a bad-looking diagram in the renderer or by restructuring the data, not with coordinates. `icons` in `architecture.json` is embedded Lucide geometry for the names in `iconSet` and `badges`; the check compares it with `lucide-static`.
+- **Deck or A4 template**: add to `templates` in `brand/layouts.json`. Prefer `"renderer": "blocks"`, which composes `rows` from the block catalogue (`packages/core/blocks.js`) and needs no code. Other `renderer` values are dispatched in `renderSlide` (`layouts.js`).
+- **Section**: add to `brand/sections.json`, which drives the sidebar, the routes and the MCP section list. Unless it has `"kind": "page"` (site-only), it also needs `brand/<id>.json`. Register its data in the site's `brand.ts` and its UI in `renderers` in `SectionPage.tsx`; subsections without UI show a "pending" block. A subsection with a third element `"page"` gets its own route via `subPages`.
+
+MCP tool descriptions and server instructions in `server.ts` are what steer client agents, so keep them in step with changes to tools, rules or templates. The tool list in `README.md` is incomplete; `server.ts` is authoritative.
+
+## Deployment and confidentiality
+
+- Every push to `main` deploys to production (https://faclon-brand-guidelines.vercel.app) through `.github/workflows/deploy.yml`; pull requests get a preview.
+- Everything under `brand/assets/` is served publicly. `brand/assets/data-viz/market-size-01.webp` shows confidential company figures and is deliberately in both `.gitignore` and `.vercelignore`: never commit it. Samples use placeholders such as `XX×` instead of real figures.

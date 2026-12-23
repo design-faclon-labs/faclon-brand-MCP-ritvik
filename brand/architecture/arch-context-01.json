@@ -1,0 +1,108 @@
+{
+  "id": "arch-context-01",
+  "title": "System context: the platform and its neighbours",
+  "whenToUse": "Show one system, the people who use it and the systems it exchanges data with. The simplest diagram: start here in a new conversation.",
+  "notFor": "Showing internal components or where things run.",
+  "keywords": [
+    "context",
+    "integration",
+    "interfaces",
+    "scope",
+    "neighbours",
+    "ERP",
+    "MES"
+  ],
+  "sample": {
+    "title": "System context: Faclon platform integrations",
+    "description": "Illustrative example. Keep only the systems that apply.",
+    "children": [
+      {
+        "id": "src",
+        "title": "Customer systems",
+        "kind": "location",
+        "icon": "plant",
+        "children": [
+          {
+            "id": "mes",
+            "title": "MES",
+            "icon": "mes"
+          },
+          {
+            "id": "erp",
+            "title": "ERP",
+            "icon": "erp"
+          },
+          {
+            "id": "lab",
+            "title": "Lab system",
+            "icon": "lab"
+          }
+        ]
+      },
+      {
+        "id": "platform",
+        "title": "Faclon platform",
+        "kind": "system",
+        "icon": "platform",
+        "children": [
+          {
+            "id": "core",
+            "title": "Faclon platform",
+            "kind": "faclon",
+            "detail": "Connect, model, analyse, act",
+            "icon": "platform"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "title": "Users and services",
+        "kind": "location",
+        "icon": "team",
+        "children": [
+          {
+            "id": "ops",
+            "title": "Plant team",
+            "kind": "actor",
+            "icon": "team"
+          },
+          {
+            "id": "mail",
+            "title": "Email and messaging",
+            "kind": "external",
+            "icon": "alert"
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "mes",
+        "to": "core",
+        "label": "Production data"
+      },
+      {
+        "from": "erp",
+        "to": "core",
+        "label": "Orders",
+        "type": "sync",
+        "direction": "both"
+      },
+      {
+        "from": "lab",
+        "to": "core",
+        "label": "Quality results"
+      },
+      {
+        "from": "core",
+        "to": "ops",
+        "label": "Insights"
+      },
+      {
+        "from": "core",
+        "to": "mail",
+        "label": "Notifications"
+      }
+    ]
+  }
+}

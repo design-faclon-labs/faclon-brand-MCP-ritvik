@@ -1,10 +1,11 @@
 import { type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { brand, colors, data, dataviz, iconData, layouts, logoData, clients, mcpUrl, sectionList, styleClass, type, weightName, infographics } from "../brand";
+import { brand, colors, data, dataviz, iconData, layouts, logoData, clients, mcpUrl, sectionList, styleClass, type, weightName, infographics, architecture } from "../brand";
 import { LogoInline, logoPng, logoSvg } from "../components/LogoArt";
 import { IconBrowser } from "../components/IconBrowser";
 import { ChartGallery, ChartRoles } from "../components/ChartGallery";
 import { BorderWidthScale, ElevationScale, RadiusScale, SpacingScale } from "../components/Foundations";
+import { ArchitectureElements, ArchitectureGallery, ArchitectureIcons } from "../components/ArchitectureGallery";
 import { InfographicGallery } from "../components/InfographicGallery";
 import { ClientLibrary, CobrandExamples, IllustrationLibrary, PartnerLibrary, PeopleLibrary } from "../components/Clients";
 import { DeckMaster, DeckTextSizes, DocMaster, GenericLayouts, SurfaceCards, TemplateGallery } from "../components/Layouts";
@@ -271,6 +272,8 @@ const tools = [
   ["suggest_chart", "Recommend a chart for a question or dataset."],
   ["get_chart_reference", "Full chart reference: rules, data shape and a Faclon rendering."],
   ["render_chart", "Render a reference chart with your data, in Faclon colours."],
+  ["get_architecture_kit", "Architecture diagram rules, elements, icon set and reference diagrams."],
+  ["render_architecture_diagram", "Draw an architecture diagram from its parts; layout and legend are automatic."],
   ["list_layout_templates", "Deck and A4 document templates by kind."],
   ["get_layout_template", "Full template: grid, logo, slots and rules."],
   ["render_deck", "Build deck slides (HTML) on the fixed deck master."],
@@ -289,6 +292,10 @@ const renderers: Record<string, Renderer> = {
     sub === "general" ? (<><Rules rules={layouts.general.rules} /><SurfaceCards /></>) : null,
   infographics: (sub) =>
     sub === "library" ? <InfographicGallery /> : sub === "rules" ? <Rules rules={infographics.rules} /> : null,
+  architecture: (sub) =>
+    sub === "library" ? <ArchitectureGallery /> : sub === "elements" ? <ArchitectureElements /> :
+    sub === "icons" ? (<><p className="type-body-medium-regular muted">The agreed Lucide icon for each concept, so the same thing always looks the same. Any other Lucide icon can be used when a concept is missing here.</p><ArchitectureIcons /></>) :
+    sub === "rules" ? <Rules rules={architecture.rules} /> : null,
   "data-viz": (sub) =>
     sub === "principles" ? (<><ChartRoles /><Rules rules={dataviz.principles.rules} /></>) : sub === "gallery" ? <ChartGallery /> : null,
   iconography: (sub) =>

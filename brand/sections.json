@@ -248,6 +248,30 @@
     ]
   },
   {
+    "id": "architecture",
+    "title": "Architecture Diagrams",
+    "status": "in-progress",
+    "summary": "How to draw system, platform and deployment architecture. Describe the parts; layout, connectors and legend follow the rules.",
+    "subsections": [
+      [
+        "library",
+        "Reference diagrams"
+      ],
+      [
+        "elements",
+        "Elements"
+      ],
+      [
+        "icons",
+        "Icon set"
+      ],
+      [
+        "rules",
+        "Rules"
+      ]
+    ]
+  },
+  {
     "id": "imagery",
     "title": "Imagery",
     "status": "pending",
