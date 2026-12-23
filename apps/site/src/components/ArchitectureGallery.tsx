@@ -4,15 +4,14 @@ import { renderArchitecture } from "@brand/core/architecture";
 import { iconSvg } from "@brand/core/icons";
 import { renderArchitectureSlide } from "@brand/core/layouts";
 import { architecture, brandForLayouts, layouts, architectureFigure, architectureRefs, chartCtx, iconDefaultHex } from "../brand";
-import { savePptx } from "../pptx";
-import { saveBlob } from "./InfographicGallery";
+import { savePng, savePptx, saveSvg } from "../diagramFiles";
 import { Details, useCopy } from "./ui";
 
 /** Reference diagrams, drawn live from their sample data in either theme. */
 function ArchitectureGallery() {
   return (
     <>
-      <p className="type-body-medium-regular muted">Download PowerPoint gives a slide you can edit: text, boxes and lines. To do the same with your own diagram, <Link to="/diagram">open it here</Link>.</p>
+      <p className="type-body-medium-regular muted">Download any diagram as PowerPoint, PNG or SVG. The PowerPoint slide can be edited: text, boxes and lines. For your own diagram, ask Claude, or <Link to="/diagram">open it here</Link>.</p>
       <div className="charts">{architectureRefs.map((r) => <DiagramCard key={r.id} id={r.id} />)}</div>
     </>
   );
@@ -29,12 +28,15 @@ function DiagramCard({ id }: { id: string }) {
   const svg = format === "slide" ? renderArchitectureSlide(layouts, { ...ref.sample, theme }, brandForLayouts) : renderArchitecture(architecture, { ...ref.sample, theme }, chartCtx);
   const [w, h] = svg.match(/viewBox="0 0 (\S+) ([^"]+)"/)!.slice(1).map(Number);
   const file = () => new Blob([svg], { type: "image/svg+xml" });
+  const name = `${ref.id}-${format === "slide" ? "slide-" : ""}${theme}`;
+  const [failed, setFailed] = useState("");
+  const save = (key: string, file: Promise<void>) => { setFailed(""); file.catch(() => setFailed(key)); };
   const actions: [string, string, () => void][] = [
     ["Open full size", "open", () => { const url = URL.createObjectURL(file()); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000); }],
-    ["Download SVG", "download", () => saveBlob(file(), `${ref.id}-${format === "slide" ? "slide-" : ""}${theme}.svg`)],
-    ["Download PowerPoint", "pptx", () => void savePptx({ ...ref.sample, theme }, `${ref.id}-${theme}.pptx`)],
+    ["Download PowerPoint", "pptx", () => save("pptx", savePptx({ ...ref.sample, theme }, `${ref.id}-${theme}.pptx`))],
+    ["Download PNG", "png", () => save("png", savePng(svg, `${name}.png`))],
+    ["Download SVG", "download", () => saveSvg(svg, `${name}.svg`)],
     ["Copy SVG", "svg", () => copy(svg, "svg")],
-    ["Copy data", "data", () => copy(JSON.stringify(ref.sample, null, 2), "data")],
   ];
   return (
     <article className="chartcard">
@@ -63,7 +65,7 @@ function DiagramCard({ id }: { id: string }) {
         </div>
       </Details>
       <div className="chartcard-actions five">
-        {actions.map(([label, key, run]) => <button key={key} onClick={run}>{copied === key ? "Copied" : label}</button>)}
+        {actions.map(([label, key, run]) => <button key={key} onClick={run}>{copied === key ? "Copied" : failed === key ? "Failed, try again" : label}</button>)}
       </div>
     </article>
   );
