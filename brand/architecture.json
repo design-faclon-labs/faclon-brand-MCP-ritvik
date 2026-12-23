@@ -5,7 +5,10 @@
   "references": [
     "arch-platform-01",
     "arch-deployment-01",
-    "arch-context-01"
+    "arch-context-01",
+    "arch-workflow-01",
+    "arch-operational-01",
+    "arch-hierarchy-01"
   ],
   "dataShape": {
     "title": "required: diagram type and scope, e.g. 'Deployment architecture: …'",
@@ -13,24 +16,28 @@
     "theme": "light (default) | dark",
     "size": "standard (documents, web) | slide (decks)",
     "layout": "row (default, left to right) | column",
+    "routing": "rounded (default) | square | straight | bezier; one per diagram, see routing",
+    "nodeFill": "white (default) | subtle",
+    "artboard": "optional: auto | 1584 | 1312 | 1080 (default: fits the diagram)",
+    "ratio": "optional, with artboard: 16:9 | 4:3 | 2:1 | 1:1",
+    "legend": "optional: reword legend labels by id, e.g. { existing: 'Customer step', pill: 'Start or end' }",
+    "badgeLegend": "required with badge: what each means, e.g. { circle: 'Critical asset', text: 'Number of sites' }",
     "children": "[group | node]",
-    "group": "{ id, title, kind: location | zone | system, detail?, icon?, layout: column (default) | row, children: [group | node] }",
-    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, instances?, status?: healthy | at-risk | down }",
-    "connectors": "[{ from, to, type: data (default) | control | sync, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom }]"
+    "group": "{ id, title, kind: location (default) | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row, children: [group | node] }. kind none is an invisible group used only for layout: { kind: none, layout, children }",
+    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
+    "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel, start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom }]"
   },
   "nodes": {
     "faclon": {
       "label": "Faclon component",
       "use": "Anything Faclon builds or runs. Solid Brand icon block and Brand outline.",
       "color": "faclon",
-      "block": true,
-      "bar": true
+      "block": true
     },
     "existing": {
       "label": "Customer system",
-      "use": "What the customer already owns: machines, PLCs, SCADA, historian, MES, ERP. White box with a grey side bar.",
-      "color": "neutral",
-      "bar": true
+      "use": "What the customer already owns: machines, PLCs, SCADA, historian, MES, ERP. White box with a solid grey outline.",
+      "color": "neutral"
     },
     "external": {
       "label": "Third-party service",
@@ -45,12 +52,116 @@
       "shape": "circle"
     }
   },
+  "formats": {
+    "large": {
+      "label": "Large node",
+      "use": "Default. Longer names and descriptions, columns and rows."
+    },
+    "small": {
+      "label": "Small node",
+      "use": "Simple overviews and slides. Always has an icon; short names."
+    },
+    "bullet": {
+      "label": "Bullet node",
+      "use": "Trees, hierarchies and dense networks. Do not mix with other formats."
+    }
+  },
+  "shapes": {
+    "rounded": {
+      "use": "Default for everything except people."
+    },
+    "circle": {
+      "use": "People only."
+    },
+    "square": {
+      "label": "Named product",
+      "use": "A product or version that has been chosen, not only a role."
+    },
+    "hexagon": {
+      "label": "Shared service",
+      "use": "A service used by several systems. Small nodes only."
+    },
+    "diamond": {
+      "label": "Decision",
+      "use": "A question with two or more outcomes. Small nodes only."
+    },
+    "pill": {
+      "label": "System in focus",
+      "use": "The one system the diagram is about, or start and end in a workflow (reword with legend)."
+    }
+  },
+  "bulletShapes": {
+    "circle": {
+      "use": "First level or category (default)."
+    },
+    "diamond": {
+      "use": "Second."
+    },
+    "square": {
+      "use": "Third."
+    },
+    "triangle": {
+      "use": "Fourth."
+    }
+  },
+  "nodeLines": {
+    "solid": {
+      "use": "In place today."
+    },
+    "dashed": {
+      "label": "Planned",
+      "use": "A Faclon component that is planned.",
+      "dash": "4 4"
+    },
+    "double": {
+      "label": "Changing",
+      "use": "An element that changes in this project."
+    }
+  },
+  "component": {
+    "label": "Component",
+    "icon": "puzzle",
+    "use": "A modular part of the software with an interface."
+  },
+  "deploymentUnits": [
+    {
+      "id": "D",
+      "label": "Data unit"
+    },
+    {
+      "id": "P",
+      "label": "Presentation unit"
+    },
+    {
+      "id": "E",
+      "label": "Execution unit"
+    },
+    {
+      "id": "I",
+      "label": "Installation unit"
+    },
+    {
+      "id": "TD",
+      "label": "Technical data unit"
+    },
+    {
+      "id": "TP",
+      "label": "Technical presentation unit"
+    },
+    {
+      "id": "TE",
+      "label": "Technical execution unit"
+    },
+    {
+      "id": "TI",
+      "label": "Technical installation unit"
+    }
+  ],
   "groups": {
     "location": {
       "label": "Location",
-      "use": "Where things physically or virtually run: a plant, a data centre, a cloud account. Grey outline with a short bar at the heading.",
-      "color": "neutral",
-      "bar": "heading"
+      "use": "Where things physically or virtually run: a plant, a data centre, a cloud account. Solid grey outline.",
+      "color": "neutral"
     },
     "zone": {
       "label": "Security or network zone",
@@ -58,11 +169,21 @@
       "color": "neutral",
       "dash": "8 4"
     },
+    "node": {
+      "label": "Server or runtime",
+      "use": "A server, virtual machine or cluster that runs the elements inside it. Solid grey outline.",
+      "color": "neutral"
+    },
+    "subsystem": {
+      "label": "Subsystem",
+      "use": "A part of a system shown as one group. Grey outline with a tab.",
+      "color": "neutral",
+      "tab": true
+    },
     "system": {
       "label": "Faclon platform",
-      "use": "The boundary of the Faclon platform. Brand outline with a full side bar. Use once per diagram where possible.",
-      "color": "faclon",
-      "bar": "full"
+      "use": "The boundary of the Faclon platform. Brand outline. Use once per diagram where possible.",
+      "color": "faclon"
     }
   },
   "connectors": {
@@ -77,11 +198,88 @@
       "color": "line",
       "dash": "8 4"
     },
+    "dependency": {
+      "label": "Dependency",
+      "use": "One part needs another to work; no data moves.",
+      "color": "line",
+      "dash": "4 3"
+    },
     "sync": {
       "label": "Scheduled sync",
       "use": "Batch, scheduled or asynchronous exchange.",
       "color": "line",
       "dash": "2 4"
+    },
+    "redundant": {
+      "label": "Redundant link",
+      "use": "Two parallel links, so one can fail.",
+      "color": "line",
+      "style": "double"
+    },
+    "tunnel": {
+      "label": "Encrypted tunnel",
+      "use": "A VPN or other private connection over a shared network.",
+      "color": "line",
+      "style": "tunnel"
+    }
+  },
+  "endings": {
+    "arrow": {
+      "use": "Direction of the flow (default)."
+    },
+    "bar": {
+      "label": "Stops here",
+      "use": "The flow is blocked or ends here, for example at a firewall."
+    },
+    "circle": {
+      "label": "Subscribes",
+      "use": "The receiver listens for events."
+    },
+    "circle-open": {
+      "label": "Optional",
+      "use": "The link may be left out."
+    },
+    "diamond": {
+      "label": "Part of",
+      "use": "The element belongs to the other and cannot exist without it."
+    },
+    "diamond-open": {
+      "label": "Shared by",
+      "use": "The element is used by the other but exists on its own."
+    },
+    "none": {
+      "use": "A plain relation without direction."
+    }
+  },
+  "routing": {
+    "rounded": {
+      "label": "Rounded elbow",
+      "use": "Default."
+    },
+    "square": {
+      "label": "Square elbow",
+      "use": "Technical schematics."
+    },
+    "straight": {
+      "label": "Straight",
+      "use": "Simple networks of small nodes. Goes directly, so leave free space between nodes."
+    },
+    "bezier": {
+      "label": "Bezier",
+      "use": "Trees and hierarchies."
+    }
+  },
+  "artboards": {
+    "widths": [
+      1584,
+      1312,
+      1080
+    ],
+    "ratios": {
+      "16:9": 1.7778,
+      "4:3": 1.3333,
+      "2:1": 2,
+      "1:1": 1
     }
   },
   "badges": {
@@ -108,6 +306,12 @@
         "bg-white"
       ],
       "node": "bg-white",
+      "tints": {
+        "faclon": "brand-50",
+        "neutral": "grey-50",
+        "actor": "grey-50"
+      },
+      "tunnel": "grey-300",
       "text": "text-grey-normal",
       "muted": "text-grey-subtle",
       "divider": "border-light",
@@ -133,6 +337,12 @@
         "bg-dark"
       ],
       "node": "bg-dark",
+      "tints": {
+        "faclon": "brand-1000",
+        "neutral": "grey-1200",
+        "actor": "grey-1200"
+      },
+      "tunnel": "grey-1000",
       "text": "text-on-dark-normal",
       "muted": "text-on-dark-subtle",
       "divider": "border-dark",
@@ -160,7 +370,8 @@
         "title": "body-medium-semibold",
         "detail": "body-medium-regular",
         "label": "body-small-regular",
-        "legend": "body-small-regular"
+        "legend": "body-small-regular",
+        "badgeText": "body-small-regular"
       },
       "node": 48,
       "icon": 24,
@@ -177,7 +388,8 @@
         "title": "body-large-semibold",
         "detail": "body-medium-regular",
         "label": "body-medium-regular",
-        "legend": "body-medium-regular"
+        "legend": "body-medium-regular",
+        "badgeText": "body-medium-regular"
       },
       "node": 64,
       "icon": 32,
@@ -200,9 +412,11 @@
     "descriptionWidth": 960,
     "minWidth": 640,
     "radius": "radius-large",
-    "bar": 4,
     "arrow": 8,
     "badge": 16,
+    "bullet": 8,
+    "smallGap": "space-4",
+    "unitCode": 28,
     "legendSwatch": 32,
     "legendGap": "space-4",
     "legendItemGap": "space-8",
@@ -218,11 +432,12 @@
   },
   "rules": [
     "Every diagram has a title that names its type and scope, and a legend. The legend is added automatically from what is used.",
+    "Pick the diagram type from the reference diagrams: platform, deployment, context, workflow, operational or hierarchy.",
     "Every icon has a text label. An icon never carries the meaning alone.",
-    "The node kind shows who owns it: Faclon (Brand icon block), customer (grey side bar), third party (dashed outline), person (circle). Do not swap kinds for looks.",
+    "The node kind shows who owns it: Faclon (Brand icon block), customer (solid grey outline), third party (dashed outline), person (circle). Do not swap kinds for looks.",
     "Grey is the default. Brand blue marks only what Faclon builds or runs. Green, Orange and Red appear only as status badges.",
     "Colour never works alone: every difference also has a shape, line style or label.",
-    "Line style shows the kind of flow: solid for data, long dashes for control, dots for scheduled sync. Label a connector with the protocol or the content, in a few words.",
+    "Line style shows the kind of flow: solid for data, long dashes for control, short dashes for a dependency, dots for scheduled sync, double for a redundant link, shaded for an encrypted tunnel. Label a connector with the protocol or the content, in a few words.",
     "Read left to right: plant, edge, platform, apps, people. Use top to bottom only when a layered view explains it better.",
     "Use groups for real boundaries (location, network zone, platform), at most three levels deep. Never group for decoration.",
     "Keep names short, in sentence case. Put long explanations outside the diagram.",
@@ -231,6 +446,827 @@
     "Use status badges for one purpose at a time, and never invent a status, site count or figure.",
     "Everything sits on the 8 px grid. Do not move, restyle or redraw parts of a rendered diagram by hand.",
     "If the diagram is shown smaller than 100%, offer a way to open or download it full size."
+  ],
+  "guide": [
+    {
+      "id": "examples",
+      "title": "Examples",
+      "parts": [
+        {
+          "text": [
+            "Six diagram types cover most needs. Pick the one that answers the reader's question, then replace the sample with your own systems."
+          ],
+          "examples": true
+        }
+      ]
+    },
+    {
+      "id": "nodes",
+      "title": "Nodes",
+      "parts": [
+        {
+          "text": [
+            "A diagram is made of nodes and connectors. Nodes come in three formats: bullet, small and large. The format sets how much room the text gets; the kind (Faclon, customer, third party, person) sets the colour and outline."
+          ]
+        },
+        {
+          "title": "Bullet nodes",
+          "text": [
+            "The most compact format, for trees, hierarchies and very dense networks. The label sits to the right of the shape, or centred below it. Do not mix bullets with other formats in one diagram, and keep names short."
+          ],
+          "figures": [
+            {
+              "id": "bullet-labels",
+              "caption": "Label below or to the right"
+            },
+            {
+              "id": "bullet-shapes",
+              "caption": "Shape and colour variations; each shape stands for one level or category"
+            }
+          ]
+        },
+        {
+          "title": "Small nodes",
+          "text": [
+            "For simple overviews and presentations, or next to large nodes in a detailed diagram. A small node always has an icon and carries more colour. Keep names and descriptions short."
+          ],
+          "points": [
+            "Rounded is the default.",
+            "Circle is only for people.",
+            "Square marks a named product, once it has been chosen.",
+            "Hexagon marks a shared service, diamond a decision, pill the system in focus."
+          ],
+          "figures": [
+            {
+              "id": "small-labels",
+              "caption": "Label below or to the right"
+            },
+            {
+              "id": "small-shapes",
+              "caption": "Shapes: rounded, square, circle, hexagon, diamond and pill"
+            }
+          ]
+        },
+        {
+          "title": "Large nodes",
+          "text": [
+            "For names and descriptions that need room, and for layouts with clear columns or rows such as platform, deployment and swimlane diagrams. This is the default format. There are two types: outlined, and colour block for Faclon components."
+          ],
+          "figures": [
+            {
+              "id": "large-icon",
+              "caption": "Large nodes with icons"
+            },
+            {
+              "id": "large-plain",
+              "caption": "Large nodes without icons; the colour block always needs an icon"
+            },
+            {
+              "id": "large-white",
+              "caption": "Variations on White"
+            },
+            {
+              "id": "large-subtle",
+              "caption": "Variations with a Subtle fill"
+            }
+          ]
+        },
+        {
+          "title": "Text behaviour in large nodes",
+          "text": [
+            "A node grows with its text and can hold other nodes. The colour block grows with the text of a node, and stays the size of the heading once the node holds others."
+          ],
+          "figures": [
+            {
+              "id": "text-outlined",
+              "caption": "Outlined node: one line, two lines, more lines, and expanded for nesting",
+              "wide": true
+            },
+            {
+              "id": "text-block",
+              "caption": "Colour block node: one line, two lines, more lines, and expanded for nesting",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Nesting",
+          "text": [
+            "A large node can expand into a group that holds large or small nodes. Use groups for real boundaries, at most three levels deep, and alternate the fill between Grey and White at each level."
+          ],
+          "figures": [
+            {
+              "id": "nesting-large",
+              "caption": "Large nodes inside a group"
+            },
+            {
+              "id": "nesting-small",
+              "caption": "Small nodes inside a group"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connectors",
+      "title": "Connectors",
+      "parts": [
+        {
+          "text": [
+            "Connectors show how nodes relate. The line style says what kind of relation it is and the ending says how it applies. Colour never carries the meaning alone: connectors stay grey, and every line style and special ending is explained in the legend."
+          ],
+          "figures": [
+            {
+              "id": "connector-lines",
+              "caption": "Line styles and their meaning"
+            },
+            {
+              "id": "connector-endings",
+              "caption": "Ending styles and their meaning"
+            }
+          ]
+        },
+        {
+          "title": "Routing",
+          "text": [
+            "Draw connectors at right angles on the grid, with rounded elbows by default. Use square elbows for technical schematics, straight lines for simple networks of small nodes, and bezier curves for trees. Use one routing per diagram."
+          ],
+          "figures": [
+            {
+              "id": "routing-square",
+              "caption": "Square elbow"
+            },
+            {
+              "id": "routing-rounded",
+              "caption": "Rounded elbow (default)"
+            },
+            {
+              "id": "routing-straight",
+              "caption": "Straight"
+            },
+            {
+              "id": "routing-bezier",
+              "caption": "Bezier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iconography",
+      "title": "Iconography",
+      "parts": [
+        {
+          "text": [
+            "Icons come from Lucide, the brand icon library. They are 24 px in nodes and 16 px in labels and badges. An icon is the dark text colour on light fills and White on filled marks; on the dark theme this reverses. Never colour an icon any other way."
+          ],
+          "figures": [
+            {
+              "id": "icons-fill",
+              "caption": "Dark or White icon, depending on the fill"
+            },
+            {
+              "id": "icons-products",
+              "caption": "Faclon products use the same icon in every diagram"
+            }
+          ]
+        },
+        {
+          "title": "Logos",
+          "text": [
+            "Use a logo only when the brand itself matters, and as a last resort. Third-party logos need permission and must follow the owner's guidelines. A square logo sits in a 24 × 24 px space on White. For a wide or tall logo, write the company name instead, with an icon or with none. The diagram tool does not place logos: it writes the name."
+          ],
+          "figures": [
+            {
+              "id": "logo-square",
+              "caption": "A square logo in the icon space"
+            },
+            {
+              "id": "logo-name",
+              "caption": "A company name, with or without an icon"
+            }
+          ]
+        },
+        {
+          "title": "Icon set",
+          "text": [
+            "One agreed icon for each concept, so the same thing always looks the same. Any other Lucide icon can be used when a concept is missing here."
+          ],
+          "icons": true
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "title": "Typography",
+      "parts": [
+        {
+          "text": [
+            "Titles use TASA Orbiter; everything inside the diagram uses Inter. Sizes are fixed for each output."
+          ],
+          "table": {
+            "columns": [
+              "Element",
+              "Standard",
+              "Slide",
+              "Faclon type style (standard / slide)"
+            ],
+            "rows": [
+              [
+                "Diagram title",
+                "24/32 px Semibold",
+                "32/38 px Semibold",
+                "heading-large-semibold / heading-xlarge-semibold"
+              ],
+              [
+                "Description",
+                "14/20 px Regular",
+                "16/24 px Regular",
+                "body-medium-regular / body-large-regular"
+              ],
+              [
+                "Node primary label",
+                "14/20 px Semibold",
+                "16/24 px Semibold",
+                "body-medium-semibold / body-large-semibold"
+              ],
+              [
+                "Node secondary text",
+                "14/20 px Regular",
+                "14/20 px Regular",
+                "body-medium-regular"
+              ],
+              [
+                "Connector label",
+                "12/18 px Regular",
+                "14/20 px Regular",
+                "body-small-regular / body-medium-regular"
+              ],
+              [
+                "Text badge",
+                "12/18 px Regular",
+                "14/20 px Regular",
+                "body-small-regular / body-medium-regular"
+              ],
+              [
+                "Legend",
+                "12/18 px Regular",
+                "14/20 px Regular",
+                "body-small-regular / body-medium-regular"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Alignment",
+          "text": [
+            "Text is left aligned. The exception is text below a bullet or small node, which is centred on the shape. One or two lines are centred vertically in the node; from three lines the text starts at the top, with an 8 px margin."
+          ],
+          "figures": [
+            {
+              "id": "type-alignment",
+              "caption": "How text sits as it grows",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Avoid",
+          "text": [],
+          "figures": [
+            {
+              "id": "type-dont-color",
+              "caption": "Don't change the colour of the text.",
+              "kind": "dont"
+            },
+            {
+              "id": "type-dont-caps",
+              "caption": "Don't use all caps, except for acronyms.",
+              "kind": "dont"
+            },
+            {
+              "id": "type-dont-size",
+              "caption": "Don't change type size, style or alignment.",
+              "kind": "dont"
+            },
+            {
+              "id": "type-dont-long",
+              "caption": "Don't use long names. Put longer descriptions outside the diagram.",
+              "kind": "dont"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grid",
+      "title": "Grid and spacing",
+      "parts": [
+        {
+          "title": "Drawing a node",
+          "text": [
+            "Every node is built on an 8 px grid. Small and large nodes start at 48 px high, with a 1 px outline, 24 px icon and 8 px corner radius."
+          ],
+          "table": {
+            "columns": [
+              "Property",
+              "Value",
+              "Faclon token"
+            ],
+            "rows": [
+              [
+                "Grid",
+                "8 px",
+                "space-4"
+              ],
+              [
+                "Node height",
+                "48 px (64 px on slides)",
+                "space-11 / none"
+              ],
+              [
+                "Outline",
+                "1 px",
+                "border-width-thin"
+              ],
+              [
+                "Connector",
+                "1.5 px",
+                "border-width-thick"
+              ],
+              [
+                "Corner radius",
+                "8 px",
+                "radius-large"
+              ],
+              [
+                "Icon in a node",
+                "24 px (32 px on slides)",
+                "space-8 / space-9"
+              ],
+              [
+                "Icon in a badge",
+                "16 px",
+                "space-6"
+              ],
+              [
+                "Text margin: bullet and small",
+                "8 px",
+                "space-4"
+              ],
+              [
+                "Text margin: large",
+                "16 px",
+                "space-6"
+              ],
+              [
+                "Margin inside a group",
+                "24 px",
+                "space-8"
+              ],
+              [
+                "Gap between nodes",
+                "16 px, or 48 px when linked",
+                "space-6 / space-11"
+              ],
+              [
+                "Canvas margin",
+                "40 px",
+                "space-10"
+              ]
+            ]
+          },
+          "figures": [
+            {
+              "id": "spec-bullet",
+              "caption": "Bullet node"
+            },
+            {
+              "id": "spec-small",
+              "caption": "Small node"
+            },
+            {
+              "id": "spec-large-icon",
+              "caption": "Large node with icon"
+            },
+            {
+              "id": "spec-large-plain",
+              "caption": "Large node without icon"
+            },
+            {
+              "id": "spec-radius",
+              "caption": "8 px corner radius"
+            },
+            {
+              "id": "spec-nesting",
+              "caption": "Spacing inside a group"
+            }
+          ]
+        },
+        {
+          "title": "Drawing on the grid",
+          "text": [
+            "Nodes, connectors and the points where they meet all snap to the 8 px grid. Line elements up with each other wherever possible; a 48 px overlay, the height of a node, helps. The diagram tool does this automatically."
+          ],
+          "figures": [
+            {
+              "id": "grid",
+              "caption": "Nodes and connectors on the 8 px grid, with the 48 px overlay",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Artboards",
+          "text": [
+            "Use few canvas sizes so diagrams stay consistent across a project: 1584, 1312 or 1080 px wide, at 16:9, 4:3, 2:1 or 1:1. Without an artboard the canvas fits the diagram."
+          ],
+          "figures": [
+            {
+              "id": "artboards",
+              "caption": "Standard widths and aspect ratios",
+              "wide": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "color",
+      "title": "Color",
+      "parts": [
+        {
+          "text": [
+            "Grey is the default. Brand marks what Faclon builds or runs. Green, Orange and Red appear only as status badges, never as categories. A legend is always needed."
+          ]
+        },
+        {
+          "title": "Color usage",
+          "text": [
+            "Never rely on colour alone: a label, shape, line style or icon always says the same thing. Primary colours draw outlines, colour blocks and connectors and keep at least 3:1 contrast. Secondary colours are only fills. Text keeps at least 4.5:1."
+          ],
+          "table": {
+            "columns": [
+              "Element",
+              "Light theme",
+              "Dark theme"
+            ],
+            "rows": [
+              [
+                "Canvas",
+                "White (bg-white)",
+                "Dark (bg-dark)"
+              ],
+              [
+                "Primary: Faclon",
+                "Brand 500 (border-brand)",
+                "Brand 400 (border-on-dark-brand)"
+              ],
+              [
+                "Primary: customer, third party",
+                "Grey 700 (text-grey-subtle)",
+                "Grey 500 (text-on-dark-muted)"
+              ],
+              [
+                "Primary: people",
+                "Grey 1300 (bg-dark)",
+                "White (bg-white)"
+              ],
+              [
+                "Connectors",
+                "Grey 700 (text-grey-subtle)",
+                "Grey 300 (text-on-dark-subtle)"
+              ],
+              [
+                "Secondary: nodes",
+                "White, or Subtle: Brand 50, Grey 50",
+                "Dark, or Subtle: Brand 1000, Grey 1200"
+              ],
+              [
+                "Secondary: groups",
+                "Grey 100 (bg-grey), then White",
+                "Grey 1200, then Dark"
+              ],
+              [
+                "Text: primary",
+                "Grey 1300 (text-grey-normal)",
+                "White (text-on-dark-normal)"
+              ],
+              [
+                "Text: secondary",
+                "Grey 700 (text-grey-subtle)",
+                "Grey 300 (text-on-dark-subtle)"
+              ],
+              [
+                "Status badges",
+                "Green 700, Orange 700, Red 600",
+                "Green 400, Orange 400, Red 400"
+              ]
+            ]
+          },
+          "figures": [
+            {
+              "id": "color-light",
+              "caption": "Light theme"
+            },
+            {
+              "id": "color-dark",
+              "caption": "Dark theme"
+            }
+          ]
+        },
+        {
+          "title": "Avoid",
+          "text": [],
+          "figures": [
+            {
+              "id": "color-dont-transparent",
+              "caption": "Don't leave nested nodes transparent; the colour of the child nodes becomes unclear.",
+              "kind": "dont"
+            },
+            {
+              "id": "color-dont-mix",
+              "caption": "Don't mix colours in one node. A node uses one colour family.",
+              "kind": "dont"
+            },
+            {
+              "id": "color-dont-contrast",
+              "caption": "Don't use low contrast for important parts, or drop the outline.",
+              "kind": "dont"
+            },
+            {
+              "id": "color-dont-fill",
+              "caption": "Don't rely on the fill to tell categories apart.",
+              "kind": "dont"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "additional",
+      "title": "Additional elements",
+      "parts": [
+        {
+          "text": [
+            "Extra layers of information, for when a diagram needs them. Everything used here is explained in the legend."
+          ]
+        },
+        {
+          "title": "Line styles",
+          "text": [
+            "On a node, the line style shows its state: solid is in place, dashed is planned, double is changing. Dashed on a grey node means a third-party service."
+          ],
+          "figures": [
+            {
+              "id": "add-lines",
+              "caption": "Solid, dashed and double lines on small and large nodes",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Indicator badges",
+          "text": [
+            "A 16 px badge on the top right corner adds one more meaning: a shape for a category, text of up to four characters for a number or code, or an icon for a status. Use badges for one purpose per diagram. Status colours are Green for healthy, Orange for at risk and Red for down."
+          ],
+          "figures": [
+            {
+              "id": "add-badges",
+              "caption": "Shape, text and status badges",
+              "wide": true
+            }
+          ]
+        },
+        {
+          "title": "Multiple instances",
+          "text": [
+            "Show repeated elements once, with two offset outlines behind, whatever the real number. The number goes in brackets after the name."
+          ],
+          "figures": [
+            {
+              "id": "add-multiple",
+              "caption": "Repeated small and large nodes",
+              "wide": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clarity",
+      "title": "Clarity",
+      "parts": [
+        {
+          "text": [
+            "A diagram must be easy to read before anything else. These rules apply to every diagram, whatever tool it is made with."
+          ],
+          "figures": [
+            {
+              "id": "clarity-legend",
+              "caption": "Add a legend that explains every colour, line, shape and badge.",
+              "kind": "do"
+            },
+            {
+              "id": "clarity-icons",
+              "caption": "Don't use an icon alone for essential information. Always add words.",
+              "kind": "dont"
+            },
+            {
+              "id": "clarity-zoom",
+              "caption": "Offer a way to open or download a diagram shown at less than 100%.",
+              "kind": "do"
+            },
+            {
+              "id": "clarity-nesting",
+              "caption": "Alternate the fill so nesting stays readable.",
+              "kind": "do"
+            },
+            {
+              "id": "clarity-redundant",
+              "caption": "Don't say the same thing twice with a colour, a shape and a badge.",
+              "kind": "dont"
+            },
+            {
+              "id": "clarity-mixed",
+              "caption": "Don't mix types of nodes when the difference has no meaning.",
+              "kind": "dont"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vocabulary",
+      "title": "Architecture vocabulary",
+      "parts": [
+        {
+          "text": [
+            "The terms used in architecture models, and how each one is drawn. Rounded corners mean logical (what is needed); square corners mean a named product has been chosen."
+          ]
+        },
+        {
+          "text": [],
+          "terms": [
+            {
+              "term": "System in focus",
+              "text": "The system the diagram is about, usually the Faclon platform.",
+              "figure": "vocab-system"
+            },
+            {
+              "term": "Actor",
+              "text": "A person, or an outside system, that uses the system in focus. People are circles; outside systems are customer or third-party nodes.",
+              "figure": "vocab-actor"
+            },
+            {
+              "term": "Node",
+              "text": "Something that runs software in one place: a server, a gateway, a virtual machine.",
+              "figure": "vocab-node"
+            },
+            {
+              "term": "Component",
+              "text": "A modular part of the software that offers its function through an interface. Marked with the component symbol on the right.",
+              "figure": "vocab-component"
+            },
+            {
+              "term": "Deployment unit",
+              "text": "What is installed on a node, listed inside it with a code: data, presentation, execution or installation. A T in front means a technical unit.",
+              "figure": "vocab-units"
+            },
+            {
+              "term": "Location",
+              "text": "A place where things run: a plant, a data centre, a cloud account.",
+              "figure": "vocab-location"
+            },
+            {
+              "term": "Zone",
+              "text": "Elements that share one security or network rule, such as an OT network or DMZ.",
+              "figure": "vocab-zone"
+            },
+            {
+              "term": "Subsystem",
+              "text": "A part of a system shown as one group, drawn with a tab.",
+              "figure": "vocab-subsystem"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mapping",
+      "title": "IBM to Faclon mapping",
+      "parts": [
+        {
+          "text": [
+            "The structure of this section follows the IBM Design Language guidance for technical diagrams. This table shows what each IBM choice became in the Faclon system."
+          ],
+          "table": {
+            "columns": [
+              "Topic",
+              "IBM",
+              "Faclon"
+            ],
+            "rows": [
+              [
+                "Typeface",
+                "IBM Plex Sans",
+                "TASA Orbiter for the title, Inter for the rest"
+              ],
+              [
+                "Primary label",
+                "14/18 px Semibold",
+                "14/20 px Semibold (body-medium-semibold)"
+              ],
+              [
+                "Secondary text",
+                "14/18 px Regular",
+                "14/20 px Regular (body-medium-regular)"
+              ],
+              [
+                "Connector label, text badge",
+                "12/16 px Regular",
+                "12/18 px Regular (body-small-regular)"
+              ],
+              [
+                "Canvas",
+                "White; Gray 100 on dark",
+                "White; Grey 1300 on dark"
+              ],
+              [
+                "Primary colours, light",
+                "Color 50–80 or Black",
+                "Brand 500, Grey 700 or Grey 1300"
+              ],
+              [
+                "Primary colours, dark",
+                "Color 30–50 or White",
+                "Brand 400, Grey 500, Grey 300 or White"
+              ],
+              [
+                "Secondary colours, light",
+                "White or Color 10",
+                "White, Grey 100, or Subtle (Brand 50, Grey 50)"
+              ],
+              [
+                "Secondary colours, dark",
+                "Gray 100 or Color 90",
+                "Grey 1300, Grey 1200 or Brand 1000"
+              ],
+              [
+                "Text",
+                "Black; White on dark",
+                "Grey 1300 and Grey 700; White and Grey 300 on dark"
+              ],
+              [
+                "Category colours",
+                "The full palette",
+                "Brand and Grey only, told apart by shape and line; Green, Orange and Red are kept for status"
+              ],
+              [
+                "Alert colours in badges",
+                "Carbon alert colours",
+                "Green 700, Orange 700, Red 600"
+              ],
+              [
+                "UI icons",
+                "IBM icon library",
+                "Lucide"
+              ],
+              [
+                "App icons",
+                "IBM app icons",
+                "One fixed Lucide icon for each Faclon product"
+              ],
+              [
+                "Large node types",
+                "Outlined, side bar, colour block",
+                "Outlined and colour block; the side bar is not used"
+              ],
+              [
+                "Corners",
+                "Square or 8 px radius",
+                "8 px by default; square means a named product"
+              ],
+              [
+                "Grid, node, icon, outline",
+                "8, 48, 24 and 1 px",
+                "The same"
+              ],
+              [
+                "Margin inside a group",
+                "16 px",
+                "24 px, to leave room for connectors"
+              ],
+              [
+                "Artboards",
+                "1584, 1312, 1080 px; 16:9, 4:3, 2:1, 1:1",
+                "The same"
+              ]
+            ]
+          }
+        }
+      ]
+    }
   ],
   "iconSet": [
     {
@@ -462,6 +1498,36 @@
       "id": "maintenance",
       "label": "Maintenance",
       "icon": "wrench"
+    },
+    {
+      "id": "start",
+      "label": "Start",
+      "icon": "play"
+    },
+    {
+      "id": "end",
+      "label": "End",
+      "icon": "flag"
+    },
+    {
+      "id": "decision",
+      "label": "Decision",
+      "icon": "circle-question-mark"
+    },
+    {
+      "id": "work-order",
+      "label": "Work order / task",
+      "icon": "clipboard-list"
+    },
+    {
+      "id": "review",
+      "label": "Review / approval",
+      "icon": "clipboard-check"
+    },
+    {
+      "id": "log",
+      "label": "Log / record",
+      "icon": "notebook-pen"
     }
   ],
   "icons": {
@@ -474,7 +1540,10 @@
     "camera": [["path", {"d": "M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"}], ["circle", {"cx": "12", "cy": "13", "r": "3"}]],
     "chart-line": [["path", {"d": "M3 3v16a2 2 0 0 0 2 2h16"}], ["path", {"d": "m19 9-5 5-4-4-3 3"}]],
     "check": [["path", {"d": "M20 6 9 17l-5-5"}]],
+    "circle-question-mark": [["circle", {"cx": "12", "cy": "12", "r": "10"}], ["path", {"d": "M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"}], ["path", {"d": "M12 17h.01"}]],
     "circuit-board": [["rect", {"width": "18", "height": "18", "x": "3", "y": "3", "rx": "2"}], ["path", {"d": "M11 9h4a2 2 0 0 0 2-2V3"}], ["circle", {"cx": "9", "cy": "9", "r": "2"}], ["path", {"d": "M7 21v-4a2 2 0 0 1 2-2h4"}], ["circle", {"cx": "15", "cy": "15", "r": "2"}]],
+    "clipboard-check": [["rect", {"width": "8", "height": "4", "x": "8", "y": "2", "rx": "1", "ry": "1"}], ["path", {"d": "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}], ["path", {"d": "m9 14 2 2 4-4"}]],
+    "clipboard-list": [["rect", {"width": "8", "height": "4", "x": "8", "y": "2", "rx": "1", "ry": "1"}], ["path", {"d": "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}], ["path", {"d": "M12 11h4"}], ["path", {"d": "M12 16h4"}], ["path", {"d": "M8 11h.01"}], ["path", {"d": "M8 16h.01"}]],
     "cloud": [["path", {"d": "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"}]],
     "cog": [["path", {"d": "M11 10.27 7 3.34"}], ["path", {"d": "m11 13.73-4 6.93"}], ["path", {"d": "M12 22v-2"}], ["path", {"d": "M12 2v2"}], ["path", {"d": "M14 12h8"}], ["path", {"d": "m17 20.66-1-1.73"}], ["path", {"d": "m17 3.34-1 1.73"}], ["path", {"d": "M2 12h2"}], ["path", {"d": "m20.66 17-1.73-1"}], ["path", {"d": "m20.66 7-1.73 1"}], ["path", {"d": "m3.34 17 1.73-1"}], ["path", {"d": "m3.34 7 1.73 1"}], ["circle", {"cx": "12", "cy": "12", "r": "2"}], ["circle", {"cx": "12", "cy": "12", "r": "8"}]],
     "container": [["path", {"d": "M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z"}], ["path", {"d": "M10 21.9V14L2.1 9.1"}], ["path", {"d": "m10 14 11.9-6.9"}], ["path", {"d": "M14 19.8v-8.1"}], ["path", {"d": "M18 17.5V9.4"}]],
@@ -487,6 +1556,7 @@
     "factory": [["path", {"d": "M12 16h.01"}], ["path", {"d": "M16 16h.01"}], ["path", {"d": "M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"}], ["path", {"d": "M8 16h.01"}]],
     "fan": [["path", {"d": "M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618z"}], ["path", {"d": "M12 12v.01"}]],
     "file-text": [["path", {"d": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"}], ["path", {"d": "M14 2v5a1 1 0 0 0 1 1h5"}], ["path", {"d": "M10 9H8"}], ["path", {"d": "M16 13H8"}], ["path", {"d": "M16 17H8"}]],
+    "flag": [["path", {"d": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"}]],
     "flame": [["path", {"d": "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"}]],
     "flask-conical": [["path", {"d": "M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"}], ["path", {"d": "M6.453 15h11.094"}], ["path", {"d": "M8.5 2h7"}]],
     "gauge": [["path", {"d": "m12 14 4-4"}], ["path", {"d": "M3.34 19a10 10 0 1 1 17.32 0"}]],
@@ -497,10 +1567,14 @@
     "layers": [["path", {"d": "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"}], ["path", {"d": "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"}], ["path", {"d": "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"}]],
     "layout-dashboard": [["rect", {"width": "7", "height": "9", "x": "3", "y": "3", "rx": "1"}], ["rect", {"width": "7", "height": "5", "x": "14", "y": "3", "rx": "1"}], ["rect", {"width": "7", "height": "9", "x": "14", "y": "12", "rx": "1"}], ["rect", {"width": "7", "height": "5", "x": "3", "y": "16", "rx": "1"}]],
     "lock": [["rect", {"width": "18", "height": "11", "x": "3", "y": "11", "rx": "2", "ry": "2"}], ["path", {"d": "M7 11V7a5 5 0 0 1 10 0v4"}]],
+    "maximize-2": [["path", {"d": "M15 3h6v6"}], ["path", {"d": "m21 3-7 7"}], ["path", {"d": "m3 21 7-7"}], ["path", {"d": "M9 21H3v-6"}]],
     "monitor-cog": [["path", {"d": "M12 17v4"}], ["path", {"d": "m14.305 7.53.923-.382"}], ["path", {"d": "m15.228 4.852-.923-.383"}], ["path", {"d": "m16.852 3.228-.383-.924"}], ["path", {"d": "m16.852 8.772-.383.923"}], ["path", {"d": "m19.148 3.228.383-.924"}], ["path", {"d": "m19.53 9.696-.382-.924"}], ["path", {"d": "m20.772 4.852.924-.383"}], ["path", {"d": "m20.772 7.148.924.383"}], ["path", {"d": "M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"}], ["path", {"d": "M8 21h8"}], ["circle", {"cx": "18", "cy": "6", "r": "3"}]],
     "network": [["rect", {"x": "16", "y": "16", "width": "6", "height": "6", "rx": "1"}], ["rect", {"x": "2", "y": "16", "width": "6", "height": "6", "rx": "1"}], ["rect", {"x": "9", "y": "2", "width": "6", "height": "6", "rx": "1"}], ["path", {"d": "M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"}], ["path", {"d": "M12 12V8"}]],
+    "notebook-pen": [["path", {"d": "M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"}], ["path", {"d": "M2 6h4"}], ["path", {"d": "M2 10h4"}], ["path", {"d": "M2 14h4"}], ["path", {"d": "M2 18h4"}], ["path", {"d": "M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"}]],
     "package": [["path", {"d": "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"}], ["path", {"d": "M12 22V12"}], ["polyline", {"points": "3.29 7 12 12 20.71 7"}], ["path", {"d": "m7.5 4.27 9 5.15"}]],
+    "play": [["path", {"d": "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"}]],
     "plug": [["path", {"d": "M12 22v-5"}], ["path", {"d": "M15 8V2"}], ["path", {"d": "M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"}], ["path", {"d": "M9 8V2"}]],
+    "puzzle": [["path", {"d": "M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"}]],
     "radio": [["path", {"d": "M16.247 7.761a6 6 0 0 1 0 8.478"}], ["path", {"d": "M19.075 4.933a10 10 0 0 1 0 14.134"}], ["path", {"d": "M4.925 19.067a10 10 0 0 1 0-14.134"}], ["path", {"d": "M7.753 16.239a6 6 0 0 1 0-8.478"}], ["circle", {"cx": "12", "cy": "12", "r": "2"}]],
     "robot-arm": [["path", {"d": "M12 21 7.5 8.322"}], ["path", {"d": "m14 7 1.75-3.767a.5.5 0 0 1 .662-.172L20 5.005"}], ["path", {"d": "m20 8.998-3.588 1.944a.5.5 0 0 1-.662-.172L14 7H8"}], ["path", {"d": "M3.486 21h10"}], ["path", {"d": "M5 21V8.732"}], ["circle", {"cx": "6", "cy": "7", "r": "2"}]],
     "router": [["rect", {"width": "20", "height": "8", "x": "2", "y": "14", "rx": "2"}], ["path", {"d": "M6.01 18H6"}], ["path", {"d": "M10.01 18H10"}], ["path", {"d": "M15 10v4"}], ["path", {"d": "M17.84 7.17a4 4 0 0 0-5.66 0"}], ["path", {"d": "M20.66 4.34a8 8 0 0 0-11.31 0"}]],

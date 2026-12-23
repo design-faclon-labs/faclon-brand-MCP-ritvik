@@ -5,6 +5,7 @@ import { resolveTokens } from "./index.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const G = 8; // routing grid
+const BADGE_SHAPES = ["circle", "triangle", "diamond", "square"];
 const up = (v, step = G) => Math.ceil(v / step - 1e-6) * step;
 const width = (s, f) => String(s).length * f.size * (f.weight >= 600 ? 0.58 : 0.54);
 
@@ -22,32 +23,66 @@ function wrap(s, f, maxW) {
 }
 
 const isGroup = (e) => Array.isArray(e.children);
+/** Node format: people are always small, everything else is large unless it says otherwise. */
+const formatOf = (e, S) => e.format ?? (S.nodes[e.kind ?? "existing"].shape === "circle" ? "small" : "large");
+const shapeOf = (e, S) => e.shape ?? S.nodes[e.kind ?? "existing"].shape ?? "rounded";
 const count = (e) => (e.instances > 1 ? `${e.title} (${e.instances})` : e.title);
 
 /** Problems with diagram data (empty = fine). icons = names that can be drawn. */
 export function validateArchitecture(spec, data, icons) {
-  const errs = [], ids = new Map();
+  const errs = [], ids = new Map(), used = new Set();
   const oneOf = (v, set, what) => { if (!(v in set)) errs.push(`${what} "${v}" is not one of: ${Object.keys(set).join(", ")}`); };
   if (!data?.title) errs.push("title is required: name the diagram type and its scope");
   const visit = (e, path) => {
-    const at = e.id ?? path;
-    if (!e.id) errs.push(`${path}: every element needs an id`);
-    else if (ids.has(e.id)) errs.push(`duplicate id "${e.id}"`);
-    ids.set(e.id, e);
-    if (!e.title) errs.push(`${at}: every element needs a title (an icon never stands alone)`);
+    const at = e.id ?? path, plain = isGroup(e) && e.kind === "none";
+    if (!e.id && !plain) errs.push(`${path}: every element needs an id`);
+    else if (e.id && ids.has(e.id)) errs.push(`duplicate id "${e.id}"`);
+    if (e.id) ids.set(e.id, e);
+    if (!e.title && !plain) errs.push(`${at}: every element needs a title (an icon never stands alone)`);
+    if (e.over) errs.push(`${at}: elements cannot be restyled`);
     if (isGroup(e)) {
-      oneOf(e.kind ?? "location", spec.groups, `${at}: group kind`);
+      if (!plain) oneOf(e.kind ?? "location", spec.groups, `${at}: group kind`);
+      if (e.shape && !["rounded", "square"].includes(e.shape)) errs.push(`${at}: a group is rounded or square`);
       if (!e.children.length) errs.push(`${at}: a group needs at least one child`);
       e.children.forEach((c, i) => visit(c, `${at}.children[${i}]`));
     } else {
-      oneOf(e.kind ?? "existing", spec.nodes, `${at}: node kind`);
+      const kind = e.kind ?? "existing", person = spec.nodes[kind]?.shape === "circle";
+      oneOf(kind, spec.nodes, `${at}: node kind`);
+      if (e.format) oneOf(e.format, spec.formats, `${at}: format`);
+      if (person && e.format === "large") errs.push(`${at}: a person is a small or bullet node`);
+      if (e.format === "small" && !e.icon) errs.push(`${at}: a small node always needs an icon`);
+      if (e.label) oneOf(e.label, { below: 1, right: 1 }, `${at}: label`);
+      if (e.shape && e.format === "bullet") oneOf(e.shape, spec.bulletShapes, `${at}: bullet shape`);
+      else if (e.shape) {
+        oneOf(e.shape, spec.shapes, `${at}: shape`);
+        if (person !== (e.shape === "circle")) errs.push(`${at}: circles are for people, and people are always circles`);
+        if (["hexagon", "diamond"].includes(e.shape) && e.format !== "small") errs.push(`${at}: ${e.shape} needs format "small"`);
+      }
+      if (e.line) {
+        oneOf(e.line, spec.nodeLines, `${at}: line`);
+        if (e.line === "dashed" && kind !== "faclon") errs.push(`${at}: a dashed line means planned and works only on Faclon components; third-party services are already dashed`);
+      }
+      for (const u of e.units ?? []) if (!u.name || !spec.deploymentUnits.some((d) => d.id === u.type)) errs.push(`${at}: units are { type: ${spec.deploymentUnits.map((d) => d.id).join(" | ")}, name }`);
       if (e.status) oneOf(e.status, spec.badges, `${at}: status`);
+      if (e.badge) {
+        if (String(e.badge).length > 4 && !BADGE_SHAPES.includes(e.badge)) errs.push(`${at}: a text badge holds up to 4 characters`);
+        if (!data.badgeLegend?.[e.badge] && (BADGE_SHAPES.includes(e.badge) || !data.badgeLegend?.text)) errs.push(`${at}: say what badge "${e.badge}" means in badgeLegend`);
+      }
+      if (e.status) used.add("status"); if (e.badge) used.add(BADGE_SHAPES.includes(e.badge) ? "shape" : "text");
     }
     if (e.icon && icons && !icons.has(e.icon)) errs.push(`${at}: no icon "${e.icon}". Use a name from the architecture icon set, or search_icons`);
   };
   if (!data?.children?.length) errs.push("children is required: at least one group or node");
   (data?.children ?? []).forEach((c, i) => visit(c, `children[${i}]`));
+  if (used.size > 1) errs.push(`badges serve one purpose per diagram; this one mixes ${[...used].join(" and ")} badges`);
+  oneOf(data?.theme ?? "light", spec.themes, "theme"); oneOf(data?.size ?? "standard", spec.sizes, "size");
+  oneOf(data?.routing ?? "rounded", spec.routing, "routing");
+  if (data?.nodeFill) oneOf(data.nodeFill, { white: 1, subtle: 1 }, "nodeFill");
+  if (data?.ratio) { oneOf(data.ratio, spec.artboards.ratios, "ratio"); if (!data.artboard) errs.push("ratio needs an artboard"); }
+  if (data?.artboard && data.artboard !== "auto" && !spec.artboards.widths.includes(Number(data.artboard))) errs.push(`artboard is "auto" or one of: ${spec.artboards.widths.join(", ")}`);
   for (const c of data?.connectors ?? []) {
+    for (const end of ["start", "end"]) if (c[end]) oneOf(c[end], spec.endings, `connector ${c.from} → ${c.to}: ${end}`);
+    for (const end of ["from", "to"]) if (ids.get(c[end])?.kind === "none") errs.push(`connector ${c.from} → ${c.to}: connect to an element, not to an invisible group`);
     for (const end of ["from", "to"]) if (!ids.has(c[end])) errs.push(`connector ${c.from} → ${c.to}: no element "${c[end]}"`);
     oneOf(c.type ?? "data", spec.connectors, `connector ${c.from} → ${c.to}: type`);
     if (c.direction) oneOf(c.direction, { one: 1, both: 1, none: 1 }, `connector ${c.from} → ${c.to}: direction`);
@@ -63,19 +98,27 @@ export function validateArchitecture(spec, data, icons) {
 /** Smallest size of every element; stores lines, sizes and gaps on a private copy. */
 function measure(e, S, links) {
   if (!isGroup(e)) {
-    const n = S.nodes[e.kind ?? "existing"], pad = S.pad;
-    if (n.shape === "circle") {
-      e.w = up(e.width ?? S.actorWidth, 16);
-      e.tl = wrap(count(e), S.title, e.w);
-      e.dl = wrap(e.detail, S.detail, e.w);
-      e.h = up(S.node + pad / 2 + e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight, 16);
-    } else {
+    const n = S.nodes[e.kind ?? "existing"], pad = S.pad, fmt = (e.fmt = formatOf(e, S)), text = () => e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight;
+    e.units ??= [];
+    if (fmt === "large") {
+      const aside = e.component ? S.badge + pad / 2 : 0;
       e.w = up(e.width ?? S.nodeWidth, 16);
-      e.textX = e.icon ? (n.block ? S.node + pad : pad * 2 + S.icon) : pad;
-      e.tl = wrap(count(e), S.title, e.w - e.textX - pad);
-      e.dl = wrap(e.detail, S.detail, e.w - e.textX - pad);
-      e.h = Math.max(S.node, up(e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight + pad, 16));
+      e.textX = e.icon ? (n.block && e.shape !== "pill" ? S.node + pad : pad * 2 + S.icon) : pad;
+      e.tl = wrap(count(e), S.title, e.w - e.textX - pad - aside);
+      e.dl = wrap(e.detail, S.detail, e.w - e.textX - pad - aside);
+      // One or two lines fit the default height; from three lines the node grows.
+      e.h = e.tl.length + e.dl.length + e.units.length > 2 ? Math.max(S.node, up(text() + e.units.length * S.detail.lineHeight + pad, 16)) : S.node;
+      return e;
     }
+    e.label ??= fmt === "bullet" ? "right" : "below";
+    const below = e.label === "below", wide = { diamond: 4 / 3, pill: 5 / 3 }[e.shape];
+    e.mw = wide && fmt === "small" ? up(S.node * wide, 16) : S.node; e.mh = e.shape === "diamond" ? e.mw : S.node;
+    e.textX = fmt === "bullet" ? S.bullet + S.smallGap : e.mw + S.smallGap;
+    const room = below ? up(e.width ?? S.actorWidth, 16) : (e.width ?? S.nodeWidth) - e.textX;
+    e.tl = wrap(count(e), S.title, room); e.dl = wrap(e.detail, S.detail, room);
+    const longest = Math.max(...e.tl.map((t) => width(t, S.title)), ...e.dl.map((t) => width(t, S.detail)));
+    if (below) { e.w = room; e.h = up((fmt === "bullet" ? G * 2 : e.mh + S.smallGap) + text(), 16); }
+    else { e.w = up(e.textX + longest, 16); e.h = Math.max(fmt === "bullet" ? 32 : e.mh, up(text(), 16)); }
     return e;
   }
   e.children.forEach((c) => measure(c, S, links));
@@ -86,29 +129,31 @@ function measure(e, S, links) {
   const idx = (id) => kids.findIndex((k) => holds(k, id));
   e.gaps = kids.slice(1).map((_, i) => {
     let g = isGroup(kids[i]) && isGroup(kids[i + 1]) ? S.gapGroup : 0;
+    const tight = !row && kids[i].fmt === "bullet" && kids[i + 1].fmt === "bullet" && kids[i].label === "right";
     for (const l of links) {
       const a = idx(l.from), b = idx(l.to);
       if (a < 0 || b < 0 || Math.min(a, b) > i || Math.max(a, b) <= i) continue;
       const wide = l.lines?.length ? Math.max(...l.lines.map((t) => width(t, S.label))) : 0;
       g = Math.max(g, S.gapLinked, row && Math.abs(a - b) === 1 ? wide + S.gapLabel : 0, !row && l.lines?.length ? l.lines.length * S.label.lineHeight + S.gapLabel : 0);
     }
-    return up(g || S.gap, 16);
+    return tight && !g ? 0 : up(g || S.gap, 16);
   });
   const sum = e.gaps.reduce((a, b) => a + b, 0);
   const main = kids.reduce((a, k) => a + (row ? k.w : k.h), 0) + sum;
   const cross = Math.max(...kids.map((k) => (row ? k.h : k.w)));
-  if (e.root) { e.head = 0; e.p = 0; }
+  const plain = (e.plain = e.root || e.kind === "none");
+  if (plain) { e.head = 0; e.p = 0; e.tl = []; e.dl = []; }
   else {
     e.p = S.groupPad;
     const inner = Math.max(row ? main : cross, up(Math.min(S.nodeWidth, width(e.title, S.title) + S.icon + e.p), 16));
-    const tx = e.icon ? S.icon + S.pad / 2 : 0;
+    const tx = e.icon ? (e.block ? S.node + S.pad - e.p : S.icon + S.pad / 2) : 0;
     e.tl = wrap(e.title, S.title, inner - tx);
     e.dl = wrap(e.detail, S.detail, inner - tx);
     e.head = Math.max(S.node, up(e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight + e.p, 16));
     e.minInner = inner;
   }
-  e.w = up((e.root ? (row ? main : cross) : e.minInner) + e.p * 2, 16);
-  e.h = up((row ? cross : main) + e.head + e.p, 16);
+  e.w = up((plain ? (row ? main : cross) : e.minInner) + e.p * 2, 16);
+  e.h = up((row ? cross : main) + e.head + e.p);
   e.main = main;
   return e;
 }
@@ -119,6 +164,7 @@ function place(e, x, y, w, h, depth, S) {
   if (!isGroup(e)) return;
   const row = e.dir === "row", ix = x + e.p, iy = y + e.head, iw = w - e.p * 2, ih = h - e.head - e.p;
   const free = Math.max(0, (row ? iw : ih) - e.main);
+  const next = e.kind === "none" ? depth : depth + 1; // invisible groups do not count as a level
   const grow = e.children.filter(isGroup);
   const extra = grow.length ? Math.floor(free / grow.length / 16) * 16 : 0;
   let at = (row ? ix : iy) + (grow.length ? 0 : up(free / 2 - 7, 16));
@@ -126,12 +172,12 @@ function place(e, x, y, w, h, depth, S) {
     const more = isGroup(k) ? extra : 0;
     if (row) {
       const kh = isGroup(k) ? ih : k.h;
-      place(k, at, iy + (isGroup(k) ? 0 : Math.round((ih - kh) / 32) * 16), k.w + more, kh, depth + 1, S);
+      place(k, at, iy + (isGroup(k) ? 0 : Math.round((ih - kh) / 32) * 16), k.w + more, kh, next, S);
       at += k.w + (e.gaps[i] ?? 0);
     } else {
-      const circle = !isGroup(k) && S.nodes[k.kind ?? "existing"].shape === "circle";
-      const kw = circle ? k.w : iw;
-      place(k, ix + (circle ? Math.round((iw - kw) / 32) * 16 : 0), at, kw, k.h + more, depth + 1, S);
+      // Large nodes fill their group; small nodes and free-standing ones are centred; bullets line up on the left.
+      const free = !isGroup(k) && (k.fmt !== "large" || e.plain), kw = free ? k.w : iw;
+      place(k, ix + (free && !(k.fmt === "bullet" && k.label === "right") ? Math.round((iw - kw) / 32) * 16 : 0), at, kw, k.h + more, next, S);
       at += k.h + (e.gaps[i] ?? 0);
     }
   });
@@ -139,10 +185,36 @@ function place(e, x, y, w, h, depth, S) {
 
 // ---------- routing ----------
 
-/** The box a connector attaches to: the circle for actors, the whole box otherwise. */
-const anchor = (e, S) => (!isGroup(e) && S.nodes[e.kind ?? "existing"].shape === "circle" ? { x: e.x + (e.w - S.node) / 2, y: e.y, w: S.node, h: S.node, foot: e.y + e.h, pile: e.pile } : e);
-/** Where a line meets one side of a box: under the caption of a person, outside the offset outlines of repeated nodes. */
-const attach = (box, side, at) => (side === "left" ? [box.x, at] : side === "right" ? [box.x + box.w + (box.pile ?? 0), at] : side === "top" ? [at, box.y - (box.pile ?? 0)] : [at, box.foot ?? box.y + box.h]);
+/** The box a connector attaches to: the mark of a small node, the whole box otherwise. */
+const anchor = (e, S) => {
+  if (isGroup(e) || e.fmt === "large") return e;
+  const below = e.label === "below", cx = e.x + e.w / 2, foot = below ? e.y + e.h : undefined;
+  if (e.fmt === "bullet") return below ? { x: cx - G, y: e.y, w: G * 2, h: G * 2, foot } : { x: e.x, y: e.y, w: e.w, h: e.h };
+  const shape = shapeOf(e, S);
+  return { x: below ? cx - e.mw / 2 : e.x, y: below ? e.y : e.y + (e.h - e.mh) / 2, w: e.mw, h: e.mh, foot, endX: below ? undefined : e.x + e.w, pile: e.pile, shape: ["circle", "diamond", "hexagon"].includes(shape) ? shape : undefined };
+};
+/** Where a line meets one side of a box: past the label of a small node, outside the offset outlines of repeated nodes. */
+const attach = (box, side, at) => (side === "left" ? [box.x, at] : side === "right" ? [box.endX ?? box.x + box.w + (box.pile ?? 0), at] : side === "top" ? [at, box.y - (box.pile ?? 0)] : [at, box.foot ?? box.y + box.h]);
+/** Distance from the bounding box to the outline of a round or pointed mark, off units from the middle of a side. */
+const inset = (box, vertical, off) => {
+  const half = (vertical ? box.h : box.w) / 2;
+  if (box.shape === "circle") return half - Math.sqrt(Math.max(0, half * half - off * off));
+  if (box.shape === "diamond") return off;
+  return vertical ? (off / half) * (box.w / 4) : 0;
+};
+/** Straight and bezier connectors go directly from outline to outline. */
+function direct(l) {
+  const mid = (b, s) => attach(b, s, s === "left" || s === "right" ? b.y + b.h / 2 : b.x + b.w / 2), c = (b) => [b.x + b.w / 2, b.y + b.h / 2];
+  const apart = l.B.x >= l.A.x + l.A.w ? ["right", "left"] : l.A.x >= l.B.x + l.B.w ? ["left", "right"] : sides(l.A, l.B);
+  l.sa = l.fromSide ?? apart[0]; l.sb = l.toSide ?? apart[1];
+  l.pts = [mid(l.A, l.sa), mid(l.B, l.sb)];
+  if (l.routing !== "straight") return;
+  [[l.A, l.B, l.fromSide], [l.B, l.A, l.toSide]].forEach(([me, other, fixed], i) => {
+    if (!me.shape || fixed) return;
+    const [x, y] = c(me), [ox, oy] = c(other), d = Math.hypot(ox - x, oy - y), r = me.w / 2;
+    l.pts[i] = [x + ((ox - x) / d) * r, y + ((oy - y) / d) * r];
+  });
+}
 
 function sides(a, b) {
   const gx = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w)), gy = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h));
@@ -245,7 +317,7 @@ function placeLabels(links, solid, borders, S) {
     let best = null;
     l.pts.slice(1).forEach((q, i) => {
       const p = l.pts[i], len = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
-      for (let k = 0; k <= len; k += G) {
+      for (let k = l.routing === "bezier" ? len / 2 : 0; k <= len; k += l.routing === "bezier" ? len : G) {
         const cx = p[0] + ((q[0] - p[0]) * k) / (len || 1), cy = p[1] + ((q[1] - p[1]) * k) / (len || 1), b = { x: cx - w / 2, y: cy - h / 2, w, h };
         let bad = Math.abs(k - len / 2) / 40 - len / 400;
         if (p[1] === q[1] && len < w + 24) bad += 4;
@@ -263,198 +335,279 @@ function placeLabels(links, solid, borders, S) {
 
 // ---------- drawing ----------
 
-/**
- * Render a diagram. data: { title, description?, theme?, size?, layout?, children, connectors? }.
- * icons: Lucide nodes by name (defaults to the set embedded in architecture.json).
- * bare: draw only the elements, without title and legend (for specimens in the guidelines, never for real use).
- */
-export function renderArchitecture(spec, data, ctx, { icons, bare = false } = {}) {
+/** Draws single elements at given positions in one theme and size. Real diagrams and the guide's figures share it. */
+export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard" } = {}) {
   spec = resolveTokens(spec, ctx.foundations);
-  const nodesOf = { ...(icons ?? {}), ...spec.icons };
-  const alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
-  const names = new Set([...Object.keys(nodesOf), ...Object.keys(alias)]);
-  const errs = validateArchitecture(spec, data, names);
-  const themeId = data?.theme ?? "light", sizeId = data?.size ?? "standard";
-  if (!spec.themes[themeId]) errs.push(`theme must be one of: ${Object.keys(spec.themes).join(", ")}`);
-  if (!spec.sizes[sizeId]) errs.push(`size must be one of: ${Object.keys(spec.sizes).join(", ")}`);
-  if (errs.length) throw new Error(`Diagram not valid:\n- ${errs.join("\n- ")}`);
-
-  const T = spec.themes[themeId], Z = spec.sizes[sizeId], hex = ctx.hex, L = spec.layout, st = spec.stroke;
+  const T = spec.themes[theme], Z = spec.sizes[size], hex = ctx.hex, L = spec.layout, st = spec.stroke, out = [];
+  const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
   const S = { ...L, ...Z, ...font, nodes: spec.nodes };
-  const links = (data.connectors ?? []).map((c) => ({ type: "data", direction: "one", ...c, lines: c.label ? wrap(c.label, S.label, S.labelWidth) : [] }));
-  const root = measure({ root: true, id: "", title: "", layout: data.layout ?? "row", children: structuredClone(data.children) }, S, links);
 
-  // Legend entries come from what the diagram actually uses.
+  const text = (f, fill, x, y, s, extra = "") => out.push(`<text x="${x}" y="${y}" font-family='${f.family}' font-size="${f.size}" font-weight="${f.weight}" fill="${hex(fill)}"${extra}>${esc(s)}</text>`);
+  const lines = (list, f, fill, x, y, extra) => { list.forEach((s, i) => text(f, fill, x, y + i * f.lineHeight + f.lineHeight / 2 + f.size * 0.36, s, extra)); return y + list.length * f.lineHeight; };
+  const icon = (name, x, y, px, color) => {
+    const node = nodesOf[alias[name] ?? name];
+    if (node) out.push(`<g transform="translate(${x},${y}) scale(${px / 24})" fill="none" stroke="${hex(color)}" stroke-width="${st.icon * (24 / px)}" stroke-linecap="round" stroke-linejoin="round">${node.map(([tag, a]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}/>`).join("")}</g>`);
+  };
+  /** One outline: rounded, square, pill, circle, hexagon, diamond or triangle. */
+  const shape = (kind, x, y, w, h, { fill, line, dash, r = L.radius } = {}) => {
+    const paint = `fill="${fill ? hex(fill) : "none"}"${line ? ` stroke="${hex(line)}" stroke-width="${st.outline}"${dash ? ` stroke-dasharray="${dash}"` : ""}` : ""}`;
+    const poly = { hexagon: [[0.25, 0], [0.75, 0], [1, 0.5], [0.75, 1], [0.25, 1], [0, 0.5]], diamond: [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]], triangle: [[0.5, 0.04], [1, 0.96], [0, 0.96]] }[kind];
+    if (poly) out.push(`<path d="M${poly.map(([a, b]) => `${x + a * w},${y + b * h}`).join("L")}Z" ${paint}/>`);
+    else if (kind === "circle") out.push(`<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${h / 2}" ${paint}/>`);
+    else out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${kind === "square" ? 0 : kind === "pill" ? h / 2 : r}" ${paint}/>`);
+  };
+  const rect = (x, y, w, h, fill, line, dash, r) => shape(r === 0 ? "square" : "rounded", x, y, w, h, { fill, line, dash, r });
+  // Icon block: a filled left part that follows the corners.
+  const strip = (x, y, w, h, fill, r = L.radius) => out.push(`<path d="M${x + w},${y}H${x + r}Q${x},${y} ${x},${y + r}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + w}Z" fill="${hex(fill)}"/>`);
+
+  /** Indicator badge, centred on x, y: a status, a small shape, or up to four characters. */
+  const badge = (b, x, y) => {
+    const r = L.badge / 2;
+    if (spec.badges[b]) {
+      out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${hex(T.badges[b])}" stroke="${hex(T.canvas)}" stroke-width="${st.badge}"/>`);
+      icon(spec.badges[b].icon, x - r * 0.65, y - r * 0.65, r * 1.3, T.onBlock);
+    } else if (BADGE_SHAPES.includes(b)) {
+      out.push(`<g stroke="${hex(T.canvas)}" stroke-width="${st.badge}" stroke-linejoin="round" paint-order="stroke">`); shape(b, x - r, y - r, r * 2, r * 2, { fill: T.colors.actor }); out.push("</g>");
+    } else {
+      const f = S.badgeText, w = badgeWidth(b), h = Math.max(L.badge, f.lineHeight);
+      out.push(`<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${hex(T.colors.actor)}" stroke="${hex(T.canvas)}" stroke-width="${st.badge}"/>`);
+      text(f, T.onBlock, x, y + f.size * 0.36, b, ' text-anchor="middle"');
+    }
+  };
+  const badgeWidth = (b) => (spec.badges[b] || BADGE_SHAPES.includes(b) ? L.badge : Math.max(L.badge, width(b, S.badgeText) + L.badge * 0.75));
+
+  /** Ending at q for a line leaving in direction (ux, uy); returns how far the line itself stops short. */
+  const ENDS = { arrow: 7, bar: 0, circle: 8, "circle-open": 8, diamond: 10, "diamond-open": 10, none: 0 };
+  const ending = (id, [x, y], [ux, uy], c) => {
+    const at = (a, b) => `${x - ux * a - uy * b},${y - uy * a + ux * b}`, a = L.arrow, open = id.endsWith("-open");
+    const paint = `fill="${hex(open ? T.canvas : c)}"${open ? ` stroke="${hex(c)}" stroke-width="${st.connector}"` : ""}`;
+    if (id === "arrow") out.push(`<path d="M${x},${y}L${at(a, a / 2)}L${at(a, -a / 2)}Z" fill="${hex(c)}"/>`);
+    else if (id === "bar") out.push(`<path d="M${at(1, a / 2 + 1)}L${at(1, -a / 2 - 1)}" fill="none" stroke="${hex(c)}" stroke-width="${st.connector}"/>`);
+    else if (id.startsWith("circle")) out.push(`<circle cx="${x - ux * 4}" cy="${y - uy * 4}" r="${open ? 3.25 : 4}" ${paint}/>`);
+    else if (id.startsWith("diamond")) out.push(`<path d="M${at(0.5, 0)}L${at(5, 4)}L${at(9.5, 0)}L${at(5, -4)}Z" ${paint}/>`);
+  };
+  const unit = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; };
+  /** pts: corner points, or the two ends of a bezier with the sides (sa, sb) it leaves from. */
+  const connector = (pts, type, { start = "none", end = "arrow", routing = "rounded", sa = "right", sb = "left" } = {}) => {
+    const k = spec.connectors[type], c = T.colors[k.color], n = pts.length, curve = routing === "bezier";
+    const back = (s) => DIRS[OUT[s]].map((v) => -v);
+    const da = curve ? back(sa) : unit(pts[1], pts[0]), db = curve ? back(sb) : unit(pts[n - 2], pts[n - 1]);
+    const line = pts.map((p) => [...p]);
+    line[0] = [pts[0][0] - da[0] * ENDS[start], pts[0][1] - da[1] * ENDS[start]];
+    line[n - 1] = [pts[n - 1][0] - db[0] * ENDS[end], pts[n - 1][1] - db[1] * ENDS[end]];
+    let d;
+    if (curve) {
+      const [p, q] = line, reach = Math.max(24, (OUT[sa] % 2 ? Math.abs(q[1] - p[1]) : Math.abs(q[0] - p[0])) / 2);
+      d = `M${p}C${p[0] - da[0] * reach},${p[1] - da[1] * reach} ${q[0] - db[0] * reach},${q[1] - db[1] * reach} ${q}`;
+    } else d = line.map((p, i) => {
+      if (!i) return `M${p}`;
+      if (i === n - 1 || routing !== "rounded") return `L${p}`;
+      const a = pts[i - 1], b = pts[i + 1], r = Math.min(L.radius, Math.hypot(p[0] - a[0], p[1] - a[1]) / 2, Math.hypot(p[0] - b[0], p[1] - b[1]) / 2);
+      const to = (q) => { const u = unit(p, q); return [p[0] + u[0] * r, p[1] + u[1] * r]; };
+      return `L${to(a)}Q${p} ${to(b)}`;
+    }).join("");
+    const draw = (color, w, dash) => out.push(`<path d="${d}" fill="none" stroke="${hex(color)}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
+    if (k.style === "tunnel") draw(T.tunnel, L.arrow);
+    if (k.style === "double") { draw(c, st.connector * 3); draw(T.canvas, st.connector); } else draw(c, st.connector, k.dash);
+    if (start !== "none") ending(start, pts[0], da, c);
+    if (end !== "none") ending(end, pts[n - 1], db, c);
+  };
+
+  /** How one node is painted. `over` exists only for the "don't" figures in the guide. */
+  const look = (e) => {
+    const k = spec.nodes[e.kind ?? "existing"], o = e.over ?? {}, c = o.line ?? T.colors[k.color], solid = e.shape === "pill" && e.fmt === "large" && !!k.block;
+    const fill = o.fill ?? (e.tint ? T.tints[k.color] : T.node);
+    return { k, c, fill, solid, block: o.block ?? c, dash: spec.nodeLines[e.line]?.dash ?? k.dash, title: o.title ?? (solid ? T.onBlock : T.text), detail: o.detail ?? (solid ? T.onBlock : T.muted) };
+  };
+  /** The mark of a small node: filled for Faclon and people, outlined for the rest. */
+  const mark = (e, x, y, w, h, px) => {
+    const v = look(e), filled = v.k.block || v.k.shape === "circle", kind = shapeOf(e, S), styled = e.line === "dashed" || e.line === "double";
+    if (filled && styled) { shape(kind, x, y, w, h, { fill: v.fill, line: v.c, dash: v.dash }); shape(kind, x + 4, y + 4, w - 8, h - 8, { fill: v.block, r: L.legendRadius }); }
+    else {
+      shape(kind, x, y, w, h, filled ? { fill: v.block } : { fill: v.fill, line: v.c, dash: v.dash });
+      if (e.line === "double") shape(kind, x + 4, y + 4, w - 8, h - 8, { line: v.c, r: L.legendRadius });
+    }
+    if (e.icon && px) icon(e.icon, x + (w - px) / 2, y + (h - px) / 2, px, filled ? T.onBlock : T.text);
+  };
+  const bullet = (e, cx, cy) => { const b = L.bullet, tri = e.shape === "triangle" ? 1 : 0; shape(e.shape ?? "circle", cx - b / 2 - tri, cy - b / 2 - tri, b + tri * 2, b + tri * 2, { fill: look(e).block }); };
+
+  const node = (e) => {
+    const v = look(e), a = anchor(e, S), kind = shapeOf(e, S), mid = ' text-anchor="middle"';
+    if (e.instances > 1) for (const o of [8, 4]) shape(kind, a.x + o, a.y - o, a.w, a.h, { fill: e.bg ?? T.canvas, line: v.c, dash: v.dash });
+    if (e.fmt !== "large") {
+      const below = e.label === "below", cx = e.x + e.w / 2;
+      if (e.fmt === "bullet") bullet(e, below ? cx : e.x + L.bullet / 2, below ? e.y + G : e.y + e.h / 2);
+      else mark(e, a.x, a.y, a.w, a.h, S.icon);
+      const tx = below ? cx : e.x + e.textX, th = e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight;
+      const ty = below ? e.y + (e.fmt === "bullet" ? G * 2 : a.h + L.smallGap) : e.y + (e.h - th) / 2;
+      lines(e.dl, S.detail, v.detail, tx, lines(e.tl, S.title, v.title, tx, ty, below ? mid : ""), below ? mid : "");
+    } else {
+      shape(kind, e.x, e.y, e.w, e.h, { fill: v.solid ? v.block : v.fill, line: v.c, dash: v.dash });
+      if (e.line === "double") shape(kind, e.x + 4, e.y + 4, e.w - 8, e.h - 8, { line: v.solid ? T.onBlock : v.c, r: L.legendRadius });
+      const block = v.k.block && !v.solid && e.icon, rows = e.tl.length + e.dl.length + e.units.length, many = rows > 2;
+      if (block) strip(e.x, e.y, S.node, e.h, v.block, kind === "square" ? 0 : L.radius);
+      const th = e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight + e.units.length * S.detail.lineHeight, ty = e.y + (many ? S.pad / 2 : (e.h - th) / 2);
+      if (e.icon) icon(e.icon, e.x + (block ? (S.node - S.icon) / 2 : S.pad), e.y + (many ? (S.node - S.icon) / 2 : (e.h - S.icon) / 2), S.icon, block || v.solid ? T.onBlock : T.text);
+      const centre = e.over?.centre, tx = centre ? e.x + e.w / 2 : e.x + e.textX, extra = centre ? mid : "", tf = e.over?.titleStyle ? ctx.font(e.over.titleStyle) : S.title;
+      let y = lines(e.dl, S.detail, v.detail, tx, lines(e.tl, tf, v.title, tx, ty, extra), extra);
+      for (const u of e.units) { lines([u.type], S.title, v.title, tx, y); y = lines([u.name], S.detail, v.detail, tx + S.unitCode, y); }
+      if (e.component) icon(spec.component.icon, e.x + e.w - S.pad - L.badge, e.y + (S.node - L.badge) / 2, L.badge, v.solid ? T.onBlock : T.text);
+    }
+    const b = e.status ?? e.badge;
+    if (b) { const cut = kind === "circle" ? a.w * 0.146 : kind === "diamond" ? a.w / 4 : kind === "hexagon" ? a.w / 8 : 0; badge(b, a.x + a.w - cut, a.y + cut); }
+  };
+
+  const groupFill = (g) => (g.over && "fill" in g.over ? g.over.fill : T.fills[g.depth % T.fills.length]);
+  const group = (g) => {
+    const k = spec.groups[g.kind ?? "location"], c = g.over && "line" in g.over ? g.over.line : T.colors[k.color], r = g.shape === "square" ? 0 : L.radius;
+    if (k.tab) rect(g.x, g.y - G, S.node, G, groupFill(g), c, k.dash, 0);
+    rect(g.x, g.y, g.w, g.h, groupFill(g), c, k.dash, k.tab ? 0 : r);
+    const block = g.block && g.icon, tx = g.x + (block ? S.node + S.pad : g.p + (g.icon ? S.icon + S.pad / 2 : 0)), th = g.tl.length * S.title.lineHeight + g.dl.length * S.detail.lineHeight, ty = g.y + (block && g.tl.length + g.dl.length > 2 ? S.pad / 2 : (g.head - th) / 2);
+    if (block) { strip(g.x, g.y, S.node, S.node, c, r); icon(g.icon, g.x + (S.node - S.icon) / 2, g.y + (S.node - S.icon) / 2, S.icon, T.onBlock); }
+    else if (g.icon) icon(g.icon, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon, T.text);
+    lines(g.dl, S.detail, T.muted, tx, lines(g.tl, S.title, T.text, tx, ty));
+  };
+  const svg = (W, H, label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}"><rect width="${W}" height="${H}" fill="${hex(T.canvas)}"/>${out.join("")}</svg>`;
+  return { spec, S, T, L, st, hex, out, text, lines, icon, shape, rect, strip, badge, badgeWidth, connector, mark, bullet, node, group, groupFill, svg };
+}
+
+/** Measure a diagram body and keep everything needed to draw it. */
+export function planArchitecture(pen, data) {
+  const { S } = pen, routing = data.routing ?? "rounded", ends = { one: ["none", "arrow"], both: ["arrow", "arrow"], none: ["none", "none"] };
+  const links = (data.connectors ?? []).map((c) => { const [start, end] = ends[c.direction ?? "one"]; return { type: "data", start, end, ...c, routing, lines: c.label ? wrap(c.label, S.label, S.labelWidth) : [] }; });
+  const root = measure({ root: true, id: "", title: "", layout: data.layout ?? "row", children: structuredClone(data.children) }, { ...S, gapLinked: S.gapLinked * (routing === "bezier" ? 2 : 1) }, links);
   const flat = [];
   (function walk(e) { for (const c of e.children) { flat.push(c); if (isGroup(c)) walk(c); } })(root);
-  const usedKeys = (set, pick) => Object.keys(set).filter((k) => flat.some((e) => pick(e) === k));
-  const legend = [
-    ...usedKeys(spec.nodes, (e) => (isGroup(e) ? null : e.kind ?? "existing")).map((k) => ["node", spec.nodes[k]]),
-    ...usedKeys(spec.groups, (e) => (isGroup(e) ? e.kind ?? "location" : null)).map((k) => ["group", spec.groups[k]]),
-    ...Object.keys(spec.connectors).filter((k) => links.some((l) => l.type === k)).map((k) => ["line", spec.connectors[k]]),
-    ...usedKeys(spec.badges, (e) => e.status).map((k) => ["badge", spec.badges[k]]),
-  ];
+  return { root, links, flat, routing, tint: data.nodeFill === "subtle", groups: flat.filter((e) => isGroup(e) && e.kind !== "none"), leaves: flat.filter((e) => !isGroup(e)) };
+}
 
-  const M = bare ? L.pad : L.margin, W = up(Math.max(root.w + M * 2, bare ? 0 : L.minWidth));
-  const titleLines = wrap(data.title, S.heading, W - M * 2), descLines = wrap(data.description, S.description, Math.min(W - M * 2, L.descriptionWidth));
-  const top = bare ? M : up(M + titleLines.length * S.heading.lineHeight + (descLines.length ? L.descriptionGap + descLines.length * S.description.lineHeight : 0) + L.headerGap, 16);
-  place(root, M, top, root.w, root.h, -1, S);
-  const all = Object.fromEntries(flat.map((e) => [e.id, e])), groups = flat.filter(isGroup), leaves = flat.filter((e) => !isGroup(e));
-
+/** Place a planned body at x, y, route its connectors inside W × H and draw it. Returns the elements by id. */
+export function drawArchitecture(pen, { root, links, flat, groups, leaves, routing, tint }, x, y, W, H) {
+  const { S, T } = pen, G2 = G * 2;
+  place(root, x, y, root.w, root.h, -1, S);
+  const all = Object.fromEntries(flat.map((e) => [e.id, e]));
   // Things a line must not cross: nodes (with captions) and group headings.
-  const heading = (g) => ({ x: g.x + G, y: g.y + G, w: Math.min(g.w - G * 2, g.p + (g.icon ? S.icon + S.pad / 2 : 0) + Math.max(...[...g.tl.map((t) => width(t, S.title)), ...g.dl.map((t) => width(t, S.detail))])), h: g.head - G * 2 });
-  // An actor is its circle plus the caption, so lines can reach the circle from the side.
+  const heading = (g) => ({ x: g.x + G, y: g.y + G, w: Math.min(g.w - G2, g.p + (g.icon ? S.icon + S.pad / 2 : 0) + Math.max(...[...g.tl.map((t) => width(t, S.title)), ...g.dl.map((t) => width(t, S.detail))])), h: g.head - G2 });
+  // A small node is its mark plus its label, so lines can reach the mark from the side.
   const parts = (e) => {
-    const a = anchor(e, S);
-    if (a === e) return [e];
-    const cw = Math.max(...e.tl.map((t) => width(t, S.title)), ...e.dl.map((t) => width(t, S.detail)));
-    return [a, { x: e.x + (e.w - cw) / 2, y: e.y + S.node, w: cw, h: S.pad / 2 + e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight }];
+    if (e.fmt !== "small") return [e];
+    const a = anchor(e, S), cw = Math.max(...e.tl.map((t) => width(t, S.title)), ...e.dl.map((t) => width(t, S.detail)));
+    return [a, e.label === "below" ? { x: e.x + (e.w - cw) / 2, y: a.y + a.h, w: cw, h: e.y + e.h - a.y - a.h } : { x: a.x + a.w, y: a.y, w: e.x + e.w - a.x - a.w, h: a.h }];
   };
   const solid = [...leaves.flatMap(parts), ...groups.map(heading)];
   // Repeated elements also take up the space of their offset outlines.
   for (const e of leaves) if (e.instances > 1) { const a = anchor(e, S); e.pile = G; solid.push({ x: a.x, y: a.y - G, w: a.w + G, h: a.h }); }
   for (const l of links) { l.A = anchor(all[l.from], S); l.B = anchor(all[l.to], S); }
-  ports(links, S);
-  const bodyBottom = root.y + root.h + L.headerGap;
-  const route = router(W, up(bodyBottom), solid, groups);
-  // The natural sides are boxed in: take the shortest free route between any other pair of sides.
-  const detour = (l) => {
-    const mid = (b, s) => attach(b, s, Math.round((s === "left" || s === "right" ? b.y + b.h / 2 : b.x + b.w / 2) / G) * G);
-    const tries = Object.keys(OUT).flatMap((sa) => Object.keys(OUT).map((sb) => ({ sa, sb, pa: mid(l.A, sa), pb: mid(l.B, sb) })))
-      .filter((t) => (!l.fromSide || t.sa === l.fromSide) && (!l.toSide || t.sb === l.toSide)).sort((a, b) => span(a) - span(b));
-    for (const t of tries) { const pts = route({ ...l, ...t }); if (pts) { Object.assign(l, t); return pts; } }
-    throw new Error(`connector ${l.from} → ${l.to}: no free route; remove fromSide / toSide or simplify the diagram`);
-  };
-  // Short, direct connectors first; longer ones route around them.
-  const span = (l) => Math.abs(l.pa[0] - l.pb[0]) + Math.abs(l.pa[1] - l.pb[1]);
-  for (const l of [...links].sort((a, b) => span(a) - span(b))) l.pts = route(l) ?? detour(l);
-  for (const l of links) for (const [box, side, i] of [[l.A, l.sa, 0], [l.B, l.sb, l.pts.length - 1]]) {
-    // Off-centre lines reach in to the edge of a person's circle.
-    if (!box.foot || side === "bottom") continue;
-    const v = side === "left" || side === "right", rad = box.w / 2, off = v ? l.pts[i][1] - box.y - rad : l.pts[i][0] - box.x - rad, cut = rad - Math.sqrt(Math.max(0, rad * rad - off * off));
-    l.pts[i] = [l.pts[i][0] + (side === "left" ? cut : side === "right" ? -cut : 0), l.pts[i][1] + (side === "top" ? cut : 0)];
+  if (routing === "straight" || routing === "bezier") for (const l of links) direct(l);
+  else {
+    ports(links, S);
+    const route = router(up(W), up(H), solid, groups);
+    // Short, direct connectors first; longer ones route around them.
+    const span = (l) => Math.abs(l.pa[0] - l.pb[0]) + Math.abs(l.pa[1] - l.pb[1]);
+    // The natural sides are boxed in: take the shortest free route between any other pair of sides.
+    const detour = (l) => {
+      const mid = (b, s) => attach(b, s, Math.round((s === "left" || s === "right" ? b.y + b.h / 2 : b.x + b.w / 2) / G) * G);
+      const tries = Object.keys(OUT).flatMap((sa) => Object.keys(OUT).map((sb) => ({ sa, sb, pa: mid(l.A, sa), pb: mid(l.B, sb) })))
+        .filter((t) => (!l.fromSide || t.sa === l.fromSide) && (!l.toSide || t.sb === l.toSide)).sort((a, b) => span(a) - span(b));
+      for (const t of tries) { const pts = route({ ...l, ...t }); if (pts) { Object.assign(l, t); return pts; } }
+      throw new Error(`connector ${l.from} → ${l.to}: no free route; remove fromSide / toSide or simplify the diagram`);
+    };
+    for (const l of [...links].sort((a, b) => span(a) - span(b))) l.pts = route(l) ?? detour(l);
+    for (const l of links) for (const [box, side, i] of [[l.A, l.sa, 0], [l.B, l.sb, l.pts.length - 1]]) {
+      // Off-centre lines reach in to the edge of a circle, diamond or hexagon.
+      if (!box.shape || (side === "bottom" && box.foot)) continue;
+      const v = side === "left" || side === "right", cut = inset(box, v, Math.abs(v ? l.pts[i][1] - box.y - box.h / 2 : l.pts[i][0] - box.x - box.w / 2));
+      l.pts[i] = [l.pts[i][0] + (side === "left" ? cut : side === "right" && !box.endX ? -cut : 0), l.pts[i][1] + (side === "top" ? cut : side === "bottom" ? -cut : 0)];
+    }
   }
   placeLabels(links, solid, groups, S);
 
-  const out = [];
-  const text = (f, fill, x, y, s, extra = "") => out.push(`<text x="${x}" y="${y}" font-family='${f.family}' font-size="${f.size}" font-weight="${f.weight}" fill="${hex(fill)}"${extra}>${esc(s)}</text>`);
-  const lines = (list, f, fill, x, y, extra) => { list.forEach((s, i) => text(f, fill, x, y + i * f.lineHeight + f.lineHeight / 2 + f.size * 0.36, s, extra)); return y + list.length * f.lineHeight; };
-  const icon = (name, x, y, size, color) => {
-    const node = nodesOf[alias[name] ?? name];
-    if (node) out.push(`<g transform="translate(${x},${y}) scale(${size / 24})" fill="none" stroke="${hex(color)}" stroke-width="${st.icon * (24 / size)}" stroke-linecap="round" stroke-linejoin="round">${node.map(([tag, a]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}/>`).join("")}</g>`);
-  };
-  const dash = (d) => (d ? ` stroke-dasharray="${d}"` : "");
-  const rect = (x, y, w, h, fill, line, style, r = L.radius) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill ? hex(fill) : "none"}"${line ? ` stroke="${hex(line)}" stroke-width="${st.outline}"${dash(style)}` : ""}/>`);
-  // Left strips that follow the rounded corners: a short tab (heading only) and a full-height bar.
-  const tab = (x, y, w, h, fill, r = L.radius) => out.push(`<path d="M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z" fill="${hex(fill)}"/>`);
-  const strip = (x, y, w, h, fill, r = L.radius) => out.push(`<path d="M${x + Math.max(w, r)},${y}H${x + r}Q${x},${y} ${x},${y + r}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + Math.max(w, r)}${w < r ? `Q${x + w},${y + h} ${x + w},${y + h - r}V${y + r}Q${x + w},${y} ${x + r},${y}` : ""}Z" fill="${hex(fill)}"/>`);
-  const badge = (b, x, y) => { const r = L.badge / 2; out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${hex(T.badges[b.id])}" stroke="${hex(T.canvas)}" stroke-width="${st.badge}"/>`); icon(b.icon, x - r * 0.65, y - r * 0.65, r * 1.3, T.onBlock); };
-
-  const fillAt = (x, y) => { let f = T.canvas; for (const g of groups) if (x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h) f = groupFill(g); return f; };
-  const groupFill = (g) => T.fills[g.depth % T.fills.length];
-
-  // Title
-  if (!bare) {
-    const y = lines(titleLines, S.heading, T.text, M, M);
-    if (descLines.length) lines(descLines, S.description, T.muted, M, y + L.descriptionGap);
-  }
-
-  // Groups, outermost first
-  for (const g of groups) {
-    const k = spec.groups[g.kind ?? "location"], c = T.colors[k.color];
-    rect(g.x, g.y, g.w, g.h, groupFill(g), c, k.dash);
-    if (k.bar) (k.bar === "full" ? strip : tab)(g.x, g.y, L.bar, k.bar === "full" ? g.h : S.node, c);
-    const tx = g.x + g.p + (g.icon ? S.icon + S.pad / 2 : 0), th = g.tl.length * S.title.lineHeight + g.dl.length * S.detail.lineHeight, ty = g.y + (g.head - th) / 2;
-    if (g.icon) icon(g.icon, g.x + g.p, ty + (S.title.lineHeight - S.icon) / 2, S.icon, T.text);
-    lines(g.dl, S.detail, T.muted, tx, lines(g.tl, S.title, T.text, tx, ty));
-  }
-
-  // Connectors, drawn before nodes and labels
-  const head = (p, q, c) => {
-    const dx = Math.sign(q[0] - p[0]), dy = Math.sign(q[1] - p[1]), a = L.arrow, b = a * 0.5;
-    out.push(`<path d="M${q[0]},${q[1]}L${q[0] - dx * a - dy * b},${q[1] - dy * a - dx * b}L${q[0] - dx * a + dy * b},${q[1] - dy * a + dx * b}Z" fill="${hex(c)}"/>`);
-  };
-  const path = (pts) => pts.map((p, i) => {
-    if (!i) return `M${p}`;
-    if (i === pts.length - 1) return `L${p}`;
-    const a = pts[i - 1], b = pts[i + 1], r = Math.min(L.radius, (Math.abs(p[0] - a[0]) + Math.abs(p[1] - a[1])) / 2, (Math.abs(p[0] - b[0]) + Math.abs(p[1] - b[1])) / 2);
-    const to = (q) => [p[0] + Math.sign(q[0] - p[0]) * r, p[1] + Math.sign(q[1] - p[1]) * r];
-    return `L${to(a)}Q${p} ${to(b)}`;
-  }).join("");
-  const connector = (pts, type, direction) => {
-    const k = spec.connectors[type], c = T.colors[k.color], shrink = (p, q) => [q[0] - Math.sign(q[0] - p[0]) * (L.arrow - 1), q[1] - Math.sign(q[1] - p[1]) * (L.arrow - 1)];
-    const line = pts.map((p) => [...p]), n = pts.length;
-    if (direction !== "none") line[n - 1] = shrink(pts[n - 2], pts[n - 1]);
-    if (direction === "both") line[0] = shrink(pts[1], pts[0]);
-    out.push(`<path d="${path(line)}" fill="none" stroke="${hex(c)}" stroke-width="${st.connector}"${dash(k.dash)}/>`);
-    if (direction !== "none") head(pts[n - 2], pts[n - 1], c);
-    if (direction === "both") head(pts[1], pts[0], c);
-  };
-  links.forEach((l) => connector(l.pts, l.type, l.direction));
+  const fillAt = (px, py) => { let f = T.canvas; for (const g of groups) if (px >= g.x && px <= g.x + g.w && py >= g.y && py <= g.y + g.h) f = pen.groupFill(g) ?? f; return f; };
+  groups.forEach(pen.group);
+  for (const l of links) pen.connector(l.pts, l.type, l);
   for (const l of links) if (l.box) {
-    rect(l.box.x, l.box.y, l.box.w, l.box.h, fillAt(l.box.cx, l.box.cy), null, null, 0);
-    lines(l.lines, S.label, T.text, l.box.cx, l.box.y, ' text-anchor="middle"');
+    pen.rect(l.box.x, l.box.y, l.box.w, l.box.h, fillAt(l.box.cx, l.box.cy), null, null, 0);
+    pen.lines(l.lines, S.label, T.text, l.box.cx, l.box.y, ' text-anchor="middle"');
   }
+  for (const e of leaves) pen.node(Object.assign(e, { bg: fillAt(e.x, e.y), tint: tint || e.tint }));
+  return all;
+}
 
-  // Nodes
-  const shape = (k, x, y, w, h, name, size) => {
-    const c = T.colors[k.color];
-    if (k.shape === "circle") {
-      out.push(`<circle cx="${x + h / 2}" cy="${y + h / 2}" r="${h / 2}" fill="${hex(c)}"/>`);
-      if (name) icon(name, x + (h - size) / 2, y + (h - size) / 2, size, T.onBlock);
-      return;
-    }
-    rect(x, y, w, h, T.node, c, k.dash);
-    if (k.block && name) { strip(x, y, Math.min(S.node, h), h, c); }
-    else if (k.bar) strip(x, y, L.bar, h, c, Math.min(L.radius, h / 2));
+/** Legend entries: everything the diagram uses that carries meaning. `data.legend` can reword a label, never remove it. */
+function legendOf(pen, data, { leaves, groups, links }) {
+  const { spec, S, T, L } = pen, name = (id, label) => data.legend?.[id] ?? label, items = [], sw = L.legendSwatch, sh = 16;
+  const add = (w, label, draw) => items.push({ w, label, draw });
+  const used = (set, list, pick) => Object.keys(set).filter((k) => list.some((e) => pick(e) === k));
+  const boxes = leaves.filter((e) => e.fmt !== "bullet"), kindOf = (e) => e.kind ?? "existing";
+  for (const k of used(spec.nodes, boxes, kindOf)) {
+    const n = spec.nodes[k], c = T.colors[n.color], own = boxes.filter((e) => kindOf(e) === k), small = n.shape === "circle" || own.every((e) => e.fmt === "small");
+    if (small) add(sh, name(k, n.label), (x, y) => pen.mark({ kind: k }, x, y, sh, sh));
+    else add(sw, name(k, n.label), (x, y) => { pen.rect(x, y, sw, sh, T.node, c, n.dash, L.legendRadius); if (n.block) pen.strip(x, y, sh, sh, c, L.legendRadius); });
+  }
+  const seen = new Set();
+  for (const e of leaves.filter((x) => x.fmt === "bullet")) {
+    const label = e.category ?? name(kindOf(e), spec.nodes[kindOf(e)].label);
+    if (!seen.has(label)) { seen.add(label); add(L.bullet, label, (x, y) => pen.bullet(e, x + L.bullet / 2, y + sh / 2)); }
+  }
+  for (const k of used(spec.shapes, [...boxes, ...groups], (e) => e.shape)) if (spec.shapes[k].label) { const w = k === "pill" ? sw : sh; add(w, name(k, spec.shapes[k].label), (x, y) => pen.shape(k, x, y, w, sh, { fill: T.node, line: T.colors.neutral })); }
+  for (const k of used(spec.nodeLines, boxes, (e) => e.line)) if (spec.nodeLines[k].label) add(sw, name(k, spec.nodeLines[k].label), (x, y) => { pen.rect(x, y, sw, sh, T.node, T.colors.faclon, spec.nodeLines[k].dash, L.legendRadius); if (k === "double") pen.rect(x + 3, y + 3, sw - 6, sh - 6, null, T.colors.faclon, null, 2); });
+  if (boxes.some((e) => e.component)) add(sh, name("component", spec.component.label), (x, y) => pen.icon(spec.component.icon, x, y, sh, T.text));
+  for (const k of used(spec.groups, groups, (g) => g.kind ?? "location")) add(sw, name(k, spec.groups[k].label), (x, y) => { const g = spec.groups[k], c = T.colors[g.color]; if (g.tab) pen.rect(x, y, 12, 4, T.fills[0], c, null, 0); pen.rect(x, y + (g.tab ? 4 : 0), sw, sh - (g.tab ? 4 : 0), T.fills[0], c, g.dash, g.tab ? 0 : L.legendRadius); });
+  for (const k of used(spec.connectors, links, (l) => l.type)) { const plain = links.filter((l) => l.type === k).every((l) => l.end === "none"); add(sw, name(k, spec.connectors[k].label), (x, y) => pen.connector([[x, y + sh / 2], [x + sw, y + sh / 2]], k, { end: plain ? "none" : "arrow" })); }
+  for (const k of Object.keys(spec.endings)) if (spec.endings[k].label && links.some((l) => l.start === k || l.end === k)) add(sw, name(k, spec.endings[k].label), (x, y) => pen.connector([[x, y + sh / 2], [x + sw, y + sh / 2]], "data", { end: k }));
+  for (const k of used(spec.badges, boxes, (e) => e.status)) add(L.badge, name(k, spec.badges[k].label), (x, y) => pen.badge(k, x + L.badge / 2, y + sh / 2));
+  for (const [k, label] of Object.entries(data.badgeLegend ?? {})) {
+    const sample = k === "text" ? boxes.find((e) => e.badge && !BADGE_SHAPES.includes(e.badge))?.badge : k;
+    if (sample && boxes.some((e) => e.badge === sample)) { const w = pen.badgeWidth(sample); add(w, label, (x, y) => pen.badge(sample, x + w / 2, y + sh / 2)); }
+  }
+  for (const u of spec.deploymentUnits) if (boxes.some((e) => e.units?.some((x) => x.type === u.id))) add(sh, u.label, (x, y) => pen.text({ ...S.legend, weight: S.title.weight }, T.text, x, y + sh / 2 + S.legend.size * 0.36, u.id));
+  return items;
+}
+
+/**
+ * Render a diagram. data: see dataShape in architecture.json.
+ * icons: Lucide nodes by name (defaults to the set embedded in architecture.json).
+ */
+export function renderArchitecture(spec, data, ctx, { icons } = {}) {
+  const names = new Set([...Object.keys(icons ?? {}), ...Object.keys(spec.icons), ...(spec.iconSet ?? []).map((i) => i.id)]);
+  const errs = validateArchitecture(spec, data, names);
+  if (errs.length) throw new Error(`Diagram not valid:\n- ${errs.join("\n- ")}`);
+  const pen = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size }), { S, T, L, st } = pen;
+  const body = planArchitecture(pen, data), { root } = body, M = L.margin, legend = legendOf(pen, data, body), rowH = Math.max(S.legend.lineHeight, 16) + L.legendRowGap;
+
+  const layoutAt = (W) => {
+    const titleLines = wrap(data.title, S.heading, W - M * 2), descLines = wrap(data.description, S.description, Math.min(W - M * 2, L.descriptionWidth));
+    const top = up(M + titleLines.length * S.heading.lineHeight + (descLines.length ? L.descriptionGap + descLines.length * S.description.lineHeight : 0) + L.headerGap, 16);
+    let x = M, row = 0;
+    const spots = legend.map((i) => { const w = i.w + L.legendGap + width(i.label, S.legend); if (x > M && x + w > W - M) { x = M; row++; } const at = [x, row]; x += w + L.legendItemGap; return at; });
+    return { W, titleLines, descLines, top, spots, H: up(up(top + root.h + L.headerGap) + L.legendTop + row * rowH + S.legend.lineHeight + M) };
   };
-  for (const e of leaves) {
-    const k = spec.nodes[e.kind ?? "existing"], c = T.colors[k.color];
-    if (e.instances > 1) for (const o of [8, 4]) {
-      if (k.shape === "circle") { const r = S.node / 2, cx = e.x + e.w / 2 + o, cy = e.y + r - o; out.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${hex(fillAt(cx, cy))}" stroke="${hex(c)}" stroke-width="${st.outline}"/>`); }
-      else rect(e.x + o, e.y - o, e.w, e.h, T.node, c, k.dash);
-    }
-    if (k.shape === "circle") {
-      shape(k, e.x + (e.w - S.node) / 2, e.y, S.node, S.node, e.icon, S.icon);
-      const cx = e.x + e.w / 2;
-      lines(e.dl, S.detail, T.muted, cx, lines(e.tl, S.title, T.text, cx, e.y + S.node + S.pad / 2, ' text-anchor="middle"'), ' text-anchor="middle"');
-    } else {
-      shape(k, e.x, e.y, e.w, e.h, e.icon, S.icon);
-      const th = e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight, many = e.tl.length + e.dl.length > 2;
-      const ty = e.y + (many ? S.pad / 2 : (e.h - th) / 2);
-      if (e.icon) icon(e.icon, e.x + (k.block ? (S.node - S.icon) / 2 : S.pad), e.y + (many ? (S.node - S.icon) / 2 : (e.h - S.icon) / 2), S.icon, k.block ? T.onBlock : T.text);
-      lines(e.dl, S.detail, T.muted, e.x + e.textX, lines(e.tl, S.title, T.text, e.x + e.textX, ty));
-    }
-    if (e.status) { const a = anchor(e, S), cut = k.shape === "circle" ? S.node * 0.146 : 0; badge({ id: e.status, ...spec.badges[e.status] }, a.x + a.w - cut, a.y + cut); }
+  // Without an artboard the canvas fits the diagram; with one, use the smallest standard size that holds it.
+  let fit = layoutAt(up(Math.max(root.w + M * 2, L.minWidth))), shift = 0;
+  if (data.artboard) {
+    const ratio = data.ratio ? spec.artboards.ratios[data.ratio] : 0, widths = data.artboard === "auto" ? spec.artboards.widths : [Number(data.artboard)];
+    const ok = widths.filter((w) => w >= root.w + M * 2).sort((a, b) => a - b).map(layoutAt).find((f) => !ratio || f.H <= f.W / ratio);
+    if (!ok) throw new Error(`Diagram does not fit: it needs ${fit.W} × ${fit.H} px, more than artboard ${data.artboard}${data.ratio ? ` at ${data.ratio}` : ""}. Use a larger artboard, another ratio, or split the diagram.`);
+    fit = ok;
+    if (ratio) { const H = Math.round(fit.W / ratio); shift = Math.floor((H - fit.H) / 2 / G) * G; fit.H = H; }
   }
-
-  const svg = (H) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(data.title)}"><rect width="${W}" height="${H}" fill="${hex(T.canvas)}"/>${out.join("")}</svg>`;
-  if (bare) return svg(root.y + root.h + M);
-
-  // Legend
-  let lx = M, ly = up(bodyBottom);
-  const sw = L.legendSwatch, sh = 16, rowH = Math.max(S.legend.lineHeight, sh) + L.legendRowGap;
-  out.push(`<line x1="${M}" y1="${ly}" x2="${W - M}" y2="${ly}" stroke="${hex(T.divider)}" stroke-width="${st.outline}"/>`);
-  ly += L.legendTop;
-  for (const [type, k] of legend) {
-    const w = (type === "badge" ? L.badge : type === "node" && k.shape === "circle" ? sh : sw) + L.legendGap + width(k.label, S.legend);
-    if (lx > M && lx + w > W - M) { lx = M; ly += rowH; }
-    const mid = ly + S.legend.lineHeight / 2;
-    let used = sw;
-    if (type === "line") connector([[lx, mid], [lx + sw, mid]], Object.keys(spec.connectors).find((x) => spec.connectors[x] === k), "one");
-    else if (type === "badge") { used = L.badge; badge({ id: Object.keys(spec.badges).find((x) => spec.badges[x] === k), ...k }, lx + L.badge / 2, mid); }
-    else if (type === "group") { rect(lx, mid - sh / 2, sw, sh, T.fills[0], T.colors[k.color], k.dash, L.legendRadius); if (k.bar) (k.bar === "full" ? strip : tab)(lx, mid - sh / 2, L.bar, k.bar === "full" ? sh : sh / 2, T.colors[k.color], L.legendRadius); }
-    else if (k.shape === "circle") { used = sh; shape(k, lx, mid - sh / 2, sh, sh); }
-    else { rect(lx, mid - sh / 2, sw, sh, T.node, T.colors[k.color], k.dash, L.legendRadius); if (k.block) strip(lx, mid - sh / 2, sh, sh, T.colors[k.color], L.legendRadius); else if (k.bar) strip(lx, mid - sh / 2, L.bar, sh, T.colors[k.color], L.legendRadius); }
-    text(S.legend, T.muted, lx + used + L.legendGap, mid + S.legend.size * 0.36, k.label);
-    lx += used + L.legendGap + width(k.label, S.legend) + L.legendItemGap;
-  }
-  return svg(up(ly + S.legend.lineHeight + M));
+  const { W, H, titleLines, descLines, top, spots } = fit;
+  const y = pen.lines(titleLines, S.heading, T.text, M, M);
+  if (descLines.length) pen.lines(descLines, S.description, T.muted, M, y + L.descriptionGap);
+  const bottom = up(top + root.h + L.headerGap);
+  drawArchitecture(pen, body, data.artboard ? Math.floor((W - root.w) / 2 / G) * G : M, top + shift, W, bottom + shift);
+  const ly = data.artboard ? H - M - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * rowH : bottom + L.legendTop;
+  pen.out.push(`<line x1="${M}" y1="${ly - L.legendTop}" x2="${W - M}" y2="${ly - L.legendTop}" stroke="${pen.hex(T.divider)}" stroke-width="${st.outline}"/>`);
+  legend.forEach((i, n) => {
+    const [lx, row] = spots[n], mid = ly + row * rowH + S.legend.lineHeight / 2;
+    i.draw(lx, mid - 8);
+    pen.text(S.legend, T.muted, lx + i.w + L.legendGap, mid + S.legend.size * 0.36, i.label);
+  });
+  return pen.svg(W, H, data.title);
 }
 
 /** Architecture section without the raw icon geometry (what the MCP returns). */
 export function architectureGuidelines({ icons, ...spec }) {
   return spec;
 }
-

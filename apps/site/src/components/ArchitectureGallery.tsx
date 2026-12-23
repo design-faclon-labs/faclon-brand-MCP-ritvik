@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { renderArchitecture, type ArchitectureDiagram } from "@brand/core/architecture";
+import { renderArchitecture } from "@brand/core/architecture";
 import { iconSvg } from "@brand/core/icons";
-import { architecture, architectureRefs, chartCtx, iconDefaultHex } from "../brand";
+import { architecture, architectureFigure, architectureRefs, chartCtx, iconDefaultHex } from "../brand";
 import { saveBlob } from "./InfographicGallery";
 import { Details, useCopy } from "./ui";
 
 /** Reference diagrams, drawn live from their sample data in either theme. */
-export function ArchitectureGallery() {
+function ArchitectureGallery() {
   return <div className="charts">{architectureRefs.map((r) => <DiagramCard key={r.id} id={r.id} />)}</div>;
 }
 
@@ -51,40 +51,58 @@ function DiagramCard({ id }: { id: string }) {
   );
 }
 
-/** Each node, group, connector and badge, drawn by the same renderer as real diagrams. */
-export function ArchitectureElements() {
-  const draw = (children: ArchitectureDiagram["children"], connectors?: ArchitectureDiagram["connectors"]) =>
-    renderArchitecture(architecture, { title: "Element", children, connectors }, chartCtx, { bare: true });
-  const node = { id: "a", title: "Name", detail: "Short detail" };
-  const rows: [string, [string, string, string][]][] = [
-    ["Nodes: who owns it", Object.entries(architecture.nodes).map(([k, v]) => [v.label, v.use, draw([{ ...node, kind: k, icon: k === "actor" ? "user" : "server" }])])],
-    ["Groups: real boundaries", Object.entries(architecture.groups).map(([k, v]) => [v.label, v.use, draw([{ id: "g", title: v.label, kind: k, children: [{ id: "a", title: "Element", kind: k === "system" ? "faclon" : "existing" }] }])])],
-    ["Connectors: kind of flow", Object.entries(architecture.connectors).map(([k, v]) => [v.label, v.use, draw([{ id: "a", title: "From", width: 96 }, { id: "b", title: "To", width: 96 }], [{ from: "a", to: "b", type: k }])])],
-    ["Status badges", Object.entries(architecture.badges).map(([k, v]) => [v.label, "Optional. One purpose per diagram, and only a status you know.", draw([{ id: "a", title: "Element", status: k }])])],
-  ];
+type Topic = (typeof architecture.guide)[number];
+
+const Figure = ({ id, caption, kind, wide }: { id: string; caption?: string; kind?: "do" | "dont"; wide?: boolean }) => (
+  <figure className={`arch-fig${wide ? " wide" : ""}${kind ? ` ${kind}` : ""}`}>
+    <div dangerouslySetInnerHTML={{ __html: architectureFigure(id) }} />
+    {caption && <figcaption className="type-body-small-regular">{kind === "do" && <strong>Do</strong>}{caption}</figcaption>}
+  </figure>
+);
+
+/** One topic of the guide from architecture.json: text, tables, figures and terms. */
+export function ArchitectureGuide({ topic }: { topic: Topic }) {
   return (
     <>
-      {rows.map(([title, items]) => (
-        <div key={title}>
-          <h3 className="type-heading-small-medium">{title}</h3>
-          <table className="table arch-elements">
-            <tbody>
-              {items.map(([label, use, svg]) => (
-                <tr key={label}>
-                  <td><div dangerouslySetInnerHTML={{ __html: svg }} /></td>
-                  <td><span className="type-body-medium-semibold">{label}</span><p className="type-body-medium-regular muted">{use}</p></td>
-                </tr>
+      {topic.parts.map((p, i) => (
+        <div key={i} className="arch-part">
+          {p.title && <h3 className="type-heading-small-medium">{p.title}</h3>}
+          {p.text.map((t) => <p key={t} className="type-body-medium-regular muted">{t}</p>)}
+          {p.points && <ul className="rules small">{p.points.map((t) => <li key={t}>{t}</li>)}</ul>}
+          {p.examples && <ArchitectureGallery />}
+          {p.table && (
+            <div className="arch-tablewrap">
+              <table className="arch-table type-body-medium-regular">
+                <thead><tr>{p.table.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                <tbody>{p.table.rows.map((r) => <tr key={r[0]}>{r.map((c, n) => <td key={n}>{c}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          )}
+          {p.figures && <div className="arch-figs">{p.figures.map((f) => <Figure key={f.id} {...f} />)}</div>}
+          {p.terms && (
+            <div className="arch-terms">
+              {p.terms.map((t) => (
+                <div key={t.term} className="arch-term">
+                  <div><h3 className="type-body-medium-semibold">{t.term}</h3><p className="type-body-medium-regular muted">{t.text}</p></div>
+                  <Figure id={t.figure} />
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          )}
+          {p.icons && <ArchitectureIcons />}
         </div>
       ))}
     </>
   );
 }
 
+/** Links to every topic, at the top of the page. */
+export function ArchitectureTopics({ items }: { items: [string, string, string?][] }) {
+  return <nav className="arch-topics type-body-large-regular" aria-label="On this page">{items.map(([id, label]) => <a key={id} href={`#${id}`}><span aria-hidden>↳</span> {label}</a>)}</nav>;
+}
+
 /** Architecture vocabulary: the agreed Lucide icon for each concept. */
-export function ArchitectureIcons() {
+function ArchitectureIcons() {
   return (
     <div className="icon-grid arch-icons">
       {architecture.iconSet.map((i) => (

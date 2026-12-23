@@ -5,7 +5,7 @@ import { LogoInline, logoPng, logoSvg } from "../components/LogoArt";
 import { IconBrowser } from "../components/IconBrowser";
 import { ChartGallery, ChartRoles } from "../components/ChartGallery";
 import { BorderWidthScale, ElevationScale, RadiusScale, SpacingScale } from "../components/Foundations";
-import { ArchitectureElements, ArchitectureGallery, ArchitectureIcons } from "../components/ArchitectureGallery";
+import { ArchitectureGuide, ArchitectureTopics } from "../components/ArchitectureGallery";
 import { InfographicGallery } from "../components/InfographicGallery";
 import { ClientLibrary, CobrandExamples, IllustrationLibrary, PartnerLibrary, PeopleLibrary } from "../components/Clients";
 import { DeckMaster, DeckTextSizes, DocMaster, GenericLayouts, SurfaceCards, TemplateGallery } from "../components/Layouts";
@@ -292,10 +292,10 @@ const renderers: Record<string, Renderer> = {
     sub === "general" ? (<><Rules rules={layouts.general.rules} /><SurfaceCards /></>) : null,
   infographics: (sub) =>
     sub === "library" ? <InfographicGallery /> : sub === "rules" ? <Rules rules={infographics.rules} /> : null,
-  architecture: (sub) =>
-    sub === "library" ? <ArchitectureGallery /> : sub === "elements" ? <ArchitectureElements /> :
-    sub === "icons" ? (<><p className="type-body-medium-regular muted">The agreed Lucide icon for each concept, so the same thing always looks the same. Any other Lucide icon can be used when a concept is missing here.</p><ArchitectureIcons /></>) :
-    sub === "rules" ? <Rules rules={architecture.rules} /> : null,
+  architecture: (sub) => {
+    const topic = architecture.guide.find((t) => t.id === sub);
+    return topic ? <ArchitectureGuide topic={topic} /> : sub === "rules" ? <Rules rules={architecture.rules} /> : null;
+  },
   "data-viz": (sub) =>
     sub === "principles" ? (<><ChartRoles /><Rules rules={dataviz.principles.rules} /></>) : sub === "gallery" ? <ChartGallery /> : null,
   iconography: (sub) =>
@@ -410,6 +410,7 @@ export function SectionPage() {
         <p className="type-body-medium-regular muted lead">{s.summary}</p>
         {s.kind !== "page" && <Status status={s.status} />}
       </header>
+      {id === "architecture" && <ArchitectureTopics items={s.subsections} />}
       {id === "exports" ? <Exports /> : s.subsections.filter(([, , k]) => k !== "page").map(([sub, label]) => (
         <Block key={sub} id={sub} title={label}>{render?.(sub) ?? <Pending what={label} />}</Block>
       ))}

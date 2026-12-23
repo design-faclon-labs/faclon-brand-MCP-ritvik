@@ -30,6 +30,10 @@
       "types": "./architecture.d.ts",
       "default": "./architecture.js"
     },
+    "./architecture-figures": {
+      "types": "./architecture-figures.d.ts",
+      "default": "./architecture-figures.js"
+    },
     "./blocks": {
       "default": "./blocks.js"
     },

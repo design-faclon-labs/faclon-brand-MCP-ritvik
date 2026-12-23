@@ -1,0 +1,223 @@
+{
+  "id": "arch-hierarchy-01",
+  "title": "Hierarchy: plant to sensor",
+  "whenToUse": "Show how things break down into parts: asset hierarchy, data model or organisation, when there are many short names.",
+  "notFor": "Data flow between systems, or fewer than about eight items.",
+  "keywords": [
+    "hierarchy",
+    "tree",
+    "asset",
+    "data model",
+    "dendrogram",
+    "organisation"
+  ],
+  "sample": {
+    "title": "Asset hierarchy: from plant to sensor",
+    "description": "Illustrative example. One branch is opened at each level.",
+    "routing": "bezier",
+    "children": [
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "plant",
+            "title": "Cement plant",
+            "format": "bullet",
+            "shape": "circle",
+            "kind": "faclon",
+            "category": "Plant"
+          }
+        ]
+      },
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "raw",
+            "title": "Raw material",
+            "format": "bullet",
+            "shape": "diamond",
+            "kind": "existing",
+            "category": "Area"
+          },
+          {
+            "id": "kiln",
+            "title": "Kiln",
+            "format": "bullet",
+            "shape": "diamond",
+            "kind": "existing",
+            "category": "Area"
+          },
+          {
+            "id": "mill",
+            "title": "Cement mill",
+            "format": "bullet",
+            "shape": "diamond",
+            "kind": "existing",
+            "category": "Area"
+          },
+          {
+            "id": "pack",
+            "title": "Packing",
+            "format": "bullet",
+            "shape": "diamond",
+            "kind": "existing",
+            "category": "Area"
+          }
+        ]
+      },
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "fan",
+            "title": "Preheater fan",
+            "format": "bullet",
+            "shape": "square",
+            "kind": "actor",
+            "category": "Machine"
+          },
+          {
+            "id": "drive",
+            "title": "Kiln drive",
+            "format": "bullet",
+            "shape": "square",
+            "kind": "actor",
+            "category": "Machine"
+          },
+          {
+            "id": "burner",
+            "title": "Burner",
+            "format": "bullet",
+            "shape": "square",
+            "kind": "actor",
+            "category": "Machine"
+          },
+          {
+            "id": "cooler",
+            "title": "Clinker cooler",
+            "format": "bullet",
+            "shape": "square",
+            "kind": "actor",
+            "category": "Machine"
+          }
+        ]
+      },
+      {
+        "kind": "none",
+        "children": [
+          {
+            "id": "t",
+            "title": "Temperature",
+            "format": "bullet",
+            "shape": "triangle",
+            "kind": "existing",
+            "category": "Sensor"
+          },
+          {
+            "id": "v",
+            "title": "Vibration",
+            "format": "bullet",
+            "shape": "triangle",
+            "kind": "existing",
+            "category": "Sensor"
+          },
+          {
+            "id": "c",
+            "title": "Motor current",
+            "format": "bullet",
+            "shape": "triangle",
+            "kind": "existing",
+            "category": "Sensor"
+          },
+          {
+            "id": "s",
+            "title": "Speed",
+            "format": "bullet",
+            "shape": "triangle",
+            "kind": "existing",
+            "category": "Sensor"
+          },
+          {
+            "id": "p",
+            "title": "Pressure",
+            "format": "bullet",
+            "shape": "triangle",
+            "kind": "existing",
+            "category": "Sensor"
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "plant",
+        "to": "raw",
+        "direction": "none"
+      },
+      {
+        "from": "plant",
+        "to": "kiln",
+        "direction": "none"
+      },
+      {
+        "from": "plant",
+        "to": "mill",
+        "direction": "none"
+      },
+      {
+        "from": "plant",
+        "to": "pack",
+        "direction": "none"
+      },
+      {
+        "from": "kiln",
+        "to": "fan",
+        "direction": "none"
+      },
+      {
+        "from": "kiln",
+        "to": "drive",
+        "direction": "none"
+      },
+      {
+        "from": "kiln",
+        "to": "burner",
+        "direction": "none"
+      },
+      {
+        "from": "kiln",
+        "to": "cooler",
+        "direction": "none"
+      },
+      {
+        "from": "drive",
+        "to": "t",
+        "direction": "none"
+      },
+      {
+        "from": "drive",
+        "to": "v",
+        "direction": "none"
+      },
+      {
+        "from": "drive",
+        "to": "c",
+        "direction": "none"
+      },
+      {
+        "from": "drive",
+        "to": "s",
+        "direction": "none"
+      },
+      {
+        "from": "drive",
+        "to": "p",
+        "direction": "none"
+      }
+    ],
+    "legend": {
+      "data": "Contains"
+    }
+  }
+}
