@@ -26,7 +26,7 @@ export function assembleArchitecture(files: { architecture: unknown; illustratio
 export function validateArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, icons?: Set<string>): string[];
 export function renderArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, ctx: ChartContext, options?: { icons?: Record<string, unknown> }): string;
 /** Diagram and legend for one deck slide, exactly w × h, as inner SVG without the title. */
-export function fitArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, ctx: ChartContext, w: number, h: number, options?: { icons?: Record<string, unknown> }): { svg: string; step: string };
+export function fitArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, ctx: ChartContext, w: number, h: number, options?: { icons?: Record<string, unknown>; annotate?: boolean }): { svg: string; step: string };
 /** One illustration on its own, from a description or the id of an example. */
 export function renderArchitectureIllustration(spec: ArchitectureSpec, drawing: ArchitectureDrawing | string, ctx: ChartContext, options?: { theme?: string; faclon?: string[]; background?: boolean }): string;
 /** The section without raw icon and illustration geometry: what get_guidelines("architecture") returns. */

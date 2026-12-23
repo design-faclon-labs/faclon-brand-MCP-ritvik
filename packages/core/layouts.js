@@ -530,14 +530,14 @@ export function renderBlocks(layouts, template, content, brand, options = {}) {
 }
 
 /** Deck frame for an architecture diagram: theme from the slide layout, area below the title, and the fitted diagram. */
-function architectureFrame(layouts, brand, diagram, surface, icons) {
+function architectureFrame(layouts, brand, diagram, surface, icons, annotate) {
   const deck = layouts.families.find((f) => f.id === "deck"), M = deck.master, m = M.grid.outerMargin;
   const st = typeStyles(brand.typo).find((x) => x.name === M.title.style), top = M.title.y + st.lineHeight * M.title.maxLines + M.content.gapBelowTitle;
   const id = surface ?? diagram.theme ?? "light";
   if (!brand.architecture.themes[id]) throw new Error(`Architecture diagrams go on a White or Dark slide (layout: ${Object.keys(brand.architecture.themes).join(" or ")}), not "${id}"`);
   const w = deck.page.width - m * 2, h = deck.page.height - m - top;
   const ctx = chartContext({ color: brand.color, typo: brand.typo, dataviz: brand.charts.dataviz, foundations: brand.foundations });
-  return { deck, M, m, st, top, w, h, sf: resolveSurfaces(layouts, brand.color, brand.logo).find((s) => s.id === id), fit: fitArchitecture(brand.architecture, { ...diagram, theme: id }, ctx, w, h, { icons: icons ?? brand.icons }) };
+  return { deck, M, m, st, top, w, h, sf: resolveSurfaces(layouts, brand.color, brand.logo).find((s) => s.id === id), fit: fitArchitecture(brand.architecture, { ...diagram, theme: id }, ctx, w, h, { icons: icons ?? brand.icons, annotate }) };
 }
 
 /** Diagram data for a slide: given directly, or the sample of a reference diagram. The slide title is the diagram title. */
@@ -556,11 +556,12 @@ function renderArchitectureTemplate(layouts, template, content, brand, options) 
 }
 
 /** The same slide as one 1920 × 1080 SVG, to place in PowerPoint, Google Slides or Figma. */
-export function renderArchitectureSlide(layouts, diagram, brand, { surface, icons } = {}) {
+export function renderArchitectureSlide(layouts, diagram, brand, { surface, icons, annotate } = {}) {
   layouts = resolveTokens(layouts, brand.foundations);
   brand = { ...brand, logo: resolveTokens(brand.logo, brand.foundations) };
-  const { deck, M, m, st, top, sf, fit } = architectureFrame(layouts, brand, diagram, surface, icons), { width: W, height: H } = deck.page;
+  const { deck, M, m, st, top, sf, fit } = architectureFrame(layouts, brand, diagram, surface, icons, annotate), { width: W, height: H } = deck.page;
   // Title lines, with {phrases} in the highlight colour.
+  const part = (name, value, svg) => (annotate ? `<g data-${name}="${esc(typeof value === "string" ? value : JSON.stringify(value))}">${svg}</g>` : svg);
   const lines = [[]];
   let on = false, x = 0;
   for (const part of diagram.title.split(/(\n|\\n|[{}]|\s+)/)) {
@@ -575,7 +576,7 @@ export function renderArchitectureSlide(layouts, diagram, brand, { surface, icon
   const title = lines.map((l, i) => `<text x="${M.title.x}" y="${M.title.y + st.lineHeight * (i + 0.5) + st.size * 0.35}" font-family='${fontStack(brand.typo, st.family)}' font-size="${st.size}" font-weight="${st.weight}" fill="${sf.hex.text}" xml:space="preserve">${l.map(([t, hl]) => (hl ? `<tspan fill="${sf.hex.highlight}">${esc(t)}</tspan>` : esc(t))).join("")}</text>`).join("");
   const [, , vw, vh] = brand.logo.lockup.viewBox.split(" ").map(Number), lh = M.logo.height, lw = (vw / vh) * lh;
   const logo = `<svg x="${W - M.logo.offsetRight - lw}" y="${M.logo.offsetTop}" width="${lw}" height="${lh}" viewBox="${brand.logo.lockup.viewBox}">${brand.logo.lockup.paths.map((d) => `<path d="${d}" fill="${sf.logoColor}"/>`).join("")}</svg>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(diagram.title.replace(/[{}]/g, ""))}"><rect width="${W}" height="${H}" fill="${sf.hex.background}"/>${title}${logo}<g transform="translate(${m},${top})">${fit.svg}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(diagram.title.replace(/[{}]/g, ""))}"><rect width="${W}" height="${H}" fill="${sf.hex.background}"/>${part("title", { x: M.title.x, y: M.title.y, w: M.title.maxWidth, h: st.lineHeight * M.title.maxLines, lh: st.lineHeight }, title)}${part("lockup", "Faclon Labs logo", logo)}<g transform="translate(${m},${top})">${fit.svg}</g></svg>`;
 }
 
 /** Product stack slide: illustration, Brand rail, context bar + layer rows, outlined message card. */

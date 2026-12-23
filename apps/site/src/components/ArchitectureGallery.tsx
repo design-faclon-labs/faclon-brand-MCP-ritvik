@@ -1,14 +1,21 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { renderArchitecture } from "@brand/core/architecture";
 import { iconSvg } from "@brand/core/icons";
 import { renderArchitectureSlide } from "@brand/core/layouts";
 import { architecture, brandForLayouts, layouts, architectureFigure, architectureRefs, chartCtx, iconDefaultHex } from "../brand";
+import { savePptx } from "../pptx";
 import { saveBlob } from "./InfographicGallery";
 import { Details, useCopy } from "./ui";
 
 /** Reference diagrams, drawn live from their sample data in either theme. */
 function ArchitectureGallery() {
-  return <div className="charts">{architectureRefs.map((r) => <DiagramCard key={r.id} id={r.id} />)}</div>;
+  return (
+    <>
+      <p className="type-body-medium-regular muted">Download PowerPoint gives a slide you can edit: text, boxes and lines. To do the same with your own diagram, <Link to="/diagram">open it here</Link>.</p>
+      <div className="charts">{architectureRefs.map((r) => <DiagramCard key={r.id} id={r.id} />)}</div>
+    </>
+  );
 }
 
 /** Diagrams are never enlarged, and tall ones shrink to fit the screen; "Open full size" shows them at 100%. */
@@ -25,6 +32,7 @@ function DiagramCard({ id }: { id: string }) {
   const actions: [string, string, () => void][] = [
     ["Open full size", "open", () => { const url = URL.createObjectURL(file()); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000); }],
     ["Download SVG", "download", () => saveBlob(file(), `${ref.id}-${format === "slide" ? "slide-" : ""}${theme}.svg`)],
+    ["Download PowerPoint", "pptx", () => void savePptx({ ...ref.sample, theme }, `${ref.id}-${theme}.pptx`)],
     ["Copy SVG", "svg", () => copy(svg, "svg")],
     ["Copy data", "data", () => copy(JSON.stringify(ref.sample, null, 2), "data")],
   ];
@@ -54,7 +62,7 @@ function DiagramCard({ id }: { id: string }) {
           {ref.notFor && <div><span className="label">Not for</span><p className="type-body-medium-regular">{ref.notFor}</p></div>}
         </div>
       </Details>
-      <div className="chartcard-actions">
+      <div className="chartcard-actions five">
         {actions.map(([label, key, run]) => <button key={key} onClick={run}>{copied === key ? "Copied" : label}</button>)}
       </div>
     </article>

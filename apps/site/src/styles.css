@@ -210,6 +210,11 @@ body { background: var(--color-paper); }
 .generic-card .slide-preview { box-shadow: none; border-bottom: 1px solid var(--color-line); }
 .generic-info { display: flex; flex-direction: column; gap: 3px; padding: 12px 16px; }
 .chartcard-actions.two { grid-template-columns: repeat(2, 1fr); }
+.chartcard-actions.five { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 900px) {
+  .chartcard-actions.five { grid-template-columns: 1fr; }
+  .chartcard-actions.five button + button { border-left: 0; border-top: 1px solid var(--color-line); }
+}
 .usage-section { display: flex; flex-direction: column; gap: 24px; }
 .usage-group { display: flex; flex-direction: column; gap: 10px; }
 .usage-family { display: flex; flex-direction: column; gap: 8px; }
@@ -359,6 +364,8 @@ body { background: var(--color-paper); }
 @media (max-width: 760px) { .layer-cards { grid-template-columns: 1fr; } }
 
 /* Architecture diagrams */
+.diagram-data { width: 100%; box-sizing: border-box; min-height: 220px; padding: 16px; border: 1px solid var(--color-line); background: var(--color-white); color: var(--color-ink); font: 12px/18px var(--font-mono); resize: vertical; }
+.diagram-error { white-space: pre-wrap; color: var(--color-ink); }
 .arch-icons .icon-tile { cursor: default; }
 .arch-icons .icon-tile span:last-child { white-space: normal; text-align: center; line-height: 14px; }
 .arch-topics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; padding: 24px; margin-bottom: 40px; background: var(--color-panel); }

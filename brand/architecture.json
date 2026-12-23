@@ -2048,6 +2048,18 @@
             "Reduce node widths to fit their text, without awkward wraps.",
             "Too tall and narrow: do the reverse."
           ]
+        },
+        {
+          "title": "Edit in PowerPoint",
+          "text": [
+            "Any slide can be downloaded as a PowerPoint file made of real shapes. Click a box to change its text; drag a box and its lines follow. Use Download PowerPoint on an example, or ask Claude for an editable PowerPoint of your diagram."
+          ],
+          "points": [
+            "Keep the brand colours, fonts and the 48 px title when you edit.",
+            "Install Inter and TASA Orbiter first; both are free Google Fonts.",
+            "Lines have square corners in PowerPoint. A label on a line is its own text box, so move it with the line.",
+            "Changes made in PowerPoint do not come back to the website or to Claude. For a large change, ask Claude to update the diagram and export it again."
+          ]
         }
       ]
     },

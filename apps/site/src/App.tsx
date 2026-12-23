@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Sidebar } from "./components/Sidebar";
 import { Introduction } from "./pages/Introduction";
+import { OpenDiagram } from "./pages/OpenDiagram";
 import { SectionPage, SubPage } from "./pages/SectionPage";
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Introduction />} />
           <Route path="/connect" element={<Navigate to="/ai-guidelines" replace />} />
+          <Route path="/diagram" element={<OpenDiagram />} />
           <Route path="/:id" element={<SectionPage />} />
           <Route path="/:id/:sub" element={<SubPage />} />
         </Routes>

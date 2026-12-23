@@ -555,7 +555,7 @@ function placeLabels(links, solid, borders, S) {
 // ---------- drawing ----------
 
 /** Draws single elements at given positions in one theme and size. Real diagrams and the guide's figures share it. */
-export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard", step, align = "center", zoom = 1 } = {}) {
+export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard", step, align = "center", zoom = 1, annotate = false } = {}) {
   spec = resolveTokens(spec, ctx.foundations);
   if (step) step = resolveTokens(step, ctx.foundations);
   const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = (ref) => ctx.solid(ref, T.canvas), L = spec.layout, lineWidth = step ? spec.slide.stroke : spec.stroke, st = { ...lineWidth, outline: lineWidth.outline / zoom, connector: lineWidth.connector / zoom, badge: lineWidth.badge / zoom }, out = [];
@@ -563,14 +563,16 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
   const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], products: spec.products ?? [], technologies: spec.technologies ?? [], align };
 
+  /** Only for an export (pptx.js): names the parts of the drawing with data attributes. The picture itself stays the same. */
+  const tag = (name, value, draw) => { if (annotate) out.push(`<g data-${name}="${esc(typeof value === "string" ? value : JSON.stringify(value))}">`); draw(); if (annotate) out.push("</g>"); };
   const text = (f, fill, x, y, s, extra = "") => out.push(`<text x="${x}" y="${y}" font-family='${f.family}' font-size="${f.size}" font-weight="${f.weight}" fill="${hex(fill)}"${extra}>${esc(s)}</text>`);
-  const lines = (list, f, fill, x, y, extra) => { list.forEach((s, i) => text(f, fill, x, y + i * f.lineHeight + f.lineHeight / 2 + f.size * 0.36, s, extra)); return y + list.length * f.lineHeight; };
+  const lines = (list, f, fill, x, y, extra) => { list.forEach((s, i) => text(f, fill, x, y + i * f.lineHeight + f.lineHeight / 2 + f.size * 0.36, s, annotate ? `${extra ?? ""} data-lh="${f.lineHeight}"${i ? ' data-more="1"' : ""}` : extra)); return y + list.length * f.lineHeight; };
   const icon = (name, x, y, px, color) => {
     const node = nodesOf[alias[name] ?? name];
     if (node) out.push(`<g transform="translate(${x},${y}) scale(${px / 24})" fill="none" stroke="${hex(color)}" stroke-width="${st.icon * (24 / px)}" stroke-linecap="round" stroke-linejoin="round">${node.map(([tag, a]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}/>`).join("")}</g>`);
   };
   /** The logo of a Faclon product: always its own colours, on every theme. */
-  const logo = (p, x, y, px) => out.push(productMark(p, x, y, px));
+  const logo = (p, x, y, px) => tag("logo", p.name, () => out.push(productMark(p, x, y, px)));
   /** The icon of an element, or the logo of a third-party technology. On Dark a logo sits on a White tile. */
   const glyph = (e, x, y, px, color, out = 4) => {
     if (!e.tech) return icon(e.icon, x, y, px, color);
@@ -644,8 +646,8 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     const draw = (color, w, dash) => out.push(`<path d="${d}" fill="none" stroke="${hex(color)}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
     if (k.style === "tunnel") draw(T.tunnel, L.arrow);
     if (k.style === "double") { draw(c, st.connector * 3); draw(T.canvas, st.connector); } else draw(c, st.connector, k.dash);
-    if (start !== "none") ending(start, pts[0], da, c);
-    if (end !== "none") ending(end, pts[n - 1], db, c);
+    if (start !== "none") tag("ending", start, () => ending(start, pts[0], da, c));
+    if (end !== "none") tag("ending", end, () => ending(end, pts[n - 1], db, c));
   };
 
   /** How one node is painted. `over` exists only for the "don't" figures in the guide. */
@@ -682,7 +684,8 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     for (const k of e.key) { const cy = y + k.row * e.keyRow + e.keyRow / 2; marker(k.id, e.x + k.x + L.marker / 2, cy, own(k.id)); text(S.detail, T.muted, e.x + k.x + L.marker + L.smallGap, cy + S.detail.size * 0.36, k.label); }
   };
 
-  const node = (e) => {
+  const node = (e) => { const { x, y, w, h } = anchor(e, S); tag("node", { id: e.id, title: e.title, box: { x, y, w, h }, art: !!e.art }, () => drawNode(e)); };
+  const drawNode = (e) => {
     if (e.art) return illustrated(e);
     const v = look(e), a = anchor(e, S), kind = shapeOf(e, S), mid = ' text-anchor="middle"';
     if (e.instances > 1) for (const o of [8, 4]) shape(kind, a.x + o, a.y - o, a.w, a.h, { fill: e.bg ?? T.canvas, line: v.c, dash: v.dash });
@@ -720,7 +723,8 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   };
 
   const groupFill = (g) => (g.over && "fill" in g.over ? g.over.fill : T.groupFills[spec.groups[g.kind ?? "location"].color] ?? T.fills[g.depth % T.fills.length]);
-  const group = (g) => {
+  const group = (g) => tag("group", { id: g.id, title: g.title, box: { x: g.x, y: g.y, w: g.w, h: g.h } }, () => drawGroup(g));
+  const drawGroup = (g) => {
     const k = spec.groups[g.kind ?? "location"], c = g.over && "line" in g.over ? g.over.line : T.colors[k.color], r = g.shape === "square" ? 0 : L.radius;
     if (k.tab) rect(g.x, g.y - G, S.node, G, groupFill(g), c, k.dash, 0);
     rect(g.x, g.y, g.w, g.h, groupFill(g), c, k.dash, k.tab ? 0 : r);
@@ -731,7 +735,7 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
     lines(g.dl, S.detail, T.muted, tx, lines(g.tl, S.title, T.text, tx, ty));
   };
   const svg = (W, H, label) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}"><rect width="${W}" height="${H}" fill="${hex(T.canvas)}"/>${out.join("")}</svg>`;
-  return { spec, S, T, L, st, hex, out, text, lines, icon, logo, shape, rect, strip, badge, badgeWidth, connector, mark, bullet, illustration, marker, node, group, groupFill, svg };
+  return { spec, S, T, L, st, hex, out, tag, text, lines, icon, logo, shape, rect, strip, badge, badgeWidth, connector, mark, bullet, illustration, marker, node, group, groupFill, svg };
 }
 
 /** Measure a diagram body and keep everything needed to draw it. */
@@ -776,11 +780,13 @@ function drawSequence(pen, { root, links, leaves, sequence, tint }, x, y) {
   for (const e of leaves) pen.out.push(`<line x1="${at(e.id)}" y1="${e.y + e.h}" x2="${at(e.id)}" y2="${y + sequence.bottom}" stroke="${pen.hex(T.lifeline)}" stroke-width="${st.outline}" stroke-dasharray="4 4"/>`);
   for (const l of links) {
     const a = at(l.from), b = at(l.to), ly = y + l.y, self = l.from === l.to, w = l.lines.length ? up(Math.max(...l.lines.map((t) => width(t, S.label)))) : 0, th = l.lines.length * S.label.lineHeight;
-    pen.connector(self ? [[a, ly], [a + S.gapLinked, ly], [a + S.gapLinked, ly + S.gap], [a, ly + S.gap]] : [[a, ly], [b, ly]], l.type, { ...l, routing: "square" });
+    pen.tag("line", { pts: self ? [[a, ly], [a + S.gapLinked, ly], [a + S.gapLinked, ly + S.gap], [a, ly + S.gap]] : [[a, ly], [b, ly]], start: l.start, end: l.end, title: l.label }, () => pen.connector(self ? [[a, ly], [a + S.gapLinked, ly], [a + S.gapLinked, ly + S.gap], [a, ly + S.gap]] : [[a, ly], [b, ly]], l.type, { ...l, routing: "square" }));
     if (!w) continue;
     const cx = self ? a + S.smallGap + w / 2 : (a + b) / 2, ty = ly - th - S.smallGap / 2;
-    pen.rect(cx - w / 2 - 2, ty, w + 4, th, T.canvas, null, null, 0);
-    pen.lines(l.lines, S.label, T.text, cx, ty, ' text-anchor="middle"');
+    pen.tag("label", l.label, () => {
+      pen.rect(cx - w / 2 - 2, ty, w + 4, th, T.canvas, null, null, 0);
+      pen.lines(l.lines, S.label, T.text, cx, ty, ' text-anchor="middle"');
+    });
   }
   for (const e of leaves) pen.node(Object.assign(e, { bg: T.canvas, tint }));
   return Object.fromEntries(leaves.map((e) => [e.id, e]));
@@ -850,11 +856,11 @@ export function drawArchitecture(pen, body, x, y, W, H) {
   groups.forEach(pen.group);
   // Drawings first, so lines end on top of them.
   for (const e of leaves) if (e.art) pen.node(e);
-  for (const l of links) pen.connector(l.pts, l.type, l);
-  for (const l of links) if (l.box) {
+  for (const l of links) pen.tag("line", { pts: l.pts, start: l.start, end: l.end, title: l.label, from: l.from, to: l.to, sa: l.sa, sb: l.sb, routing }, () => pen.connector(l.pts, l.type, l));
+  for (const l of links) if (l.box) pen.tag("label", l.label, () => {
     pen.rect(l.box.x, l.box.y, l.box.w, l.box.h, fillAt(l.box.cx, l.box.cy), null, null, 0);
     pen.lines(l.lines, S.label, T.text, l.box.cx, l.box.y, ' text-anchor="middle"');
-  }
+  });
   for (const e of leaves) if (!e.art) pen.node(Object.assign(e, { bg: fillAt(e.x, e.y), tint: tint || e.tint }));
   return all;
 }
@@ -939,10 +945,10 @@ function fillReport({ fill: F }, dw, dh, w, h) {
  * Draw a planned diagram as large as the area allows: scaled as a whole, up or down, until it meets the full width or the full height,
  * then centred. Boxes keep hugging their content; only the gaps between the main parts open up in the direction that has room left.
  */
-function drawToFit(pen, data, body, { spec, ctx, icons, step }, x, y, w, h) {
+function drawToFit(pen, data, body, { spec, ctx, icons, step, annotate }, x, y, w, h) {
   const { root } = body, zoom = Math.min(spec.slide.maxScale, w / root.w, h / root.h), snap = (v) => Math.floor(v / zoom / G + 1e-6) * G, W = snap(w), H = snap(h);
   // Outlines and connectors keep their width at every scale.
-  const big = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size, step, align: data.align, zoom });
+  const big = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size, step, align: data.align, zoom, annotate });
   fill(root, W, H, spec.slide.maxGap);
   drawArchitecture(big, body, 0, 0, W, H);
   const report = data.size === "slide" ? fillReport(spec.slide, ...drawnSize(body).map((v) => v * zoom), w, h) : "";
@@ -955,13 +961,13 @@ function drawToFit(pen, data, body, { spec, ctx, icons, step }, x, y, w, h) {
  * Uses the first step in spec.slide, from roomy to compact, that fits at full size. A diagram too large for all of them is
  * scaled down as a whole, from the step that keeps the text largest. The arrangement given in the data never changes.
  */
-export function fitArchitecture(spec, data, ctx, w, h, { icons } = {}) {
+export function fitArchitecture(spec, data, ctx, w, h, { icons, annotate } = {}) {
   data = { ...data, size: "slide" };
   checked(spec, data, icons);
   spec = withIllustrations(spec, data);
   let best;
   for (const step of spec.slide.steps) {
-    const pen = architecturePen(spec, ctx, { icons, theme: data.theme, step, align: data.align }), { S, L } = pen, edge = pen.st.outline / 2;
+    const pen = architecturePen(spec, ctx, { icons, theme: data.theme, step, align: data.align, annotate }), { S, L } = pen, edge = pen.st.outline / 2;
     const body = planArchitecture(pen, data), legend = legendOf(pen, data, body), spots = legendSpots(legend, pen, w, 0);
     const ly = h - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * (Math.max(S.legend.lineHeight, 16) + L.legendRowGap);
     const H = Math.floor((ly - L.legendTop - L.headerGap - edge) / G) * G, scale = Math.min(1, (w - edge * 2) / body.root.w, H / body.root.h), text = scale * S.title.size;
@@ -969,8 +975,8 @@ export function fitArchitecture(spec, data, ctx, w, h, { icons } = {}) {
     if (scale === 1) { best = { pen, body, legend, spots, ly, H, edge, step, text }; break; }
   }
   const { pen, body, legend, spots, ly, H, edge, step } = best;
-  drawToFit(pen, data, body, { spec, ctx, icons, step }, edge, edge, w - edge * 2, H);
-  drawLegend(pen, legend, spots, ly, 0, w);
+  drawToFit(pen, data, body, { spec, ctx, icons, step, annotate }, edge, edge, w - edge * 2, H);
+  pen.tag("legend", "Legend", () => drawLegend(pen, legend, spots, ly, 0, w));
   return { svg: pen.out.join(""), step: step.id };
 }
 

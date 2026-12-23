@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -243,6 +244,23 @@ export function renderArchitecture(data: unknown) {
   const d = data as arch.ArchitectureDiagram, icons = lucideData().nodes;
   if (d.size !== "slide") return arch.renderArchitecture(architecture(), d, chartCtx(), { icons });
   return layouts.renderArchitectureSlide(layoutsData(), d, { color: color(), typo: typo(), logo: readJson<core.LogoData>("logo.json"), foundations: foundations(), charts: { dataviz: dataviz() }, architecture: architecture() }, { icons });
+}
+
+/**
+ * Link to the page that opens a diagram and downloads it as PowerPoint. The diagram is compressed into the part after "#",
+ * which browsers never send to a server; gzip's checksum shows when a link was damaged. apps/site/src/pages/OpenDiagram.tsx reads it.
+ */
+export function architecturePptxLink(data: unknown) {
+  const { size, artboard, ratio, description, ...diagram } = data as arch.ArchitectureDiagram, svg = renderArchitecture({ ...diagram, size: "slide" });
+  // The site only has the architecture icons; any other Lucide icon goes along.
+  const known = architecture(), nodes = lucideData().nodes as Record<string, unknown>, icons: Record<string, unknown> = {};
+  const collect = (list: { icon?: string; children?: unknown[] }[]) => list.forEach((e) => {
+    if (e.icon && !known.icons[e.icon] && !known.iconSet.some((i) => i.id === e.icon)) icons[e.icon] = nodes[e.icon];
+    if (e.children) collect(e.children as typeof list);
+  });
+  collect(diagram.children);
+  const packed = gzipSync(JSON.stringify({ diagram, ...(Object.keys(icons).length && { icons }) }), { level: 9 }).toString("base64url");
+  return { link: `${assetBase()}/diagram#${packed}`, next: "Give the user this link complete and unchanged. It opens a preview with a Download PowerPoint button.", fill: { width: svg.match(/data-fill-width="([^"]*)"/)?.[1], height: svg.match(/data-fill-height="([^"]*)"/)?.[1], hint: svg.match(/data-layout-hint="([^"]*)"/)?.[1] } };
 }
 
 /** One illustration of equipment, drawn from a description. */

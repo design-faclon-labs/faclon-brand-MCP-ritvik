@@ -24,7 +24,7 @@ export function renderDeckHtml(layouts: LayoutsData, slides: { template?: Layout
 export function renderDocPage(layouts: LayoutsData, template: LayoutTemplate, content: Record<string, unknown> | null | undefined, brand: Brand, options?: { showGrid?: boolean }): string;
 export function renderDocumentHtml(layouts: LayoutsData, pages: { template: LayoutTemplate; content?: Record<string, unknown> }[], brand: Brand, title?: string): string;
 /** An architecture diagram as one 1920 × 1080 SVG slide with the deck title and logo. brand needs architecture and charts. */
-export function renderArchitectureSlide(layouts: LayoutsData, diagram: import('./architecture').ArchitectureDiagram, brand: Brand, options?: { surface?: string; icons?: Record<string, unknown> }): string;
+export function renderArchitectureSlide(layouts: LayoutsData, diagram: import('./architecture').ArchitectureDiagram, brand: Brand, options?: { surface?: string; icons?: Record<string, unknown>; annotate?: boolean }): string;
 export function qrPath(text: string): { d: string; n: number };
 export function logoOrLockup(logo: LogoData, color: ColorData, colorHex: string, height: number, partner?: Partner, dark?: boolean, foundations?: import('./index').FoundationsData): string;
 export function resolvePartner(partner: Partner | string | undefined, brand: Brand): Partner | undefined;
