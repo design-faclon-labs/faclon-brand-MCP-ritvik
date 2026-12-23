@@ -10,6 +10,7 @@ import * as icons from "@brand/core/icons";
 import * as charts from "@brand/core/charts";
 import * as infographicsCore from "@brand/core/infographics";
 import * as architectureCore from "@brand/core/architecture";
+import * as architectureFiguresCore from "@brand/core/architecture-figures";
 import architectureJson from "@brand/architecture.json";
 import infographicsJson from "@brand/infographics.json";
 import globeDots from "@brand/assets/illustrations/globe-dots.json";
@@ -125,6 +126,8 @@ export const architecture = architectureJson as unknown as architectureCore.Arch
 const archFiles = import.meta.glob("../../../brand/architecture/*.json", { eager: true, import: "default" }) as Record<string, architectureCore.ArchitectureReference>;
 const archById = Object.fromEntries(Object.values(archFiles).map((r) => [r.id, r]));
 export const architectureRefs: architectureCore.ArchitectureReference[] = architecture.references.map((id) => archById[id]).filter(Boolean);
+/** One guide figure, drawn with the live brand colours. */
+export const architectureFigure = (id: string) => architectureFiguresCore.renderArchitectureFigure(architecture, id, chartCtx, { logo });
 data.architecture = architectureCore.architectureGuidelines(architecture);
 
 // ---- Layouts ----

@@ -1,0 +1,181 @@
+{
+  "id": "arch-operational-01",
+  "title": "Operational model: servers and software",
+  "whenToUse": "Show what is installed on each server and which ports connect them: IT handover, sizing and on-premise installations.",
+  "notFor": "Business audiences (use the platform or context reference).",
+  "keywords": [
+    "operational",
+    "server",
+    "virtual machine",
+    "ports",
+    "installation",
+    "on-premise",
+    "components",
+    "deployment unit"
+  ],
+  "sample": {
+    "title": "Operational model: on-premise installation",
+    "description": "Illustrative example. Replace servers, software and ports with the agreed design.",
+    "children": [
+      {
+        "id": "eng",
+        "title": "Plant engineer",
+        "kind": "actor",
+        "icon": "operator"
+      },
+      {
+        "id": "dc",
+        "title": "Plant data centre",
+        "kind": "location",
+        "icon": "server",
+        "layout": "row",
+        "children": [
+          {
+            "id": "app",
+            "title": "Application server",
+            "kind": "node",
+            "icon": "server",
+            "shape": "square",
+            "children": [
+              {
+                "id": "web",
+                "title": "Dashboards",
+                "kind": "faclon",
+                "icon": "dashboard",
+                "component": true,
+                "units": [
+                  {
+                    "type": "P",
+                    "name": "Web application"
+                  },
+                  {
+                    "type": "E",
+                    "name": "Report service"
+                  }
+                ]
+              },
+              {
+                "id": "ai",
+                "title": "AI service",
+                "kind": "faclon",
+                "icon": "agent",
+                "component": true,
+                "line": "dashed",
+                "units": [
+                  {
+                    "type": "E",
+                    "name": "Agent runtime"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "data",
+            "title": "Data server",
+            "kind": "node",
+            "icon": "server",
+            "shape": "square",
+            "children": [
+              {
+                "id": "api",
+                "title": "Data service",
+                "kind": "faclon",
+                "icon": "api",
+                "component": true,
+                "units": [
+                  {
+                    "type": "E",
+                    "name": "Data API"
+                  },
+                  {
+                    "type": "TE",
+                    "name": "Message broker"
+                  }
+                ]
+              },
+              {
+                "id": "db",
+                "title": "Database",
+                "icon": "database",
+                "shape": "square",
+                "units": [
+                  {
+                    "type": "D",
+                    "name": "Time-series data"
+                  },
+                  {
+                    "type": "TD",
+                    "name": "Backups"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "plant",
+        "title": "Production line",
+        "kind": "location",
+        "icon": "plant",
+        "children": [
+          {
+            "id": "gw",
+            "title": "Edge gateway",
+            "kind": "faclon",
+            "icon": "gateway",
+            "units": [
+              {
+                "type": "E",
+                "name": "Collector"
+              },
+              {
+                "type": "I",
+                "name": "Update agent"
+              }
+            ]
+          },
+          {
+            "id": "plc",
+            "title": "PLCs",
+            "icon": "plc",
+            "instances": 6
+          }
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "from": "eng",
+        "to": "web",
+        "label": "HTTPS 443"
+      },
+      {
+        "from": "web",
+        "to": "api",
+        "label": "REST 8443"
+      },
+      {
+        "from": "ai",
+        "to": "api",
+        "type": "dependency"
+      },
+      {
+        "from": "api",
+        "to": "db",
+        "label": "SQL 5432"
+      },
+      {
+        "from": "gw",
+        "to": "api",
+        "label": "MQTT 8883",
+        "type": "tunnel"
+      },
+      {
+        "from": "plc",
+        "to": "gw"
+      }
+    ]
+  }
+}

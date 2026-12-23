@@ -56,7 +56,7 @@ try {
 } catch (e) { errs.push(`infographics: ${e.message}`); }
 
 // Every architecture diagram must render in each theme and size, and embedded icons must match Lucide.
-let diagrams = 0;
+let diagrams = 0, figures = 0;
 try {
   const { renderArchitecture } = await import("@brand/core/architecture");
   const spec = json("architecture.json");
@@ -66,6 +66,14 @@ try {
   const ctx = chartContext({ color, typo, dataviz, foundations: json("foundations.json") });
   for (const id of spec.references) for (const theme of Object.keys(spec.themes)) for (const size of Object.keys(spec.sizes))
     try { renderArchitecture(spec, { ...json(`architecture/${id}.json`).sample, theme, size }, ctx); diagrams++; } catch (e) { errs.push(`architecture ${id} (${theme}, ${size}): ${e.message}`); }
+  // Guide figures: every one named in the guide exists and renders, and none is left out.
+  const { architectureFigures, renderArchitectureFigure } = await import("@brand/core/architecture-figures");
+  const named = spec.guide.flatMap((t) => t.parts.flatMap((p) => [...(p.figures ?? []), ...(p.terms ?? []).map((x) => ({ id: x.figure }))])).map((f) => f.id);
+  for (const id of named) try { if (/NaN|undefined/.test(renderArchitectureFigure(spec, id, ctx, { logo: json("logo.json") }))) throw new Error("has empty values"); figures++; } catch (e) { errs.push(`architecture figure ${id}: ${e.message}`); }
+  for (const id of Object.keys(architectureFigures)) if (!named.includes(id)) errs.push(`architecture figure "${id}" is not used in the guide`);
+  const topics = json("sections.json").find((s) => s.id === "architecture").subsections.map(([id]) => id);
+  for (const t of spec.guide) if (!topics.includes(t.id)) errs.push(`architecture guide topic "${t.id}" is not in sections.json`);
+  for (const t of spec.guide) for (const p of t.parts) for (const cell of (p.table?.rows ?? []).flat()) for (const [ref] of cell.matchAll(/\b(?:bg|text|border)-(?!width)[a-z-]+\b/g)) ctx.hex(ref);
 } catch (e) { errs.push(`architecture: ${e.message}`); }
 
 const layoutsJ = json("layouts.json");
@@ -169,4 +177,4 @@ if (errs.length) {
   console.error(`✗ Brand check failed (${errs.length}):\n  - ${errs.join("\n  - ")}`);
   process.exit(1);
 }
-console.log(`✓ Brand check passed: ${n} type styles, ${usedStyles.length} used by site; ${usedColors.length} site colours, ${usedRoles.length} font roles resolve; ${charts} chart reference(s) and ${infos} infographic(s) render; ${diagrams} architecture renders (themes × sizes); ${tokenRefs} spacing/radius/border token references resolve.`);
+console.log(`✓ Brand check passed: ${n} type styles, ${usedStyles.length} used by site; ${usedColors.length} site colours, ${usedRoles.length} font roles resolve; ${charts} chart reference(s) and ${infos} infographic(s) render; ${diagrams} architecture renders (themes × sizes) and ${figures} guide figures; ${tokenRefs} spacing/radius/border token references resolve.`);

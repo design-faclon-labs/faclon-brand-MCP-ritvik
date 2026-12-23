@@ -1,0 +1,128 @@
+{
+  "id": "arch-workflow-01",
+  "title": "Workflow: from alert to action",
+  "whenToUse": "Show steps in order, with decisions: how an alert, approval or data process moves from start to end. Colour shows who does the step.",
+  "notFor": "Showing where systems run (use the deployment reference).",
+  "keywords": [
+    "workflow",
+    "process",
+    "flow",
+    "steps",
+    "decision",
+    "approval",
+    "alert"
+  ],
+  "sample": {
+    "title": "Workflow: from alert to action",
+    "description": "Illustrative example. Replace the steps with the plant's own process.",
+    "layout": "column",
+    "legend": {
+      "faclon": "Faclon step",
+      "existing": "Plant team step",
+      "pill": "Start or end",
+      "data": "Next step"
+    },
+    "children": [
+      {
+        "id": "start",
+        "title": "Threshold crossed",
+        "icon": "start",
+        "shape": "pill"
+      },
+      {
+        "id": "analyse",
+        "title": "Analyse the signal",
+        "kind": "faclon",
+        "detail": "Bruce AI",
+        "icon": "agent"
+      },
+      {
+        "id": "need",
+        "title": "Action needed?",
+        "icon": "decision",
+        "format": "small",
+        "shape": "diamond"
+      },
+      {
+        "kind": "none",
+        "layout": "row",
+        "children": [
+          {
+            "id": "order",
+            "title": "Create work order",
+            "kind": "faclon",
+            "icon": "work-order"
+          },
+          {
+            "id": "log",
+            "title": "Log the event",
+            "kind": "faclon",
+            "icon": "log"
+          }
+        ]
+      },
+      {
+        "id": "fix",
+        "title": "Inspect and fix",
+        "detail": "Maintenance",
+        "icon": "maintenance"
+      },
+      {
+        "id": "review",
+        "title": "Suggest a new threshold",
+        "kind": "faclon",
+        "icon": "analytics",
+        "line": "dashed",
+        "width": 208
+      },
+      {
+        "id": "end",
+        "title": "Alert closed",
+        "icon": "end",
+        "shape": "pill"
+      }
+    ],
+    "connectors": [
+      {
+        "from": "start",
+        "to": "analyse"
+      },
+      {
+        "from": "analyse",
+        "to": "need"
+      },
+      {
+        "from": "need",
+        "to": "order",
+        "label": "Yes",
+        "fromSide": "left",
+        "toSide": "top"
+      },
+      {
+        "from": "need",
+        "to": "log",
+        "label": "No",
+        "fromSide": "right",
+        "toSide": "top"
+      },
+      {
+        "from": "order",
+        "to": "fix"
+      },
+      {
+        "from": "fix",
+        "to": "review"
+      },
+      {
+        "from": "log",
+        "to": "review",
+        "fromSide": "bottom",
+        "toSide": "right"
+      },
+      {
+        "from": "review",
+        "to": "end"
+      }
+    ]
+  }
+}

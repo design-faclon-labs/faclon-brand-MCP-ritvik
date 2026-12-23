@@ -357,9 +357,30 @@ body { background: var(--color-paper); }
 
 /* Architecture diagrams */
 .arch-svg { max-width: none; }
-.table.arch-elements { margin: 12px 0 32px; }
-.table.arch-elements td:first-child { width: 360px; padding-right: 24px; }
-.table.arch-elements svg { display: block; max-width: 100%; height: auto; }
 .arch-icons .icon-tile { cursor: default; }
 .arch-icons .icon-tile span:last-child { white-space: normal; text-align: center; line-height: 14px; }
-@media (max-width: 720px) { .table.arch-elements td { display: block; width: auto; } .table.arch-elements td:first-child { width: auto; padding: 14px 0 0; border: 0; } }
+.arch-topics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; padding: 24px; margin-bottom: 40px; background: var(--color-panel); }
+.arch-topics a { color: var(--color-ink); text-decoration: none; }
+.arch-topics a:hover { color: var(--color-accent); }
+.arch-part { display: flex; flex-direction: column; gap: 16px; }
+.arch-part + .arch-part { margin-top: 32px; }
+.arch-part > p { max-width: 720px; }
+.arch-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.arch-fig { margin: 0; min-width: 0; }
+.arch-fig.wide { grid-column: 1 / -1; }
+.arch-fig > div { border: 1px solid var(--color-line); background: var(--color-white); }
+.arch-fig svg { display: block; width: 100%; height: auto; }
+.arch-fig figcaption { padding-top: 8px; color: var(--color-muted); }
+.arch-fig strong { margin-right: 8px; }
+.arch-fig.do > div { border-top: 4px solid var(--border-green); }
+.arch-fig.dont > div { border-top: 4px solid var(--border-red); }
+.arch-fig.do strong { color: var(--text-green-normal); }
+.arch-tablewrap { overflow-x: auto; }
+.arch-table { width: 100%; border-collapse: collapse; }
+.arch-table th, .arch-table td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+.arch-table th { font-weight: 600; }
+.arch-table td { color: var(--color-muted); }
+.arch-table td:first-child { color: var(--color-ink); }
+.arch-term { display: grid; grid-template-columns: 1fr 560px; gap: 32px; padding: 24px 0; border-bottom: 1px solid var(--color-line); }
+@media (max-width: 1100px) { .arch-term { grid-template-columns: 1fr; gap: 16px; } }
+@media (max-width: 720px) { .arch-topics, .arch-figs { grid-template-columns: 1fr; } }
