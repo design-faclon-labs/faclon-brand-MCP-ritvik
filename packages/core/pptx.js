@@ -217,9 +217,17 @@ class Slide {
   }
   async logo(name, el, m) {
     const g = el.kids[0], source = write(g);
+    if (g.tag === "image") {
+      if (!this.raster) return undefined;
+      const [x, y] = at(m, [Number(g.a.x), Number(g.a.y)]), s = Number(g.a.width) * m[0];
+      return this.picture(name, { x, y, w: s, h: s }, `<image href="${g.a.href}" width="42" height="42"/>`);
+    }
     if (!source.includes("url(#") || !this.raster) return this.vector(name, el, m);
-    const k = then(m, matrix(g)), box = { x: k[2], y: k[3], w: 42 * k[0], h: 42 * k[1] }, id = this.next();
-    const png = await this.raster(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 42 42">${g.kids.map(write).join("")}</svg>`);
+    const k = then(m, matrix(g)), box = { x: k[2], y: k[3], w: 42 * k[0], h: 42 * k[1] };
+    return this.picture(name, box, g.kids.map(write).join(""));
+  }
+  async picture(name, box, art) {
+    const id = this.next(), png = await this.raster(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 42 42">${art}</svg>`);
     this.media.push(png);
     return { box, xml: `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${esc(name)}" descr="${esc(name)} logo"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rIdM${this.media.length}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${xfrm(box)}${preset("rect")}</p:spPr></p:pic>` };
   }

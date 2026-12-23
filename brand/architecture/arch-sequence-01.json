@@ -42,7 +42,8 @@
       {
         "id": "erp",
         "title": "SAP",
-        "kind": "external"
+        "kind": "external",
+        "icon": "erp"
       }
     ],
     "connectors": [

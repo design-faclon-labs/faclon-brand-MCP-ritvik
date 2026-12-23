@@ -56,7 +56,7 @@ try {
   }
 } catch (e) { errs.push(`infographics: ${e.message}`); }
 
-const architectureSpec = () => assembleArchitecture({ architecture: json("architecture.json"), illustrations: json("architecture-illustrations.json"), logo: json("logo.json"), technologies: json("technologies.json") });
+const architectureSpec = () => assembleArchitecture({ architecture: json("architecture.json"), illustrations: json("architecture-illustrations.json"), logo: json("logo.json") });
 // Every architecture diagram must render in each theme and size, and embedded icons must match Lucide.
 let diagrams = 0, figures = 0;
 try {
@@ -161,14 +161,14 @@ const chartsBrand = { dataviz, refs: Object.fromEntries(dataviz.references.map((
 for (const t of layoutsJ.templates.filter((t) => t.family === "deck"))
   try { renderSlide(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json"), charts: chartsBrand, architecture: architectureSpec(), architectureRefs: Object.fromEntries(json("architecture.json").references.map((id) => [id, json(`architecture/${id}.json`)])), people: json("people.json"), illustrations: { items: json("illustration.json").items, geometry: { globe: json("assets/illustrations/globe-dots.json") } } }); } catch (e) { errs.push(`deck template ${t.id}: ${e.message}`); }
 
-// Product and technology logos: the downloadable file and the artwork in logo.json are the same drawing.
+// Product logos: the downloadable file and the artwork in logo.json are the same drawing.
 {
   const { productSvg, findProduct } = await import("@brand/core/products");
-  const products = json("logo.json").products.items, technologies = json("technologies.json").items, list = [...products, ...technologies];
-  for (const p of list) {
+  const products = json("logo.json").products.items;
+  for (const p of products) {
     if (!existsSync(join(root, p.file))) errs.push(`logo ${p.id}: ${p.file} is missing`);
     else if (readFileSync(join(root, p.file), "utf8").trim() !== productSvg(p)) errs.push(`logo ${p.id}: ${p.file} differs from its artwork in logo.json`);
-    for (const n of [p.id, p.name, ...(p.aliases ?? [])]) if (findProduct(list, n) !== p) errs.push(`logo ${p.id}: the name "${n}" is used by two logos`);
+    for (const n of [p.id, p.name, ...(p.aliases ?? [])]) if (findProduct(products, n) !== p) errs.push(`logo ${p.id}: the name "${n}" is used by two logos`);
   }
 }
 

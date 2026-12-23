@@ -71,7 +71,7 @@
     "id": "clients",
     "title": "Client & Partner Logos",
     "status": "ready",
-    "summary": "Client logos by industry, partner logos for co-branding, and logos of the technologies we connect to. Use them as provided.",
+    "summary": "Client logos by industry and partner logos for co-branding. Use them as provided.",
     "subsections": [
       [
         "library",
@@ -80,10 +80,6 @@
       [
         "partners",
         "Partner logos"
-      ],
-      [
-        "technologies",
-        "Technology logos"
       ],
       [
         "usage",

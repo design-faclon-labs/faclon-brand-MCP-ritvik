@@ -30,6 +30,10 @@
       "types": "./architecture.d.ts",
       "default": "./architecture.js"
     },
+    "./logos": {
+      "types": "./logos.d.ts",
+      "default": "./logos.js"
+    },
     "./pptx": {
       "types": "./pptx.d.ts",
       "default": "./pptx.js"

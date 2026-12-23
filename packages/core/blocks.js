@@ -32,15 +32,17 @@ export function blocksBody(spec, rows, surfaceId, ctx, footnote, spaceOverride =
   };
   const S = { ...spec.space, ...spaceOverride }, R = spec.radius, B = spec.border;
   const caps = `text-transform:uppercase;letter-spacing:${spec.tracking}em;`;
-  const icons = spec.icons ?? {};
+  const icons = spec.icons ?? {}, webLogo = (name) => /^https:\/\//.test(name ?? "");
   const icon = (name, col, size = spec.iconSize) => {
-    const product = findProduct(ctx.products, name) ?? (icons[name] ? undefined : findProduct(ctx.technologies, name));
+    const product = findProduct(ctx.products, name);
+    // A third-party logo, by its web address.
+    if (webLogo(name)) return `<img src="${esc(name)}" alt="" style="width:${size}px;height:${size}px;object-fit:contain;flex:none">`;
     if (product) return productSvg(product, size, "flex:none");
     const node = icons[name];
     if (!node) return "";
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${spec.iconStroke}" stroke-linecap="round" stroke-linejoin="round" style="flex:none">${node.map(([tag, a]) => `<${tag} ${Object.entries(a).map(([k, v]) => `${k}="${esc(v)}"`).join(" ")}/>`).join("")}</svg>`;
   };
-  const iconTile = (name) => findProduct(ctx.products, name) ? icon(name, "", spec.iconTile) : findProduct(ctx.technologies, name) ? `<div style="padding:${B.thick * 2}px;background:${hex("bg-white")};border-radius:${R.small * 2}px;line-height:0;flex:none">${icon(name, "", spec.iconTile - B.thick * 4)}</div>` : name ? `<div style="width:${spec.iconTile}px;height:${spec.iconTile}px;border-radius:${R.small * 2}px;background:${C.iconTile};border:${B.thin}px solid ${C.cardBorder};display:flex;align-items:center;justify-content:center;flex:none">${icon(name, C.iconColor)}</div>` : "";
+  const iconTile = (name) => findProduct(ctx.products, name) ? icon(name, "", spec.iconTile) : webLogo(name) ? `<div style="padding:${B.thick * 2}px;background:${hex("bg-white")};border-radius:${R.small * 2}px;line-height:0;flex:none">${icon(name, "", spec.iconTile - B.thick * 4)}</div>` : name ? `<div style="width:${spec.iconTile}px;height:${spec.iconTile}px;border-radius:${R.small * 2}px;background:${C.iconTile};border:${B.thin}px solid ${C.cardBorder};display:flex;align-items:center;justify-content:center;flex:none">${icon(name, C.iconColor)}</div>` : "";
   const card = (inner, extra = "") => `<div style="background:${C.card};border:${B.thick}px solid ${C.cardBorder};border-radius:${R.card}px;padding:${S.card}px;display:flex;flex-direction:column;gap:${S.inner}px;min-width:0;${extra}">${inner}</div>`;
   const label = (t, col = C.muted, key = "label") => t ? `<div style="${F(key, caps)}color:${col}">${rich(t, C.accent)}</div>` : "";
   const img = (file, extra = "") => `<img src="${esc(ctx.assetUrl ? ctx.assetUrl(file) : file)}" alt="" style="display:block;max-width:100%;max-height:100%;object-fit:contain;${extra}">`;

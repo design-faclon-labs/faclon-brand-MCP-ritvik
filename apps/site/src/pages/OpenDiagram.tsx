@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import type { ArchitectureDiagram } from "@brand/core/architecture";
 import { renderArchitectureSlide } from "@brand/core/layouts";
+import { withLogos } from "@brand/core/logos";
 import { architecture, architectureRefs, brandForLayouts, layouts } from "../brand";
 import { savePng, savePptx, saveSvg } from "../diagramFiles";
 
@@ -29,16 +30,28 @@ export function OpenDiagram() {
     );
   }, [hash]);
 
-  const opened = useMemo(() => {
-    if (!data.trim()) return {};
-    try {
+  // Logos of other companies are fetched now, from the address in the diagram.
+  const [ready, setReady] = useState<{ diagram?: ArchitectureDiagram; error?: string; failed?: string[] }>({});
+  useEffect(() => {
+    let current = true;
+    if (!data.trim()) { setReady({}); return; }
+    (async () => {
       const input = JSON.parse(data), { size, artboard, ratio, description, ...diagram } = (input.diagram ? { title: input.title, ...input.diagram } : input) as ArchitectureDiagram;
+      return withLogos(diagram, architecture.logos.hosts);
+    })().then((r) => { if (current) setReady(r); }, (e: Error) => { if (current) setReady({ error: `This is not complete diagram data: ${e.message}` }); });
+    return () => { current = false; };
+  }, [data]);
+
+  const opened = useMemo(() => {
+    const { diagram } = ready;
+    if (!diagram) return { error: ready.error };
+    try {
       const all = { ...architecture.icons, ...icons };
       return { diagram, all, svg: renderArchitectureSlide(layouts, diagram, brandForLayouts, { icons: all }) };
     } catch (e) {
-      return { error: e instanceof SyntaxError ? `This is not complete diagram data: ${e.message}` : (e as Error).message };
+      return { error: (e as Error).message };
     }
-  }, [data, icons]);
+  }, [ready, icons]);
 
   const { diagram, svg } = opened, error = problem || opened.error, theme = diagram?.theme ?? "light";
   const name = (diagram?.title ?? "diagram").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "diagram";
@@ -57,12 +70,13 @@ export function OpenDiagram() {
       </header>
       <div className="arch-part">
         {error && <p className="type-body-medium-regular diagram-error" role="alert">{error}</p>}
+        {!!ready.failed?.length && <p className="type-body-medium-regular diagram-error" role="alert">{`Drawn without these logos:\n${ready.failed.join("\n")}`}</p>}
         {svg && (
           <article className="chartcard">
             <header className="chartcard-head">
               <h2 className="type-heading-small-medium">{diagram!.title.replace(/[{}]/g, "")}</h2>
               <div className="chips">
-                {Object.entries(architecture.themes).map(([k, t]) => <button key={k} className={theme === k ? "on" : ""} aria-pressed={theme === k} onClick={() => setData(show({ ...diagram, theme: k }))}>{t.label}</button>)}
+                {Object.entries(architecture.themes).map(([k, t]) => <button key={k} className={theme === k ? "on" : ""} aria-pressed={theme === k} onClick={() => setData(show({ ...JSON.parse(data), theme: k }))}>{t.label}</button>)}
               </div>
             </header>
             <div className="chartcard-art"><div className="chart-svg arch-svg" dangerouslySetInnerHTML={{ __html: svg }} /></div>

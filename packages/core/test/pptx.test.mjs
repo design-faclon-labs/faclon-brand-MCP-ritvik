@@ -4,10 +4,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { assembleArchitecture } from "../architecture.js";
 import { renderArchitectureSlide } from "../layouts.js";
+import { withLogos } from "../logos.js";
 import { architecturePptx } from "../pptx.js";
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../../../brand/${f}`, import.meta.url), "utf8"));
-const spec = assembleArchitecture({ architecture: json("architecture.json"), illustrations: json("architecture-illustrations.json"), logo: json("logo.json"), technologies: json("technologies.json") });
+const spec = assembleArchitecture({ architecture: json("architecture.json"), illustrations: json("architecture-illustrations.json"), logo: json("logo.json") });
 const brand = { color: json("color.json"), typo: json("typography.json"), logo: json("logo.json"), foundations: json("foundations.json"), charts: { dataviz: json("data-viz.json") }, architecture: spec }, layouts = json("layouts.json");
 const samples = spec.references.map((id) => json(`architecture/${id}.json`).sample);
 
@@ -60,4 +61,20 @@ test("logos with gradients become pictures, others stay shapes", async () => {
   assert.equal(asked.length, 1);
   assert.equal((files["ppt/slides/slide1.xml"].match(/<p:pic>/g) ?? []).length, 1);
   assert.ok("ppt/media/logo1-1.png" in files);
+});
+
+test("a logo from the web is fetched when needed, from known hosts only", async () => {
+  const real = globalThis.fetch, asked = [], hosts = spec.logos.hosts, good = `https://${hosts[0]}/a.svg`;
+  globalThis.fetch = async (url) => { asked.push(String(url)); return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><script>alert(1)</script></svg>', { headers: { "content-type": "image/svg+xml" } }); };
+  try {
+    const d = { title: "Test", children: [{ id: "g", title: "G", children: [N("a", { title: "AWS", logo: good }), N("b", { logo: good })] }, N("c", { icon: "erp", logo: "https://example.com/x.svg" }), N("d", { logo: "http://169.254.169.254/x.svg" })] };
+    const { diagram, failed } = await withLogos(d, hosts), svg = renderArchitectureSlide(layouts, diagram, brand);
+    assert.deepEqual(asked, [good]);
+    assert.equal(failed.length, 2);
+    assert.equal((svg.match(/<image href="data:image\/svg\+xml;base64,/g) ?? []).length, 2);
+    assert.doesNotMatch(svg, /<script/);
+    assert.equal(d.children[0].children[0].logo, good, "the data itself keeps the address");
+    const files = await one(diagram, { raster: async () => new Uint8Array([1]) });
+    assert.equal((files["ppt/slides/slide1.xml"].match(/<p:pic>/g) ?? []).length, 2);
+  } finally { globalThis.fetch = real; }
 });

@@ -7,7 +7,7 @@ import { renderArchitectureSlide, renderSlide } from "../layouts.js";
 import { chartContext } from "../charts.js";
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../../../brand/${f}`, import.meta.url), "utf8"));
-const spec = assembleArchitecture({ architecture: json("architecture.json"), illustrations: json("architecture-illustrations.json"), logo: json("logo.json"), technologies: json("technologies.json") });
+const spec = assembleArchitecture({ architecture: json("architecture.json"), illustrations: json("architecture-illustrations.json"), logo: json("logo.json") });
 const brand = { color: json("color.json"), typo: json("typography.json"), logo: json("logo.json"), foundations: json("foundations.json"), charts: { dataviz: json("data-viz.json") }, architecture: spec };
 const layouts = json("layouts.json"), ctx = chartContext({ color: brand.color, typo: brand.typo, dataviz: brand.charts.dataviz, foundations: brand.foundations });
 

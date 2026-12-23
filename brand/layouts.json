@@ -955,7 +955,7 @@
           "chipList": "Stacked icon chips. { type, title, items: [{ icon, label }] }",
           "costStack": "One stacked bar with labelled parts. { type, title, segments: [{ label, value, tone: 'accent' | 'red' | 'grey', big? }] }",
           "points": "Numbered text points in columns. { type, items: [{ title, body }] }",
-          "icons": "Icons: any name listed in blocks.icons (Lucide). Ask for more via search_icons; unknown names are skipped. For a Faclon product, pass its id (io-sense, bruce-ai, deepsense, io-connect, uns, foundry, forge) to show its logo; for a third-party technology, its id from list_technology_logos."
+          "icons": "Icons: any name listed in blocks.icons (Lucide). Ask for more via search_icons; unknown names are skipped. For a Faclon product, pass its id (io-sense, bruce-ai, deepsense, io-connect, uns, foundry, forge) to show its logo; for a third-party system, the https address of its official logo file, found with a web search."
         },
         "rules": [
           "Pick the layout first: White (light), Grey or Dark. It fixes the colour roles: background, card, border and text.",

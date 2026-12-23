@@ -9,7 +9,8 @@ import * as infographicsCore from "@brand/core/infographics";
 import * as illustrationsCore from "@brand/core/illustrations";
 import * as layouts from "@brand/core/layouts";
 import * as arch from "@brand/core/architecture";
-import { productSvg, type TechnologyLogos } from "@brand/core/products";
+import { withLogos } from "@brand/core/logos";
+import { productSvg } from "@brand/core/products";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -200,14 +201,6 @@ export function listProductLogos() {
   return { summary: d.summary, rules: d.rules, products: d.items.map((p) => ({ id: p.id, name: p.name, aliases: p.aliases, url: `${base}/${p.file.replace(/^brand\/assets\//, "brand-assets/")}`, svg: productSvg(p) })) };
 }
 
-// ---- Third-party technology logos ----
-const technologies = () => readJson<TechnologyLogos>("technologies.json");
-export function listTechnologyLogos(query?: string) {
-  const d = technologies(), base = assetBase(), q = query?.toLowerCase();
-  const found = d.items.filter((t) => !q || [t.id, t.name, ...(t.aliases ?? [])].some((n) => n.toLowerCase().includes(q)));
-  return { summary: d.summary, rules: d.rules, technologies: found.map((t) => ({ id: t.id, name: t.name, aliases: t.aliases, url: `${base}/${t.file.replace(/^brand\/assets\//, "brand-assets/")}` })) };
-}
-
 export const partnersData = () =>
   existsSync(join(BRAND_DIR, "partners.json")) ? readJson<layouts.PartnersData>("partners.json") : { partners: [] };
 export function listPartnerLogos() {
@@ -234,14 +227,20 @@ const publicAsset = (file: string) => `${assetBase()}/${file.replace(/^brand\/as
 export const renderInfographic = (id: string, data?: unknown) => infographicsCore.renderInfographic(infographicRef(id), data, chartCtx(), { assetUrl: publicAsset });
 
 // ---- Architecture diagrams ----
-const architecture = () => arch.assembleArchitecture({ architecture: readJson("architecture.json"), illustrations: readJson("architecture-illustrations.json"), logo: readJson("logo.json"), technologies: technologies() });
+const architecture = () => arch.assembleArchitecture({ architecture: readJson("architecture.json"), illustrations: readJson("architecture-illustrations.json"), logo: readJson("logo.json") });
 /** Everything needed to describe a diagram: rules, element kinds, data shape, icon set and the reference diagrams. */
 export function architectureKit() {
   const { $status, $note, layout, stroke, guide, ...spec } = arch.architectureGuidelines(architecture());
   return { ...spec, references: spec.references.map((id) => readJson<arch.ArchitectureReference>(`architecture/${id}.json`)) };
 }
-export function renderArchitecture(data: unknown) {
-  const d = data as arch.ArchitectureDiagram, icons = lucideData().nodes;
+/** Fetch the logos of a diagram, or say which address to replace. */
+async function logosOf(data: arch.ArchitectureDiagram) {
+  const { diagram, failed } = await withLogos(data, architecture().logos.hosts);
+  if (failed.length) throw new Error(`Logo not usable:\n- ${failed.join("\n- ")}\nFind another file, or leave logo out and use an icon with the name.`);
+  return diagram;
+}
+export async function renderArchitecture(data: unknown) {
+  const d = await logosOf(data as arch.ArchitectureDiagram), icons = lucideData().nodes;
   if (d.size !== "slide") return arch.renderArchitecture(architecture(), d, chartCtx(), { icons });
   return layouts.renderArchitectureSlide(layoutsData(), d, { color: color(), typo: typo(), logo: readJson<core.LogoData>("logo.json"), foundations: foundations(), charts: { dataviz: dataviz() }, architecture: architecture() }, { icons });
 }
@@ -262,6 +261,8 @@ export function architectureLink(data: unknown) {
   const packed = gzipSync(JSON.stringify({ diagram, ...(Object.keys(icons).length && { icons }) }), { level: 9 }).toString("base64url");
   return `${assetBase()}/diagram#${packed}`;
 }
+/** Deck slides with the logos of their diagrams loaded. */
+export const loadDeckLogos = <T extends { content?: Record<string, any> }>(slides: T[]) => Promise.all(slides.map(async (s) => (s.content?.diagram ? { ...s, content: { ...s.content, diagram: await logosOf(s.content.diagram) } } : s)));
 /** The same link for every architecture slide of a deck. */
 export const deckDiagramLinks = (slides: { template?: string; content?: Record<string, any> }[]) => slides.filter((s) => s.template === "deck-architecture-01").flatMap(({ content: c = {} }) => {
   const d = c.diagram ?? (c.reference && readJson<arch.ArchitectureReference>(`architecture/${c.reference}.json`).sample);

@@ -35,12 +35,13 @@ const count = (e) => (e.instances > 1 ? `${e.title} (${e.instances})` : e.title)
 const ownsProduct = (e) => (isGroup(e) ? e.kind === "system" : e.kind === "faclon");
 const productOf = (e, products) => (ownsProduct(e) && e.format !== "bullet" && !e.over?.noLogo ? findProduct(products, e.product ?? e.title) : undefined);
 
-/** The third-party technology an element stands for: named by `logo`, or by a title that is exactly its name. `logo: false` keeps the icon. */
+/** The logo of a third-party system: a picture as data URI in `logo`, put there by withLogos (logos.js) from a web address. */
 const canBrand = (e) => (isGroup(e) ? !["system", "lane", "none"].includes(e.kind) : ["existing", "external"].includes(e.kind ?? "existing"));
-const techOf = (e, technologies) => (canBrand(e) && e.logo !== false && e.format !== "bullet" ? findProduct(technologies, e.logo ?? e.title) : undefined);
+const PICTURE = /^data:image\/(svg\+xml|png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const techOf = (e) => (e.logo && canBrand(e) && e.format !== "bullet" ? { id: "logo", name: e.title, picture: e.logo } : undefined);
 
 /** Everything the renderer needs, from the brand files. Every loader of architecture.json uses this. */
-export const assembleArchitecture = ({ architecture, illustrations, logo, technologies }) => ({ ...architecture, illustrations: illustrations?.items ?? [], products: logo?.products?.items ?? [], technologies: technologies?.items ?? [] });
+export const assembleArchitecture = ({ architecture, illustrations, logo }) => ({ ...architecture, illustrations: illustrations?.items ?? [], products: logo?.products?.items ?? [] });
 
 /** "belt.a" is point a of the illustration "belt"; anything else is an element id. */
 const endOf = (ref, ids) => { const i = String(ref).lastIndexOf("."); return ids.has(ref) || i < 0 || !ids.has(ref.slice(0, i)) ? [ref] : [ref.slice(0, i), ref.slice(i + 1)]; };
@@ -91,7 +92,7 @@ export function validateArchitecture(spec, data, icons) {
     if (e.over) errs.push(`${at}: elements cannot be restyled`);
     if (e.product && !findProduct(spec.products, e.product)) errs.push(`${at}: product "${e.product}" is not one of: ${(spec.products ?? []).map((p) => p.id).join(", ")}`);
     else if (e.product && !ownsProduct(e)) errs.push(`${at}: product belongs on a Faclon component (kind faclon) or a Faclon platform group (kind system)`);
-    if (e.logo && !findProduct(spec.technologies, e.logo)) errs.push(`${at}: no technology logo "${e.logo}". Use an id from list_technology_logos, or leave it out and use an icon`);
+    if (e.logo && !PICTURE.test(e.logo)) errs.push(`${at}: logo is the https address of an SVG or PNG file, see logos in the architecture kit; or leave it out and use an icon`);
     else if (e.logo && !canBrand(e)) errs.push(`${at}: logo is for customer systems, third-party services and locations; Faclon components use product`);
     if (e.layout) oneOf(e.layout, { row: 1, column: 1, grid: 1 }, `${at}: layout`);
     if (isGroup(e)) {
@@ -118,7 +119,7 @@ export function validateArchitecture(spec, data, icons) {
       if (e.width !== undefined && !(Number.isFinite(e.width) && e.width > 0)) errs.push(`${at}: width is a number of px`);
       if (e.format) oneOf(e.format, spec.formats, `${at}: format`);
       if (person && e.format === "large") errs.push(`${at}: a person is a small or bullet node`);
-      if (e.format === "small" && !e.icon && !productOf(e, spec.products) && !techOf(e, spec.technologies)) errs.push(`${at}: a small node always needs an icon`);
+      if (e.format === "small" && !e.icon && !productOf(e, spec.products) && !techOf(e)) errs.push(`${at}: a small node always needs an icon`);
       if (e.label) oneOf(e.label, { below: 1, right: 1 }, `${at}: label`);
       if (e.shape && e.format === "bullet") oneOf(e.shape, spec.bulletShapes, `${at}: bullet shape`);
       else if (e.shape) {
@@ -198,7 +199,7 @@ export function validateArchitecture(spec, data, icons) {
 /** Smallest size of every element; stores lines, sizes and gaps on a private copy. */
 function measure(e, S, links) {
   const product = productOf(e, S.products);
-  const tech = product ? undefined : techOf(e, S.technologies);
+  const tech = product ? undefined : techOf(e);
   if (product ?? tech) { e.own = product; e.tech = tech; e.icon = (product ?? tech).id; }
   if (!isGroup(e)) {
     const n = S.nodes[e.kind ?? "existing"], pad = S.pad, fmt = (e.fmt = formatOf(e, S)), text = () => e.tl.length * S.title.lineHeight + e.dl.length * S.detail.lineHeight;
@@ -561,7 +562,7 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = (ref) => ctx.solid(ref, T.canvas), L = spec.layout, lineWidth = step ? spec.slide.stroke : spec.stroke, st = { ...lineWidth, outline: lineWidth.outline / zoom, connector: lineWidth.connector / zoom, badge: lineWidth.badge / zoom }, out = [];
   const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
-  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], products: spec.products ?? [], technologies: spec.technologies ?? [], align };
+  const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [], products: spec.products ?? [], align };
 
   /** Only for an export (pptx.js): names the parts of the drawing with data attributes. The picture itself stays the same. */
   const tag = (name, value, draw) => { if (annotate) out.push(`<g data-${name}="${esc(typeof value === "string" ? value : JSON.stringify(value))}">`); draw(); if (annotate) out.push("</g>"); };
@@ -573,12 +574,13 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   };
   /** The logo of a Faclon product: always its own colours, on every theme. */
   const logo = (p, x, y, px) => tag("logo", p.name, () => out.push(productMark(p, x, y, px)));
-  /** The icon of an element, or the logo of a third-party technology. On Dark a logo sits on a White tile. */
-  const glyph = (e, x, y, px, color, out = 4) => {
+  /** The icon of an element, or the logo of a third-party system. On Dark a logo sits on a White tile. */
+  const glyph = (e, x, y, px, color, edge = 4) => {
     if (!e.tech) return icon(e.icon, x, y, px, color);
-    if (theme === "dark") rect(x - out, y - out, px + out * 2, px + out * 2, "bg-white", null, null, L.legendRadius);
-    const inset = theme === "dark" ? 4 - out : 0;
-    logo(e.tech, x + inset, y + inset, px - inset * 2);
+    if (theme === "dark") rect(x - edge, y - edge, px + edge * 2, px + edge * 2, "bg-white", null, null, L.legendRadius);
+    const inset = theme === "dark" ? 4 - edge : 0;
+    const s = px - inset * 2;
+    tag("logo", e.tech.name ?? "Logo", () => out.push(`<image href="${e.tech.picture}" x="${x + inset}" y="${y + inset}" width="${s}" height="${s}"/>`));
   };
   /** One outline: rounded, square, pill, circle, hexagon, diamond or triangle. */
   const shape = (kind, x, y, w, h, { fill, line, dash, r = L.radius } = {}) => {
@@ -1033,6 +1035,6 @@ export function renderArchitectureIllustration(spec, drawing, ctx, { theme = "li
 }
 
 /** Architecture section without the raw icon and illustration geometry (what the MCP returns). */
-export function architectureGuidelines({ icons, illustrations = [], products = [], technologies = [], ...spec }) {
-  return { ...spec, products: products.map(({ id, name }) => ({ id, name })), technologies: technologies.map(({ id, name }) => ({ id, name })), illustrations: illustrations.map(({ shapes, points, ...i }) => ({ ...i, points: points.map((p) => p.id), parts: partsOf({ shapes }) })) };
+export function architectureGuidelines({ icons, illustrations = [], products = [], ...spec }) {
+  return { ...spec, products: products.map(({ id, name }) => ({ id, name })), illustrations: illustrations.map(({ shapes, points, ...i }) => ({ ...i, points: points.map((p) => p.id), parts: partsOf({ shapes }) })) };
 }

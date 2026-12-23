@@ -31,9 +31,9 @@
     "legend": "optional: reword legend labels by id, e.g. { existing: 'Customer step', pill: 'Start or end' }",
     "badgeLegend": "required with badge: what each means, e.g. { circle: 'Critical asset', text: 'Number of sites' }",
     "children": "[group | node]",
-    "group": "{ id, title, logo?: id from technologies (a cloud account on AWS), kind: location (default) | lane | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row | grid, height?: hug (default) | full (in a grid: the full height of its row, so zones in one row that all have it are equally tall), children: [group | node] }. product?: id from products (only with kind system). kind none is an invisible group used only for layout: { kind: none, layout, children }",
+    "group": "{ id, title, logo?: https address of a logo file, see logos (a cloud account on AWS), kind: location (default) | lane | zone | node | system | subsystem, detail?, icon?, shape?: rounded | square, layout: column (default) | row | grid, height?: hug (default) | full (in a grid: the full height of its row, so zones in one row that all have it are equally tall), children: [group | node] }. product?: id from products (only with kind system). kind none is an invisible group used only for layout: { kind: none, layout, children }",
     "position": "Any child: in a grid { col, row, colSpan?, rowSpan? } (1, 2, 3 …; leave a place empty to keep a gap); in a lane { step } (1, 2, 3 …). Lanes are groups of kind lane next to each other whose children have a step: the same step lines up in every lane, and a lane may skip steps. Put two elements of one step in { kind: none, step, children }",
-    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, product?: id from products, only with kind faclon (shows the product logo instead of an icon; automatic when the title is a product name), logo?: id from technologies, for customer systems and third-party services (automatic when the title is exactly its name; false keeps the icon), fields?: [{ name, type?, key?: PK | FK }] (a table in a data model), width?: px, e.g. 176 (large nodes: the box; small nodes with the label below: the label), format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
+    "node": "{ id, title, kind: faclon | existing (default) | external | actor, detail?, icon?, product?: id from products, only with kind faclon (shows the product logo instead of an icon; automatic when the title is a product name), logo?: https address of the official logo file, for customer systems and third-party services, see logos, fields?: [{ name, type?, key?: PK | FK }] (a table in a data model), width?: px, e.g. 176 (large nodes: the box; small nodes with the label below: the label), format?: large (default) | small | bullet, label?: below | right (small and bullet), shape?: see shapes and bulletShapes, line?: solid | dashed | double, component?: true, units?: [{ type: D | P | E | I | TD | TP | TE | TI, name }], instances?, status?: healthy | at-risk | down, badge?: circle | triangle | diamond | square | up to 4 characters, category? (bullet legend label) }",
     "illustration": "{ id, title, illustration: id of a drawing in the top-level illustrations list, detail?, points?: { a: 'What point a is' }, faclon?: [parts Faclon installs, drawn in Brand] }. Used like a node. Only named points get a letter and an entry in the key; connect to one with 'id.a'",
     "illustrations": "[{ id, label, view: isometric | 2d, width?, points?: [{ id: 'a', at: [x, y, z] or [x, y] }], shapes: [...] }]. Equipment drawn for this diagram from the user's description; see illustrationDrawing",
     "connectors": "[{ from, to, type: data (default) | control | dependency | sync | redundant | tunnel | reply (sequence only), start?, end?: arrow | bar | circle | circle-open | diamond | diamond-open | one | many | none, direction: one (default) | both | none, label?, fromSide?, toSide?: left | right | top | bottom, through?: [ids of groups the line crosses without connecting to them, e.g. a DMZ between two firewalls; it still avoids nodes and titles, and needs routing rounded or square] }]"
@@ -297,7 +297,7 @@
     ],
     "change": [
       "Colours, type, spacing, corner radius, outlines, icons and arrowheads become Faclon.",
-      "Product and vendor names get their logo when there is one. Never copy a logo or icon out of the picture.",
+      "Faclon products get their logo automatically; for a vendor, find the official logo (see logos). Never copy a logo or icon out of the picture.",
       "The legend is added automatically.",
       "Decoration without meaning, such as shadows, gradients and 3D effects, is left out."
     ],
@@ -1005,6 +1005,29 @@
       }
     ]
   },
+  "logos": {
+    "how": [
+      "Search the web for the official logo of the product or vendor. Prefer a square SVG symbol to a wide wordmark.",
+      "Set logo to the direct https address of the SVG or PNG file on one of the hosts below. The file is fetched when the diagram is drawn and is not stored.",
+      "If the logo is not on these hosts, or the tool cannot load it, leave logo out and use an icon with the name."
+    ],
+    "hosts": [
+      "cdn.jsdelivr.net",
+      "upload.wikimedia.org",
+      "cdn.simpleicons.org",
+      "unpkg.com",
+      "raw.githubusercontent.com"
+    ],
+    "examples": [
+      "https://raw.githubusercontent.com/gilbarbara/logos/main/logos/aws.svg",
+      "https://cdn.jsdelivr.net/gh/gilbarbara/logos@main/logos/postgresql.svg"
+    ],
+    "rules": [
+      "Never draw a logo from memory, recolour it or copy it out of a picture.",
+      "Use a logo only for a system that is really used or connected. It does not mean a partnership.",
+      "Always write the name next to the logo."
+    ]
+  },
   "slide": {
     "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram is scaled as a whole, up or down, until it meets the full width or the full height of the area below the title. The renderer keeps the arrangement it is given; it never changes, unless the user asks to fill the space or improve the layout. For a diagram without a reference picture, follow the Fill the slide rule.",
     "fill": {
@@ -1074,7 +1097,7 @@
     "Pick the diagram type from the reference diagrams: platform, deployment, vision, context, workflow, operational, hierarchy, swimlane, sequence, network, data model, rollout, or before and after.",
     "When the user shares a picture as a reference, its layout is final, unless the user asks to fill the space or improve the layout. Follow fromReference: keep every box where it is, never stack a horizontal arrangement vertically or the other way round, and keep every connector between the same boxes and sides.",
     "Lines that share or cross a path are the user's decision. Do not reroute them on your own; when the user wants a line somewhere else, set fromSide and toSide.",
-    "Third-party platforms and vendors show their logo with their name, from technologies. Without a logo there, use an icon and the name.",
+    "Known third-party platforms and vendors show their official logo with their name. Logos are not stored: find each one with a web search when the diagram needs it. Without a usable logo, use an icon and the name.",
     "Use an illustration only for equipment the reader must picture, such as where cameras sit on a conveyor. Draw it from what the user says about their equipment and ask when a detail is missing; the example drawings show the style and are not a set to pick from. One view per diagram, isometric or 2D, in neutral greys with only the parts Faclon installs in Brand, with every marked point named in the key.",
     "A Faclon product always shows its own logo, never an icon: I/O Sense, Bruce AI, DeepSense, I/O Connect, UNS, Foundry and Forge. A Faclon box or platform group named after a product gets the logo automatically; set product when the name says something else, such as a step that Bruce AI does.",
     "Every icon has a text label. An icon never carries the meaning alone.",
@@ -1144,7 +1167,7 @@
           "text": [],
           "points": [
             "Colours, type, spacing, corner radius, outlines, icons and arrowheads become Faclon.",
-            "Product and vendor names get their logo when there is one. Never copy a logo or icon out of the picture.",
+            "Faclon products get their logo automatically; for a vendor, find the official logo (see logos). Never copy a logo or icon out of the picture.",
             "The legend is added automatically.",
             "Decoration without meaning, such as shadows, gradients and 3D effects, is left out."
           ]
@@ -1392,26 +1415,19 @@
         {
           "title": "Technology and vendor logos",
           "text": [
-            "Third-party platforms, vendors and software show their own logo next to their name, such as SAP, AWS or Siemens. See Client & Partner Logos → Technology logos for the full list."
+            "Third-party platforms, vendors and software can show their own logo next to their name, such as SAP, AWS or Siemens. These logos are not kept here: Claude finds the official one on the web when your diagram needs it."
           ],
           "points": [
-            "The logo is added automatically when the name is exactly a name in the list. When the name says something else, such as a cloud account, choose the logo.",
             "The logo takes the place of the icon, at 24 px. On Dark it sits on a White tile.",
             "The logo keeps its own colours. The box stays grey, because the colour of a box says who owns it.",
+            "When no good logo is found, the box shows an icon and the name.",
             "A logo shows that a system is used. It does not mean a partnership."
-          ],
-          "figures": [
-            {
-              "id": "tech-logos",
-              "caption": "Third-party logos in boxes",
-              "wide": true
-            }
           ]
         },
         {
           "title": "Other logos",
           "text": [
-            "Use a customer logo, or a third-party logo that is not in the list, only when the brand itself matters, and as a last resort. Third-party logos need permission and must follow the owner's guidelines. A square logo sits in a 24 × 24 px space on White. For a wide or tall logo, write the company name instead, with an icon or with none. The diagram tool does not place these logos: it writes the name."
+            "Use a customer logo only when the brand itself matters, and as a last resort. Third-party logos need permission and must follow the owner's guidelines. A square logo sits in a 24 × 24 px space on White. For a wide or tall logo, write the company name instead, with an icon or with none."
           ],
           "figures": [
             {
