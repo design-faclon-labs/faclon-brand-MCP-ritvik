@@ -116,7 +116,7 @@
           "x": 50,
           "right": 50,
           "bottom": 50,
-          "gapBelowTitle": 64
+          "gapBelowTitle": "space-11"
         },
         "generic": {
           "summary": "Every deck slide starts from one of three generic layouts. Section templates (cover, index, section break, thank you…) build on these.",
@@ -1433,7 +1433,7 @@
       "team": {
         "grid": {
           "x": 50,
-          "y": 233,
+          "y": 210,
           "cols": 4,
           "rows": 2,
           "cardW": 412,
@@ -1467,7 +1467,7 @@
         },
         "partnerCard": {
           "x": 1378,
-          "y": 497,
+          "y": 474,
           "w": 456,
           "h": 186,
           "border": "border-light",
@@ -1540,9 +1540,9 @@
       "clients": {
         "area": {
           "x": 50,
-          "y": 226,
+          "y": 210,
           "w": 1820,
-          "h": 804
+          "h": 820
         },
         "gap": "space-6",
         "tileMaxH": 168,
@@ -1859,6 +1859,33 @@
         "Right: one outlined card (border-dark) with an Accent heading and up to four points.",
         "Borders on slides are 2px (border-width-thicker) by default: card outlines, dividers, table and grid lines."
       ]
+    },
+    {
+      "id": "deck-architecture-01",
+      "family": "deck",
+      "kind": "content",
+      "title": "Architecture diagram: full slide",
+      "surface": "light",
+      "renderer": "architecture",
+      "source": "Architecture Diagrams section",
+      "whenToUse": "Show any architecture diagram in a deck: platform, deployment, network, vision, context, workflow, operational or hierarchy.",
+      "slots": {
+        "title": "Headline on the deck master; {phrase} highlights",
+        "diagram": "{ children, connectors, … } as in render_architecture_diagram (see get_architecture_kit)",
+        "reference": "Or the id of a reference diagram, to show its sample"
+      },
+      "rules": [
+        "Always a full 16:9 slide (1920 × 1080). Never paste a diagram with its own title or legend onto another slide.",
+        "Title, 50 px margins, 48 px gap below the title and the Faclon logo come from the deck master.",
+        "The slide title is the diagram title. It is never repeated inside the diagram, and the short description is left out.",
+        "The diagram fills the content area on its own: gaps open up, or boxes get tighter. A flow that is too tall for the slide is turned to read left to right.",
+        "No text is smaller than 14 px. If a diagram does not fit, split it into an overview and detail slides.",
+        "White or Dark slides only: group fills need the contrast.",
+        "One diagram per slide."
+      ],
+      "sample": {
+        "reference": "arch-vision-01"
+      }
     },
     {
       "id": "deck-key-numbers-01",

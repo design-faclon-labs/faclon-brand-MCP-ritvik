@@ -4,7 +4,7 @@ export type ArchitectureGroup = { id?: string; title?: string; kind?: string; sh
 export type ArchitectureConnector = { from: string; to: string; label?: string; type?: string; direction?: string; start?: string; end?: string; fromSide?: string; toSide?: string };
 export type ArchitectureDiagram = { title: string; description?: string; theme?: string; size?: string; layout?: "row" | "column"; routing?: string; nodeFill?: string; artboard?: "auto" | number; ratio?: string; legend?: Record<string, string>; badgeLegend?: Record<string, string>; children: (ArchitectureGroup | ArchitectureNode)[]; connectors?: ArchitectureConnector[] };
 /** One topic of the guide; figures are ids for renderArchitectureFigure. */
-export type ArchitectureTopic = { id: string; title: string; parts: { title?: string; text: string[]; points?: string[]; table?: { columns: string[]; rows: string[][] }; figures?: { id: string; caption: string; kind?: "do" | "dont"; wide?: boolean }[]; terms?: { term: string; text: string; figure: string }[]; examples?: boolean; icons?: boolean; illustrations?: boolean }[] };
+export type ArchitectureTopic = { id: string; title: string; parts: { title?: string; text: string[]; points?: string[]; table?: { columns: string[]; rows: string[][] }; figures?: { id: string; caption: string; kind?: "do" | "dont"; wide?: boolean }[]; terms?: { term: string; text: string; figure: string }[]; examples?: boolean; icons?: boolean; illustrations?: boolean; slide?: string }[] };
 type Kind = { label: string; use: string; color: string; [k: string]: unknown };
 type Section = {
   references: string[]; guide: ArchitectureTopic[]; rules: string[]; dataShape: Record<string, string>;
@@ -20,5 +20,7 @@ export type ArchitectureSpec = Section & { illustrations: ArchitectureIllustrati
 export type ArchitectureReference = { id: string; title: string; whenToUse: string; notFor?: string; keywords?: string[]; sample: ArchitectureDiagram };
 export function validateArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, icons?: Set<string>): string[];
 export function renderArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, ctx: ChartContext, options?: { icons?: Record<string, unknown> }): string;
+/** Diagram and legend for one deck slide, exactly w × h, as inner SVG without the title. */
+export function fitArchitecture(spec: ArchitectureSpec, data: ArchitectureDiagram, ctx: ChartContext, w: number, h: number, options?: { icons?: Record<string, unknown> }): { svg: string; step: string };
 /** The section without raw icon and illustration geometry: what get_guidelines("architecture") returns. */
 export function architectureGuidelines(spec: ArchitectureSpec): ArchitectureGuidelines;

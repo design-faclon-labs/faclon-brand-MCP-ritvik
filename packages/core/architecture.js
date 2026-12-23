@@ -23,6 +23,7 @@ function wrap(s, f, maxW) {
 }
 
 const isGroup = (e) => Array.isArray(e.children);
+const isReal = (e) => isGroup(e) && e.kind !== "none";
 /** Node format: people are always small, everything else is large unless it says otherwise. */
 const formatOf = (e, S) => (e.illustration ? "illustration" : e.format) ?? (S.nodes[e.kind ?? "existing"].shape === "circle" ? "small" : "large");
 const shapeOf = (e, S) => e.shape ?? S.nodes[e.kind ?? "existing"].shape ?? "rounded";
@@ -93,6 +94,7 @@ export function validateArchitecture(spec, data, icons) {
   if (used.size > 1) errs.push(`badges serve one purpose per diagram; this one mixes ${[...used].join(" and ")} badges`);
   oneOf(data?.theme ?? "light", spec.themes, "theme"); oneOf(data?.size ?? "standard", spec.sizes, "size");
   oneOf(data?.routing ?? "rounded", spec.routing, "routing");
+  if (data?.size === "slide" && (data.artboard || data.ratio)) errs.push("a slide is always 16:9 (1920 × 1080): leave out artboard and ratio");
   if (data?.nodeFill) oneOf(data.nodeFill, { white: 1, subtle: 1 }, "nodeFill");
   if (data?.ratio) { oneOf(data.ratio, spec.artboards.ratios, "ratio"); if (!data.artboard) errs.push("ratio needs an artboard"); }
   if (data?.artboard && data.artboard !== "auto" && !spec.artboards.widths.includes(Number(data.artboard))) errs.push(`artboard is "auto" or one of: ${spec.artboards.widths.join(", ")}`);
@@ -124,7 +126,8 @@ function measure(e, S, links) {
       // Room for the lines that leave its points, the drawing, its name, then the key that explains the letters.
       e.art = S.illustrations.find((i) => i.id === e.illustration);
       e.top = links.some((l) => (l.from === e.id && l.fromPoint) || (l.to === e.id && l.toPoint)) ? S.node + G * 2 : 0;
-      e.w = up(e.art.width, 16);
+      e.scale = S.artScale ?? 1; e.artH = e.art.height * e.scale;
+      e.w = up(e.art.width * e.scale, 16);
       e.tl = wrap(e.title, S.title, e.w); e.dl = wrap(e.detail, S.detail, e.w);
       let x = 0, row = 0;
       e.key = Object.entries(e.points ?? {}).map(([id, label]) => {
@@ -133,13 +136,15 @@ function measure(e, S, links) {
         const at = { id, label, x, row }; x += w + S.legendItemGap; return at;
       });
       e.keyRow = Math.max(S.marker, S.detail.lineHeight) + S.smallGap;
-      e.h = up(e.top + e.art.height + S.smallGap + text() + (e.key.length ? S.smallGap + (row + 1) * e.keyRow : 0), 16);
+      e.h = up(e.top + e.artH + S.smallGap + text() + (e.key.length ? S.smallGap + (row + 1) * e.keyRow : 0), 16);
       return e;
     }
     if (fmt === "large") {
       const aside = e.component ? S.badge + pad / 2 : 0;
       e.w = up(e.width ?? S.nodeWidth, 16);
       e.textX = e.icon ? (n.block && e.shape !== "pill" ? S.node + pad : pad * 2 + S.icon) : pad;
+      // On a crowded slide a box is only as wide as its text needs.
+      if (S.hug) e.w = Math.min(e.w, up(e.textX + pad + aside + Math.max(width(count(e), S.title), width(e.detail ?? "", S.detail), ...e.units.map((u) => S.unitCode + width(u.name, S.detail))), 16));
       e.tl = wrap(count(e), S.title, e.w - e.textX - pad - aside);
       e.dl = wrap(e.detail, S.detail, e.w - e.textX - pad - aside);
       // One or two lines fit the default height; from three lines the node grows.
@@ -170,7 +175,7 @@ function measure(e, S, links) {
       const a = idx(l.from), b = idx(l.to);
       if (a < 0 || b < 0 || Math.min(a, b) > i || Math.max(a, b) <= i) continue;
       const wide = l.lines?.length ? Math.max(...l.lines.map((t) => width(t, S.label))) : 0;
-      g = Math.max(g, S.gapLinked, row && Math.abs(a - b) === 1 ? wide + S.gapLabel : 0, !row && l.lines?.length ? l.lines.length * S.label.lineHeight + S.gapLabel : 0);
+      g = Math.max(g, S.gapLinked, row && wide && Math.abs(a - b) === 1 ? wide + S.gapLabel : 0, !row && l.lines?.length ? l.lines.length * S.label.lineHeight + S.gapLabel : 0);
     }
     return tight && !g ? 0 : up(g || S.gap, 16);
   });
@@ -199,13 +204,15 @@ function place(e, x, y, w, h, depth, S) {
   Object.assign(e, { x, y, w, h, depth });
   if (!isGroup(e)) return;
   const row = e.dir === "row", ix = x + e.p, iy = y + e.head, iw = w - e.p * 2, ih = h - e.head - e.p;
+  // On a slide, nodes in a tall group spread out a little before the rest of the space is left around them.
+  if (S.wide && !row && !e.root) for (let more = true; more; ) { more = false; e.gaps.forEach((g, i) => { if (g < S.gapLinked && e.children[i].fmt !== "bullet" && ih - e.main >= G) { e.gaps[i] += G; e.main += G; more = true; } }); }
   const free = Math.max(0, (row ? iw : ih) - e.main);
   const next = e.kind === "none" ? depth : depth + 1; // invisible groups do not count as a level
-  const grow = e.children.filter(isGroup);
+  const grow = e.children.filter(e.root && S.wide ? isReal : isGroup);
   const extra = grow.length ? Math.floor(free / grow.length / 16) * 16 : 0;
   let at = (row ? ix : iy) + (grow.length ? 0 : up(free / 2 - 7, 16));
   e.children.forEach((k, i) => {
-    const more = isGroup(k) ? extra : 0;
+    const more = grow.includes(k) ? extra : 0;
     if (row) {
       const kh = isGroup(k) ? ih : k.h;
       place(k, at, iy + (isGroup(k) ? 0 : Math.round((ih - kh) / 32) * 16), k.w + more, kh, next, S);
@@ -224,14 +231,14 @@ function place(e, x, y, w, h, depth, S) {
 /** The box a connector attaches to: the mark of a small node, the whole box otherwise. */
 const anchor = (e, S) => {
   if (isGroup(e) || e.fmt === "large") return e;
-  if (e.fmt === "illustration") return { x: e.x, y: e.y + e.top, w: e.w, h: e.art.height, foot: e.y + e.h };
+  if (e.fmt === "illustration") return { x: e.x, y: e.y + e.top, w: e.w, h: e.artH, foot: e.y + e.h };
   const below = e.label === "below", cx = e.x + e.w / 2, foot = below ? e.y + e.h : undefined;
   if (e.fmt === "bullet") return below ? { x: cx - G, y: e.y, w: G * 2, h: G * 2, foot } : { x: e.x, y: e.y, w: e.w, h: e.h };
   const shape = shapeOf(e, S);
   return { x: below ? cx - e.mw / 2 : e.x, y: below ? e.y : e.y + (e.h - e.mh) / 2, w: e.mw, h: e.mh, foot, endX: below ? undefined : e.x + e.w, pile: e.pile, shape: ["circle", "diamond", "hexagon"].includes(shape) ? shape : undefined };
 };
 /** A point on an illustration: lines leave straight up from it and are routed from the top edge of the drawing. */
-const pointAt = (e, id) => { const p = e.art.points.find((x) => x.id === id); return [e.x + p.x, e.y + e.top + p.y]; };
+const pointAt = (e, id) => { const p = e.art.points.find((x) => x.id === id); return [Math.round((e.x + p.x * e.scale) / G) * G, e.y + e.top + p.y * e.scale]; };
 /** Where a line meets one side of a box: past the label of a small node, outside the offset outlines of repeated nodes. */
 const attach = (box, side, at) => (side === "left" ? [box.x, at] : side === "right" ? [box.endX ?? box.x + box.w + (box.pile ?? 0), at] : side === "top" ? [at, box.y - (box.pile ?? 0)] : [at, box.foot ?? box.y + box.h]);
 /** Distance from the bounding box to the outline of a round or pointed mark, off units from the middle of a side. */
@@ -314,6 +321,9 @@ function router(W, H, boxes, borders) {
     const ds = OUT[l.sa], de = (OUT[l.sb] + 2) % 4;
     const cell = ([x, y]) => (y / G) * cols + x / G, start = cell(l.pa), goal = cell(l.pb);
     const gc = goal % cols, gr = (goal - gc) / cols;
+    // Running through a group suggests a connection to it, so lines go around groups that hold neither end.
+    const foreign = new Uint8Array(N);
+    for (const b of l.avoid ?? []) mark(foreign, b.x, b.y, b.x + b.w, b.y + b.h);
     const cost = new Float64Array(N * 4).fill(Infinity), prev = new Int32Array(N * 4).fill(-1), heap = [];
     const push = (f, s) => { let i = heap.push([f, s]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
     const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let m = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c][0] < heap[m][0]) m = c; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
@@ -328,7 +338,7 @@ function router(W, H, boxes, borders) {
         if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
         const m = nr * cols + nc, ax = nd % 2;
         if (blocked[m] && m !== goal) continue;
-        const g = cost[s] + 1 + (nd !== d ? 6 : 0) + (near[m] ? 1 : 0) + (edge[ax][m] ? 3 : 0) + (used[ax][m] ? 30 : 0) + (used[1 - ax][m] ? 5 : 0);
+        const g = cost[s] + 1 + (nd !== d ? 6 : 0) + (near[m] ? 1 : 0) + (foreign[m] ? 3 : 0) + (edge[ax][m] ? 3 : 0) + (used[ax][m] ? 30 : 0) + (used[1 - ax][m] ? 5 : 0);
         const t = m * 4 + nd;
         if (g < cost[t]) { cost[t] = g; prev[t] = s; push(g + Math.abs(nc - gc) + Math.abs(nr - gr), t); }
       }
@@ -375,9 +385,10 @@ function placeLabels(links, solid, borders, S) {
 // ---------- drawing ----------
 
 /** Draws single elements at given positions in one theme and size. Real diagrams and the guide's figures share it. */
-export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard" } = {}) {
+export function architecturePen(spec, ctx, { icons, theme = "light", size = "standard", step } = {}) {
   spec = resolveTokens(spec, ctx.foundations);
-  const T = spec.themes[theme], Z = spec.sizes[size], hex = ctx.hex, L = spec.layout, st = spec.stroke, out = [];
+  if (step) step = resolveTokens(step, ctx.foundations);
+  const T = spec.themes[theme], Z = step ? { ...spec.sizes.slide, ...step, type: { ...spec.sizes.slide.type, ...step.type } } : spec.sizes[size], hex = ctx.hex, L = spec.layout, st = step ? spec.slide.stroke : spec.stroke, out = [];
   const nodesOf = { ...(icons ?? {}), ...spec.icons }, alias = Object.fromEntries((spec.iconSet ?? []).map((i) => [i.id, i.icon]));
   const font = Object.fromEntries(Object.entries(Z.type).map(([k, v]) => [k, ctx.font(v)]));
   const S = { ...L, ...Z, ...font, nodes: spec.nodes, illustrations: spec.illustrations ?? [] };
@@ -480,9 +491,9 @@ export function architecturePen(spec, ctx, { icons, theme = "light", size = "sta
   const marker = (id, x, y, own) => { shape("circle", x - L.marker / 2, y - L.marker / 2, L.marker, L.marker, { fill: own ? T.colors.faclon : T.colors.actor }); text({ ...S.label, weight: S.title.weight }, T.onBlock, x, y + S.label.size * 0.36, id.toUpperCase(), ' text-anchor="middle"'); };
   const illustrated = (e) => {
     const top = e.y + e.top, own = (id) => e.faclon?.includes(id);
-    illustration(e.art, e.x, top, 1, { faclon: e.faclon });
-    for (const k of e.key) { const { marker: m } = e.art.points.find((p) => p.id === k.id); marker(k.id, e.x + m.x, top + m.y, own(k.id)); }
-    const y = lines(e.dl, S.detail, T.muted, e.x, lines(e.tl, S.title, T.text, e.x, top + e.art.height + L.smallGap)) + L.smallGap;
+    illustration(e.art, e.x, top, e.scale, { faclon: e.faclon });
+    for (const k of e.key) { const { marker: m } = e.art.points.find((p) => p.id === k.id); marker(k.id, e.x + m.x * e.scale, top + m.y * e.scale, own(k.id)); }
+    const y = lines(e.dl, S.detail, T.muted, e.x, lines(e.tl, S.title, T.text, e.x, top + e.artH + L.smallGap)) + L.smallGap;
     for (const k of e.key) { const cy = y + k.row * e.keyRow + e.keyRow / 2; marker(k.id, e.x + k.x + L.marker / 2, cy, own(k.id)); text(S.detail, T.muted, e.x + k.x + L.marker + L.smallGap, cy + S.detail.size * 0.36, k.label); }
   };
 
@@ -555,8 +566,10 @@ export function drawArchitecture(pen, { root, links, flat, groups, leaves, routi
   const solid = [...leaves.flatMap(parts), ...groups.map(heading)];
   // Repeated elements also take up the space of their offset outlines.
   for (const e of leaves) if (e.instances > 1) { const a = anchor(e, S); e.pile = G; solid.push({ x: a.x, y: a.y - G, w: a.w + G, h: a.h }); }
-  const boxOf = (e, p) => { if (!p) return anchor(e, S); const [px] = pointAt(e, p); return { x: px - G, y: e.y + e.top, w: G2, h: e.art.height }; };
+  const boxOf = (e, p) => { if (!p) return anchor(e, S); const [px] = pointAt(e, p); return { x: px - G, y: e.y + e.top, w: G2, h: e.artH }; };
   for (const l of links) { l.A = boxOf(all[l.from], l.fromPoint); l.B = boxOf(all[l.to], l.toPoint); }
+  const within = (g, id) => g.id === id || g.children.some((c) => c.id === id || (isGroup(c) && within(c, id)));
+  for (const l of links) l.avoid = groups.filter((g) => !within(g, l.from) && !within(g, l.to));
   if (routing === "straight" || routing === "bezier") for (const l of links) direct(l);
   else {
     ports(links, S);
@@ -627,22 +640,87 @@ function legendOf(pen, data, { leaves, groups, links }) {
   return items;
 }
 
+/** Data checked against the spec and the icons that can be drawn. */
+function checked(spec, data, icons) {
+  const errs = validateArchitecture(spec, data, new Set([...Object.keys(icons ?? {}), ...Object.keys(spec.icons), ...(spec.iconSet ?? []).map((i) => i.id)]));
+  if (errs.length) throw new Error(`Diagram not valid:\n- ${errs.join("\n- ")}`);
+}
+
+/** Legend positions from x = M to W - M: [x, row] for each entry. */
+function legendSpots(legend, { S, L }, W, M) {
+  let x = M, row = 0;
+  return legend.map((i) => { const w = i.w + L.legendGap + width(i.label, S.legend); if (x > M && x + w > W - M) { x = M; row++; } const at = [x, row]; x += w + L.legendItemGap; return at; });
+}
+function drawLegend(pen, legend, spots, y, x1, x2) {
+  const { S, T, L, st } = pen, rowH = Math.max(S.legend.lineHeight, 16) + L.legendRowGap;
+  pen.out.push(`<line x1="${x1}" y1="${y - L.legendTop}" x2="${x2}" y2="${y - L.legendTop}" stroke="${pen.hex(T.divider)}" stroke-width="${st.outline}"/>`);
+  legend.forEach((i, n) => {
+    const [lx, row] = spots[n], mid = y + row * rowH + S.legend.lineHeight / 2;
+    i.draw(lx, mid - 8);
+    pen.text(S.legend, T.muted, lx + i.w + L.legendGap, mid + S.legend.size * 0.36, i.label);
+  });
+}
+
+/** The same diagram turned from top-to-bottom to left-to-right, or back. Groups with a border keep their own layout. */
+function turned(data) {
+  const other = { row: "column", column: "row" }, side = { left: "top", top: "left", right: "bottom", bottom: "right" };
+  const visit = (e) => (isGroup(e) ? { ...e, ...(e.kind === "none" && { layout: other[e.layout ?? "column"] }), children: e.children.map(visit) } : e);
+  return { ...data, layout: other[data.layout ?? "row"], children: data.children.map(visit), connectors: (data.connectors ?? []).map((c) => ({ ...c, ...(c.fromSide && { fromSide: side[c.fromSide] }), ...(c.toSide && { toSide: side[c.toSide] }) })) };
+}
+
+/** Give a measured diagram the full w × h: gaps between the top-level parts open first, then groups with a border grow. */
+function fill(root, w, h, maxGap) {
+  const row = root.dir === "row", n = root.gaps.length, real = root.children.filter(isReal).length;
+  let extra = (row ? w - root.w : h - root.h) + 0;
+  const start = extra, add = (i, v) => { root.gaps[i] += v; extra -= v; };
+  for (let more = n > 0; more && extra >= G; ) { more = false; for (let i = 0; i < n && extra >= G; i++) if (root.gaps[i] < maxGap) { add(i, G); more = true; } }
+  // Groups grow in steps of 16; what is left goes back to the gaps.
+  const each = real ? Math.floor(extra / real / 16) * 16 : 0;
+  let rest = extra - each * real;
+  for (let i = 0; n && rest >= G; i = (i + 1) % n) { root.gaps[i] += G; rest -= G; extra -= G; }
+  root.main += start - extra;
+  root.w = w; root.h = h;
+}
+
+/**
+ * The diagram and its legend for one deck slide, exactly w × h, without title: { svg (inner markup) }.
+ * Tries the steps in spec.slide from roomy to compact, then the same turned sideways. Text never goes below the deck minimum.
+ */
+export function fitArchitecture(spec, data, ctx, w, h, { icons } = {}) {
+  data = { ...data, size: "slide" };
+  checked(spec, data, icons);
+  let need;
+  for (const d of [data, turned(data)]) for (const step of spec.slide.steps) {
+    const pen = architecturePen(spec, ctx, { icons, theme: d.theme, step }), { S, L } = pen, edge = pen.st.outline / 2;
+    const body = planArchitecture(pen, d), legend = legendOf(pen, d, body), spots = legendSpots(legend, pen, w, 0);
+    const ly = h - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * (Math.max(S.legend.lineHeight, 16) + L.legendRowGap);
+    const W = Math.floor((w - edge * 2) / G) * G, H = Math.floor((ly - L.legendTop - L.headerGap - edge) / G) * G;
+    if (body.root.w > W || body.root.h > H) { need ??= [body.root.w, body.root.h, W, H]; continue; }
+    fill(body.root, W, H, spec.slide.maxGap);
+    S.wide = true;
+    pen.out.push(`<g transform="translate(${(w - W) / 2},${edge})">`);
+    drawArchitecture(pen, body, 0, 0, W, H);
+    pen.out.push("</g>");
+    drawLegend(pen, legend, spots, ly, 0, w);
+    return { svg: pen.out.join(""), step: step.id };
+  }
+  throw new Error(`This diagram is too large for one slide at the deck's minimum text size (it needs about ${need[0]} × ${need[1]} px; the slide has ${need[2]} × ${need[3]} px). Split it into an overview slide and detail slides, or use fewer nodes.`);
+}
+
 /**
  * Render a diagram. data: see dataShape in architecture.json.
  * icons: Lucide nodes by name (defaults to the set embedded in architecture.json).
  */
 export function renderArchitecture(spec, data, ctx, { icons } = {}) {
-  const names = new Set([...Object.keys(icons ?? {}), ...Object.keys(spec.icons), ...(spec.iconSet ?? []).map((i) => i.id)]);
-  const errs = validateArchitecture(spec, data, names);
-  if (errs.length) throw new Error(`Diagram not valid:\n- ${errs.join("\n- ")}`);
-  const pen = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size }), { S, T, L, st } = pen;
+  if (data?.size === "slide") throw new Error("A slide needs the deck master: use renderArchitectureSlide in layouts.js");
+  checked(spec, data, icons);
+  const pen = architecturePen(spec, ctx, { icons, theme: data.theme, size: data.size }), { S, T, L } = pen;
   const body = planArchitecture(pen, data), { root } = body, M = L.margin, legend = legendOf(pen, data, body), rowH = Math.max(S.legend.lineHeight, 16) + L.legendRowGap;
 
   const layoutAt = (W) => {
     const titleLines = wrap(data.title, S.heading, W - M * 2), descLines = wrap(data.description, S.description, Math.min(W - M * 2, L.descriptionWidth));
     const top = up(M + titleLines.length * S.heading.lineHeight + (descLines.length ? L.descriptionGap + descLines.length * S.description.lineHeight : 0) + L.headerGap, 16);
-    let x = M, row = 0;
-    const spots = legend.map((i) => { const w = i.w + L.legendGap + width(i.label, S.legend); if (x > M && x + w > W - M) { x = M; row++; } const at = [x, row]; x += w + L.legendItemGap; return at; });
+    const spots = legendSpots(legend, pen, W, M), row = spots.at(-1)?.[1] ?? 0;
     return { W, titleLines, descLines, top, spots, H: up(up(top + root.h + L.headerGap) + L.legendTop + row * rowH + S.legend.lineHeight + M) };
   };
   // Without an artboard the canvas fits the diagram; with one, use the smallest standard size that holds it.
@@ -660,12 +738,7 @@ export function renderArchitecture(spec, data, ctx, { icons } = {}) {
   const bottom = up(top + root.h + L.headerGap);
   drawArchitecture(pen, body, data.artboard ? Math.floor((W - root.w) / 2 / G) * G : M, top + shift, W, bottom + shift);
   const ly = data.artboard ? H - M - S.legend.lineHeight - (spots.at(-1)?.[1] ?? 0) * rowH : bottom + L.legendTop;
-  pen.out.push(`<line x1="${M}" y1="${ly - L.legendTop}" x2="${W - M}" y2="${ly - L.legendTop}" stroke="${pen.hex(T.divider)}" stroke-width="${st.outline}"/>`);
-  legend.forEach((i, n) => {
-    const [lx, row] = spots[n], mid = ly + row * rowH + S.legend.lineHeight / 2;
-    i.draw(lx, mid - 8);
-    pen.text(S.legend, T.muted, lx + i.w + L.legendGap, mid + S.legend.size * 0.36, i.label);
-  });
+  drawLegend(pen, legend, spots, ly, M, W - M);
   return pen.svg(W, H, data.title);
 }
 

@@ -15,7 +15,7 @@
     "title": "required: diagram type and scope, e.g. 'Deployment architecture: …'",
     "description": "optional, one line",
     "theme": "light (default) | dark",
-    "size": "standard (documents, web) | slide (decks)",
+    "size": "standard (documents, web) | slide (decks: a full 16:9 slide with the deck title and logo)",
     "layout": "row (default, left to right) | column",
     "routing": "rounded (default) | square | straight | bezier; one per diagram, see routing",
     "nodeFill": "white (default) | subtle",
@@ -431,9 +431,9 @@
     },
     "slide": {
       "label": "Slide",
-      "use": "Decks: text stays at or above the 14 px deck minimum when the diagram is placed at 100%.",
+      "use": "Decks: a full 16:9 slide (1920 × 1080) on the deck master; see slide.",
       "type": {
-        "heading": "heading-xlarge-semibold",
+        "heading": "display-small-semibold",
         "description": "body-large-regular",
         "title": "body-large-semibold",
         "detail": "body-medium-regular",
@@ -441,9 +441,9 @@
         "legend": "body-medium-regular",
         "badgeText": "body-medium-regular"
       },
-      "node": 64,
-      "icon": 32,
-      "nodeWidth": 288,
+      "node": 48,
+      "icon": 24,
+      "nodeWidth": 256,
       "actorWidth": 128,
       "labelWidth": 144
     }
@@ -474,6 +474,54 @@
     "legendRowGap": "space-4",
     "legendTop": "space-6",
     "legendRadius": "radius-medium"
+  },
+  "slide": {
+    "use": "One diagram per slide on the deck master: 1920 × 1080 (16:9), 50 px margins, the deck title and the Faclon logo. The diagram fills the area below the title.",
+    "maxGap": 160,
+    "stroke": {
+      "outline": "border-width-thicker",
+      "connector": "border-width-thicker",
+      "icon": "border-width-thick",
+      "badge": "border-width-thicker",
+      "illustration": "border-width-thin"
+    },
+    "steps": [
+      {
+        "id": "roomy"
+      },
+      {
+        "id": "fitted",
+        "hug": true
+      },
+      {
+        "id": "fitted-small-drawing",
+        "hug": true,
+        "artScale": 0.8
+      },
+      {
+        "id": "compact",
+        "nodeWidth": 240,
+        "actorWidth": 112,
+        "labelWidth": 120,
+        "type": {
+          "title": "body-medium-semibold"
+        },
+        "hug": true,
+        "artScale": 0.8
+      },
+      {
+        "id": "tight",
+        "nodeWidth": 240,
+        "actorWidth": 112,
+        "labelWidth": 120,
+        "type": {
+          "title": "body-medium-semibold"
+        },
+        "hug": true,
+        "artScale": 0.65,
+        "gapLinked": "space-9"
+      }
+    ]
   },
   "stroke": {
     "outline": "border-width-thin",
@@ -933,14 +981,14 @@
               [
                 "Diagram title",
                 "24/32 px Semibold",
-                "32/38 px Semibold",
-                "heading-large-semibold / heading-xlarge-semibold"
+                "48/56 px Semibold",
+                "heading-large-semibold / display-small-semibold"
               ],
               [
                 "Description",
                 "14/20 px Regular",
-                "16/24 px Regular",
-                "body-medium-regular / body-large-regular"
+                "Not shown",
+                "body-medium-regular"
               ],
               [
                 "Node primary label",
@@ -1039,18 +1087,18 @@
               ],
               [
                 "Node height",
-                "48 px (64 px on slides)",
-                "space-11 / none"
+                "48 px",
+                "space-11"
               ],
               [
                 "Outline",
-                "1 px",
-                "border-width-thin"
+                "1 px (2 px on slides)",
+                "border-width-thin / border-width-thicker"
               ],
               [
                 "Connector",
-                "1.5 px",
-                "border-width-thick"
+                "1.5 px (2 px on slides)",
+                "border-width-thick / border-width-thicker"
               ],
               [
                 "Corner radius",
@@ -1059,8 +1107,8 @@
               ],
               [
                 "Icon in a node",
-                "24 px (32 px on slides)",
-                "space-8 / space-9"
+                "24 px",
+                "space-8"
               ],
               [
                 "Icon in a badge",
@@ -1146,6 +1194,61 @@
               "wide": true
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "slides",
+      "title": "On a slide",
+      "parts": [
+        {
+          "text": [
+            "In a deck, an architecture diagram is always one full 16:9 slide and follows the deck rules. The title, margins and logo come from the deck master, so it matches every other slide. Choose Slide 16:9 on any example above to see it and download it."
+          ],
+          "points": [
+            "The slide title is the diagram title. Do not repeat it inside the diagram.",
+            "The diagram fills the space below the title. Gaps open up when there is room, and boxes get tighter when there is not.",
+            "A flow that is too tall for the slide is turned to read left to right.",
+            "If a diagram still does not fit, split it into an overview slide and detail slides. Do not shrink it.",
+            "Use White or Dark slides, not Grey."
+          ],
+          "table": {
+            "columns": [
+              "Part",
+              "On a slide"
+            ],
+            "rows": [
+              [
+                "Format",
+                "1920 × 1080 px (16:9)"
+              ],
+              [
+                "Margins",
+                "50 px on every side; the title, logo, diagram and legend all align to them"
+              ],
+              [
+                "Title",
+                "Display / Small / Semibold, 48/56 px, up to two lines"
+              ],
+              [
+                "Gap below the title",
+                "48 px, measured from the second title line"
+              ],
+              [
+                "Logo",
+                "Faclon logo, top right, 253 × 53 px: Brand colour on White, White on Dark"
+              ],
+              [
+                "Outlines",
+                "2 px, like every border in the deck"
+              ],
+              [
+                "Text",
+                "16 px names and 14 px details; never below 14 px"
+              ]
+            ]
+          },
+          "slide": "arch-network-01"
         }
       ]
     },

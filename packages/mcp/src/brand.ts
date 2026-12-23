@@ -144,7 +144,7 @@ export const layoutTemplate = (id: string) => {
 };
 
 export function renderDeck(slides: { template?: string; layout?: string; rows?: unknown[]; content?: layouts.SlideContent }[], title?: string) {
-  const brand = { color: color(), typo: typo(), logo: readJson<core.LogoData>("logo.json"), foundations: foundations(), clients: clientsData(), partners: partnersData(), assetBase: assetBase(), charts: { dataviz: dataviz(), refs: Object.fromEntries(chartRefs().map((r) => [r.id, r])) }, illustrations: illustrationsBrand(), people: peopleData() };
+  const brand = { color: color(), typo: typo(), logo: readJson<core.LogoData>("logo.json"), foundations: foundations(), clients: clientsData(), partners: partnersData(), assetBase: assetBase(), charts: { dataviz: dataviz(), refs: Object.fromEntries(chartRefs().map((r) => [r.id, r])) }, illustrations: illustrationsBrand(), people: peopleData(), architecture: architecture(), architectureRefs: Object.fromEntries(architecture().references.map((id) => [id, readJson<arch.ArchitectureReference>(`architecture/${id}.json`)])), icons: lucideData().nodes };
   const ids = layoutsData().general.surfaces.map((s) => s.id);
   return layouts.renderDeckHtml(
     layoutsData(),
@@ -161,7 +161,7 @@ export function renderDeck(slides: { template?: string; layout?: string; rows?: 
 export const checkColor = (hex: string) => core.checkColor(color(), hex);
 
 export function renderDocument(pages: { template: string; content?: Record<string, unknown> }[], title?: string) {
-  const brand = { color: color(), typo: typo(), logo: readJson<core.LogoData>("logo.json"), foundations: foundations(), clients: clientsData(), partners: partnersData(), assetBase: assetBase(), charts: { dataviz: dataviz(), refs: Object.fromEntries(chartRefs().map((r) => [r.id, r])) }, illustrations: illustrationsBrand(), people: peopleData() };
+  const brand = { color: color(), typo: typo(), logo: readJson<core.LogoData>("logo.json"), foundations: foundations(), clients: clientsData(), partners: partnersData(), assetBase: assetBase(), charts: { dataviz: dataviz(), refs: Object.fromEntries(chartRefs().map((r) => [r.id, r])) }, illustrations: illustrationsBrand(), people: peopleData(), architecture: architecture(), architectureRefs: Object.fromEntries(architecture().references.map((id) => [id, readJson<arch.ArchitectureReference>(`architecture/${id}.json`)])), icons: lucideData().nodes };
   return layouts.renderDocumentHtml(
     layoutsData(),
     pages.map((p) => {
@@ -223,8 +223,11 @@ export function architectureKit() {
   const { $status, $note, layout, stroke, guide, ...spec } = arch.architectureGuidelines(architecture());
   return { ...spec, references: spec.references.map((id) => readJson<arch.ArchitectureReference>(`architecture/${id}.json`)) };
 }
-export const renderArchitecture = (data: unknown) =>
-  arch.renderArchitecture(architecture(), data as arch.ArchitectureDiagram, chartCtx(), { icons: lucideData().nodes });
+export function renderArchitecture(data: unknown) {
+  const d = data as arch.ArchitectureDiagram, icons = lucideData().nodes;
+  if (d.size !== "slide") return arch.renderArchitecture(architecture(), d, chartCtx(), { icons });
+  return layouts.renderArchitectureSlide(layoutsData(), d, { color: color(), typo: typo(), logo: readJson<core.LogoData>("logo.json"), foundations: foundations(), charts: { dataviz: dataviz() }, architecture: architecture() }, { icons });
+}
 
 /** Slide-building kit: colour roles (resolved), block catalogue, rules, icons available. */
 export function slideKit() {

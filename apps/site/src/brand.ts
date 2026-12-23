@@ -140,7 +140,7 @@ data.clients = clients;
 export const partners = partnersJson as unknown as layoutsCore.PartnersData;
 data.partners = partners;
 export const people = peopleJson as unknown as { people: { id: string; name: string; role: string | null; group: string; photo: string; cutout: string; note?: string }[]; groups: { id: string; title: string }[]; rules: string[] };
-export const brandForLayouts = { people, color: colors, typo: typeData, logo: logo as unknown as core.LogoData, foundations, clients, partners, assetBase: "", charts: { dataviz, refs: refById }, illustrations: { items: (illustration as unknown as { items: unknown[] }).items, geometry: { globe: globeDots as unknown as illustrationsCore.GlobeGeometry, presence: worldDots } } };
+export const brandForLayouts = { people, color: colors, typo: typeData, logo: logo as unknown as core.LogoData, foundations, clients, partners, assetBase: "", charts: { dataviz, refs: refById }, illustrations: { items: (illustration as unknown as { items: unknown[] }).items, geometry: { globe: globeDots as unknown as illustrationsCore.GlobeGeometry, presence: worldDots } }, architecture, architectureRefs: archById };
 
 /** Render a vector illustration variant (e.g. the globe) from geometry + colour roles. */
 export function illustrationSvg(item: { id: string; renderer?: string; variants?: Record<string, unknown> }, variant: string, background = true) {

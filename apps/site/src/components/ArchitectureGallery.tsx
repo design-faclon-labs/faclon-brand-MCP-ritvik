@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { renderArchitecture } from "@brand/core/architecture";
 import { iconSvg } from "@brand/core/icons";
-import { architecture, architectureFigure, architectureRefs, chartCtx, iconDefaultHex } from "../brand";
+import { renderArchitectureSlide } from "@brand/core/layouts";
+import { architecture, brandForLayouts, layouts, architectureFigure, architectureRefs, chartCtx, iconDefaultHex } from "../brand";
 import { saveBlob } from "./InfographicGallery";
 import { Details, useCopy } from "./ui";
 
@@ -16,13 +17,14 @@ const MAX_HEIGHT = 640;
 function DiagramCard({ id }: { id: string }) {
   const ref = architectureRefs.find((r) => r.id === id)!;
   const [theme, setTheme] = useState("light");
+  const [format, setFormat] = useState<"document" | "slide">("document");
   const { copied, copy } = useCopy();
-  const svg = renderArchitecture(architecture, { ...ref.sample, theme }, chartCtx);
+  const svg = format === "slide" ? renderArchitectureSlide(layouts, { ...ref.sample, theme }, brandForLayouts) : renderArchitecture(architecture, { ...ref.sample, theme }, chartCtx);
   const [w, h] = svg.match(/viewBox="0 0 (\S+) ([^"]+)"/)!.slice(1).map(Number);
   const file = () => new Blob([svg], { type: "image/svg+xml" });
   const actions: [string, string, () => void][] = [
     ["Open full size", "open", () => { const url = URL.createObjectURL(file()); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 60000); }],
-    ["Download SVG", "download", () => saveBlob(file(), `${ref.id}-${theme}.svg`)],
+    ["Download SVG", "download", () => saveBlob(file(), `${ref.id}-${format === "slide" ? "slide-" : ""}${theme}.svg`)],
     ["Copy SVG", "svg", () => copy(svg, "svg")],
     ["Copy data", "data", () => copy(JSON.stringify(ref.sample, null, 2), "data")],
   ];
@@ -34,6 +36,10 @@ function DiagramCard({ id }: { id: string }) {
           <h3 className="type-heading-small-medium">{ref.title}</h3>
         </div>
         <div className="chips">
+          {([["document", "Document"], ["slide", "Slide 16:9"]] as const).map(([k, label]) => (
+            <button key={k} className={format === k ? "on" : ""} aria-pressed={format === k} onClick={() => setFormat(k)}>{label}</button>
+          ))}
+          <span className="chips-sep" aria-hidden />
           {Object.entries(architecture.themes).map(([k, t]) => (
             <button key={k} className={theme === k ? "on" : ""} aria-pressed={theme === k} onClick={() => setTheme(k)}>{t.label}</button>
           ))}
@@ -93,6 +99,7 @@ export function ArchitectureGuide({ topic }: { topic: Topic }) {
               ))}
             </div>
           )}
+          {p.slide && <div className="arch-fig wide"><div dangerouslySetInnerHTML={{ __html: renderArchitectureSlide(layouts, architectureRefs.find((r) => r.id === p.slide)!.sample, brandForLayouts) }} /></div>}
           {p.icons && <ArchitectureIcons />}
           {p.illustrations && <ArchitectureIllustrations />}
         </div>

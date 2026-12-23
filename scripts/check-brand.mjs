@@ -5,7 +5,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validate, typeStyles, resolveColorSection, tokensCss, resolveFoundations, resolveTokens } from "@brand/core";
 import { chartContext, renderChart } from "@brand/core/charts";
-import { validateLayouts, renderSlide, renderDocPage } from "@brand/core/layouts";
+import { validateLayouts, renderSlide, renderDocPage, renderArchitectureSlide } from "@brand/core/layouts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const json = (f) => JSON.parse(readFileSync(join(root, "brand", f), "utf8"));
@@ -65,7 +65,14 @@ try {
   for (const i of [...spec.iconSet, ...Object.values(spec.badges)]) if (!spec.icons[i.icon]) errs.push(`architecture icon set: "${i.icon}" is not embedded in icons`);
   const ctx = chartContext({ color, typo, dataviz, foundations: json("foundations.json") });
   for (const id of spec.references) for (const theme of Object.keys(spec.themes)) for (const size of Object.keys(spec.sizes))
-    try { renderArchitecture(spec, { ...json(`architecture/${id}.json`).sample, theme, size }, ctx); diagrams++; } catch (e) { errs.push(`architecture ${id} (${theme}, ${size}): ${e.message}`); }
+    try {
+      const data = { ...json(`architecture/${id}.json`).sample, theme, size };
+      const svg = size === "slide" ? renderArchitectureSlide(json("layouts.json"), data, { color, typo, logo, foundations: json("foundations.json"), charts: { dataviz }, architecture: spec }) : renderArchitecture(spec, data, ctx);
+      if (/NaN|undefined/.test(svg)) throw new Error("has empty values");
+      const small = size === "slide" && [...svg.matchAll(/font-size="([\d.]+)"/g)].some(([, n]) => n < 14);
+      if (small) throw new Error("has text below the 14 px deck minimum");
+      diagrams++;
+    } catch (e) { errs.push(`architecture ${id} (${theme}, ${size}): ${e.message}`); }
   // Illustrations use only tones the themes define, and their points sit on the 8 px grid.
   for (const i of spec.illustrations) {
     for (const [name, t] of Object.entries(spec.themes)) for (const s of i.shapes) for (const tone of [s.fill, s.stroke]) if (tone && tone !== "none" && !(s.part ? t.illustration[tone] && t.illustrationFaclon[tone] : t.illustration[tone])) errs.push(`illustration ${i.id}: tone "${tone}" is not in themes.${name}.illustration`);
@@ -130,6 +137,13 @@ const layoutsJ = json("layouts.json");
   for (const t of layoutsJ.templates.filter((t) => t.family === "deck")) walk({ ...t, sample: undefined, rows: undefined }, [], t.id);
 }
 
+// Templates that place their content by hand start where the deck master says: two title lines plus the gap below the title.
+{
+  const M = resolveTokens(layoutsJ, json("foundations.json")).families.find((f) => f.id === "deck").master;
+  const top = M.title.y + typeStyles(typo).find((s) => s.name === M.title.style).lineHeight * M.title.maxLines + M.content.gapBelowTitle;
+  for (const t of layoutsJ.templates.filter((t) => t.family === "deck")) for (const y of [t.team?.grid?.y, t.clients?.area?.y]) if (y !== undefined && y !== top) errs.push(`deck template ${t.id}: content starts at ${y}, but the deck master puts it at ${top}`);
+}
+
 errs.push(...validateLayouts(layoutsJ, color, logo));
 const deckFam = layoutsJ.families.find((f) => f.id === "deck");
 for (const id of deckFam?.master?.generic?.layouts ?? [])
@@ -138,7 +152,7 @@ for (const t of layoutsJ.templates.filter((t) => t.family === "document"))
   try { renderDocPage(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json") }); } catch (e) { errs.push(`document template ${t.id}: ${e.message}`); }
 const chartsBrand = { dataviz, refs: Object.fromEntries(dataviz.references.map((id) => [id, json(`data-viz/${id}.json`)])) };
 for (const t of layoutsJ.templates.filter((t) => t.family === "deck"))
-  try { renderSlide(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json"), charts: chartsBrand, people: json("people.json"), illustrations: { items: json("illustration.json").items, geometry: { globe: json("assets/illustrations/globe-dots.json") } } }); } catch (e) { errs.push(`deck template ${t.id}: ${e.message}`); }
+  try { renderSlide(layoutsJ, t, null, { color, typo, logo, foundations: json("foundations.json"), charts: chartsBrand, architecture: { ...json("architecture.json"), illustrations: json("architecture-illustrations.json").items }, architectureRefs: Object.fromEntries(json("architecture.json").references.map((id) => [id, json(`architecture/${id}.json`)])), people: json("people.json"), illustrations: { items: json("illustration.json").items, geometry: { globe: json("assets/illustrations/globe-dots.json") } } }); } catch (e) { errs.push(`deck template ${t.id}: ${e.message}`); }
 
 // Off-palette check: any hex written into the brand data must be a palette colour.
 const paletteHex = new Set((color.groups ?? []).flatMap((g) => Object.values(g.ramp).map((h) => h.toUpperCase())));

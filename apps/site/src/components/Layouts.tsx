@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { renderSlide, renderDeckHtml, renderDocPage, renderDocumentHtml } from "@brand/core/layouts";
 import { brandForLayouts, layouts, surfaces } from "../brand";
-import { typeStyles } from "@brand/core";
+import { resolveTokens, typeStyles } from "@brand/core";
 const typeStylesList = typeStyles(brandForLayouts.typo as never);
 import { Details, useCopy } from "./ui";
 import { LogoInline } from "./LogoArt";
@@ -92,7 +92,7 @@ const deck = () => layouts.families.find((f) => f.id === "deck")!;
 
 /** Deck master: the fixed grid, logo and title, documented with a live preview. */
 export function DeckMaster() {
-  const M = deck().master;
+  const M = resolveTokens(deck().master, brandForLayouts.foundations);
   const [grid, setGrid] = useState(true);
   if (!M) return null;
   const rows: [string, string][] = [
