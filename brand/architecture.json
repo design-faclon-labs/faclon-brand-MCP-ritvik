@@ -1,7 +1,6 @@
 {
   "$status": "in-progress",
-  "$note": "Architecture diagram system. Describe the groups, nodes and connectors; layout, routing and the legend are drawn automatically. Structure follows IBM Design Language's technical diagram guidance, in Faclon colours, type and spacing.",
-  "source": "https://www.ibm.com/design/language/infographics/technical-diagrams/design/",
+  "$note": "Architecture diagram system. Describe the groups, nodes and connectors; layout, routing and the legend are drawn automatically.",
   "references": [
     "arch-platform-01",
     "arch-deployment-01",
@@ -1150,121 +1149,6 @@
               "figure": "vocab-subsystem"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "mapping",
-      "title": "IBM to Faclon mapping",
-      "parts": [
-        {
-          "text": [
-            "The structure of this section follows the IBM Design Language guidance for technical diagrams. This table shows what each IBM choice became in the Faclon system."
-          ],
-          "table": {
-            "columns": [
-              "Topic",
-              "IBM",
-              "Faclon"
-            ],
-            "rows": [
-              [
-                "Typeface",
-                "IBM Plex Sans",
-                "TASA Orbiter for the title, Inter for the rest"
-              ],
-              [
-                "Primary label",
-                "14/18 px Semibold",
-                "14/20 px Semibold (body-medium-semibold)"
-              ],
-              [
-                "Secondary text",
-                "14/18 px Regular",
-                "14/20 px Regular (body-medium-regular)"
-              ],
-              [
-                "Connector label, text badge",
-                "12/16 px Regular",
-                "12/18 px Regular (body-small-regular)"
-              ],
-              [
-                "Canvas",
-                "White; Gray 100 on dark",
-                "White; Grey 1300 on dark"
-              ],
-              [
-                "Primary colours, light",
-                "Color 50–80 or Black",
-                "Brand 500, Grey 700 or Grey 1300"
-              ],
-              [
-                "Primary colours, dark",
-                "Color 30–50 or White",
-                "Brand 400, Grey 500, Grey 300 or White"
-              ],
-              [
-                "Secondary colours, light",
-                "White or Color 10",
-                "White, Grey 100, or Subtle (Brand 50, Grey 50)"
-              ],
-              [
-                "Secondary colours, dark",
-                "Gray 100 or Color 90",
-                "Grey 1300, Grey 1200 or Brand 1000"
-              ],
-              [
-                "Text",
-                "Black; White on dark",
-                "Grey 1300 and Grey 700; White and Grey 300 on dark"
-              ],
-              [
-                "Category colours",
-                "The full palette",
-                "Brand and Grey only, told apart by shape and line; Green, Orange and Red are kept for status"
-              ],
-              [
-                "Alert colours in badges",
-                "Carbon alert colours",
-                "Green 700, Orange 700, Red 600"
-              ],
-              [
-                "UI icons",
-                "IBM icon library",
-                "Lucide"
-              ],
-              [
-                "App icons",
-                "IBM app icons",
-                "One fixed Lucide icon for each Faclon product"
-              ],
-              [
-                "Large node types",
-                "Outlined, side bar, colour block",
-                "Outlined and colour block; the side bar is not used"
-              ],
-              [
-                "Corners",
-                "Square or 8 px radius",
-                "8 px by default; square means a named product"
-              ],
-              [
-                "Grid, node, icon, outline",
-                "8, 48, 24 and 1 px",
-                "The same"
-              ],
-              [
-                "Margin inside a group",
-                "16 px",
-                "24 px, to leave room for connectors"
-              ],
-              [
-                "Artboards",
-                "1584, 1312, 1080 px; 16:9, 4:3, 2:1, 1:1",
-                "The same"
-              ]
-            ]
-          }
         }
       ]
     }

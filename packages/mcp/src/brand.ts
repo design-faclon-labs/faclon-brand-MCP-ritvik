@@ -220,7 +220,7 @@ export const renderInfographic = (id: string, data?: unknown) => infographicsCor
 const architecture = () => readJson<arch.ArchitectureSpec>("architecture.json");
 /** Everything needed to describe a diagram: rules, element kinds, data shape, icon set and the reference diagrams. */
 export function architectureKit() {
-  const { $status, $note, source, layout, stroke, guide, ...spec } = arch.architectureGuidelines(architecture());
+  const { $status, $note, layout, stroke, guide, ...spec } = arch.architectureGuidelines(architecture());
   return { ...spec, references: spec.references.map((id) => readJson<arch.ArchitectureReference>(`architecture/${id}.json`)) };
 }
 export const renderArchitecture = (data: unknown) =>
